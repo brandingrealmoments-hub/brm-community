@@ -63,6 +63,16 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
 <label for="shipCountry">Country</label><select id="shipCountry"><option value="US" selected>United States</option></select>
 <button class="btn secondary" id="runMarketplacePreflightButton" type="button">Run no-charge checkout check</button>
 <p id="marketplacePreflightMessage" class="muted" aria-live="polite">Safe check only: estimates TaxJar tax and the card balance. It does not reserve BRM credits, create a Square link, or charge a card.</p>
+<div id="marketplaceOrderBreakdown" class="card" style="margin-top:14px;background:#f7f9f4" hidden>
+  <h3>Estimated order breakdown</h3>
+  <div class="activity"><span>Product price</span><b id="breakdownProductPrice">$0.00</b></div>
+  <div class="activity"><span>BRM discount</span><b id="breakdownBrmDiscount">−$0.00</b></div>
+  <div class="activity"><span>Remaining product balance</span><b id="breakdownRemainingProduct">$0.00</b></div>
+  <div class="activity"><span>Shipping</span><b id="breakdownShipping">$0.00</b></div>
+  <div class="activity"><span>Estimated tax</span><b id="breakdownTax">$0.00</b></div>
+  <div class="activity"><span>Estimated card payment</span><b id="breakdownCardTotal">$0.00</b></div>
+  <p class="muted" style="margin-bottom:0">Tax is estimated on the full product price and shipping before BRM discounts. Final tax may be confirmed during checkout. BRM credits are reserved only when checkout starts and deducted only after confirmed payment.</p>
+</div>
 <button class="btn" id="startMarketplaceCheckoutButton" type="button" disabled>Continue to secure Square checkout</button>
 <p id="marketplaceCheckoutMessage" class="muted" aria-live="polite">Run the no-charge checkout check first. The marketplace owner setting must also be open before a Square payment link can be created. BRM credits are only deducted after Square confirms payment.</p>
 </div>
@@ -449,6 +459,7 @@ async function loadMarketplaceProducts() {
         marketplacePreflightPassed = false;
         document.getElementById("startMarketplaceCheckoutButton").disabled = true;
         document.getElementById("marketplacePreflightMessage").textContent = "Run the no-charge checkout check for this product and shipping address before continuing.";
+        document.getElementById("marketplaceOrderBreakdown").hidden = true;
         document.getElementById("selectedMarketplaceProduct").textContent =
           product.item_name +
           (product.variation_name ? " · " + product.variation_name : "") +
@@ -516,6 +527,14 @@ document.getElementById("runMarketplacePreflightButton").addEventListener("click
     if (!data?.success || data.preflight_only !== true || data.square_payment_link_created !== false)
       throw new Error(data?.error || "Preflight check did not return a safe result.");
     const productCovered = Number(data.card_product_balance_cents) === 0;
+    const money = cents => "$" + (Number(cents || 0) / 100).toFixed(2);
+    document.getElementById("breakdownProductPrice").textContent = money(data.product_price_cents);
+    document.getElementById("breakdownBrmDiscount").textContent = "−" + money(data.brm_value_cents);
+    document.getElementById("breakdownRemainingProduct").textContent = money(data.card_product_balance_cents);
+    document.getElementById("breakdownShipping").textContent = money(data.shipping_cents);
+    document.getElementById("breakdownTax").textContent = money(data.tax_cents);
+    document.getElementById("breakdownCardTotal").textContent = money(data.total_estimated_card_due_cents);
+    document.getElementById("marketplaceOrderBreakdown").hidden = false;
     marketplacePreflightPassed = true;
     document.getElementById("startMarketplaceCheckoutButton").disabled = false;
     status.textContent =
@@ -535,6 +554,7 @@ document.getElementById("runMarketplacePreflightButton").addEventListener("click
     marketplacePreflightPassed = false;
     document.getElementById("startMarketplaceCheckoutButton").disabled = true;
     status.textContent = error?.message || "Preflight could not complete. No checkout or payment was created.";
+    document.getElementById("marketplaceOrderBreakdown").hidden = true;
   } finally {
     button.disabled = false;
   }
@@ -1670,4 +1690,3 @@ document.getElementById("issueRewardButton").addEventListener("click", async () 
 </script>
 </body>
 </html>
-
