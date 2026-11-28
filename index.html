@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRMMONEY Community</title>
 <style>
-:root{--green:#123f32;--green2:#1d503f;--lime:#d8f35b;--paper:#f5f6ef;--ink:#18251f;--muted:#68766e;--line:#dfe5dc}
+:root{--green:#17140f;--green2:#211b13;--lime:#d7b56d;--paper:#090909;--ink:#f4eee3;--muted:#b9ad99;--line:#59472d}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
 .notice{background:#e5ebdf;padding:12px 5vw;font-size:12px;font-weight:700;letter-spacing:.04em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header{max-width:1120px;margin:28px auto 20px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
@@ -36,11 +36,37 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
 .support-choice{grid-template-columns:1fr}
 #listeningRewardCard a,#welcomeCodeCard a{font-weight:700;color:var(--green)}
 #listeningRewardCard label input[type="checkbox"]{accent-color:var(--green);width:20px;height:20px}
+
+/* BRMMONEY luxury identity */
+body{background:radial-gradient(ellipse at 50% -20%,#302515 0%,#11100e 38%,#080808 78%);color:var(--ink)}
+.notice{background:#0b0a08;color:#d7b56d;border-bottom:1px solid #5b482c;letter-spacing:.12em}
+header{margin-top:22px}.brand{gap:14px;letter-spacing:.12em;color:#f4eee3}
+.brand-emblem{width:58px;height:58px;object-fit:cover;border:1px solid #c6a15d;border-radius:50%;box-shadow:0 0 22px #c6a15d38;background:#000}
+.pill{background:#211b13;color:#e0c487;border:1px solid #80663a}
+nav button{color:#d8cbb5}nav button.active{background:linear-gradient(135deg,#e4c783,#a77b38);color:#15110a;box-shadow:0 5px 18px #c9a45c33}
+.hero{background:linear-gradient(130deg,#17140f,#0c0b09 65%);border:1px solid #80663a;box-shadow:0 18px 50px #0009}
+.hero>div{padding:38px}.wallet{background:linear-gradient(150deg,#2a2115,#15120d);border-left:1px solid #6d5632}
+.eyebrow{color:#d7b56d;letter-spacing:.22em}
+h1,h2,h3{color:#f5ecdc}p{color:#ded4c4}.hero p{color:#c9bda8}
+.card{background:linear-gradient(145deg,#1c1914,#11100e);border:1px solid #554329;box-shadow:0 10px 30px #0005}
+.muted{color:#b9ad99!important}
+.btn{background:linear-gradient(135deg,#e6ca8a,#b88b48);color:#17120a;box-shadow:0 5px 18px #b88b4830}
+.btn.secondary{background:#262016;color:#e8d6ad;border:1px solid #80663a}
+input,select{background:#0e0d0b;color:#f4eee3;border-color:#695434}
+.tag{background:#2a2115;color:#e2c98f;border:1px solid #725a34}
+footer{border-color:#5b482c;color:#b9ad99}
+.brand-emblem,.luxury-emblem{background:#000}
+.luxury-emblem{display:block;width:112px;height:112px;object-fit:cover;border:1px solid #c7a45f;border-radius:50%;padding:3px;box-shadow:0 0 32px #c7a45f30;margin:0 0 18px}
+.community-emblem{width:132px;height:132px;margin:0 auto 18px}
+.member-emblem{width:86px;height:86px;margin-bottom:18px}
+.footer-brand{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#e7d5ad;letter-spacing:.08em}
+.footer-brand img{width:48px;height:48px;object-fit:cover;border:1px solid #9b7842;border-radius:50%}
+@media(max-width:700px){.brand-emblem{width:48px;height:48px}.luxury-emblem{width:92px;height:92px}.community-emblem{width:108px;height:108px}}
 </style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
-<header><div class="brand"><div class="mark">b</div><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
+<header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
 <nav aria-label="Main navigation">
 <button class="active" data-tab="wallet">My wallet</button><button data-tab="market">Marketplace</button><button data-tab="transactions">Transactions</button><button data-tab="community">Community</button>
 <button data-tab="member">Member Sign In</button>
@@ -61,7 +87,7 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
   </div>
 </section>
 <section id="wallet" class="panel active">
-<div class="hero"><div><div class="eyebrow">YOUR COMMUNITY. YOUR CREDITS.</div><h1>A little credit.<br>A world of possibility.</h1><p>Buy BRM credits. Discover eligible products. Keep every transaction in one place.</p><button class="btn" onclick="showTab('market')">Buy BRM credits →</button></div>
+<div class="hero"><div><div class="eyebrow">YOUR COMMUNITY. YOUR CREDITS.</div><img class="luxury-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><h1>A little credit.<br>A world of possibility.</h1><p>Buy BRM credits. Discover eligible products. Keep every transaction in one place.</p><button class="btn" onclick="showTab('market')">Buy BRM credits →</button></div>
 <div class="wallet"><div><div class="eyebrow">YOUR BRM WALLET</div><div class="balance" id="balance">0 <span>BRM</span></div><p id="dollar">$0.00 toward eligible products</p></div><p class="muted">Not transferable · No cash exchange, except as required by law</p></div></div>
 <div class="grid"><div class="card"><div class="eyebrow">ONE SIMPLE PACKAGE</div><h2>$5.00 USD = 50 BRM</h2><p class="muted">Redemption value: 1 BRM = $0.10 USD. Credits are issued only after a successful payment is confirmed.</p><div class="steps"><div>01 / Purchase<small>Secure Square-hosted checkout.</small></div><div>02 / Confirm<small>Verified payment, issued once.</small></div><div>03 / Redeem<small>Eligible marketplace products only.</small></div></div></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Latest activity</h2><button class="btn secondary" onclick="showTab('transactions')">View all</button></div><p class="muted">Your recent wallet activity will appear here after you sign in.</p></div></div>
@@ -329,7 +355,7 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
   </div>
 </section>
 </main>
-<footer><b>BRMMONEY Community</b><br>BRM credits are issued only after Square confirms a successful $5.00 USD payment. Each confirmed $5.00 package adds 50 BRM at a redemption value of $0.10 per BRM. Credits are for eligible marketplace products only; transfers and cash-out are not offered, subject to applicable law. Marketplace listings are sourced from your approved Square catalog. Community activity figures shown above and in the chart are live rolling 7-day totals from Supabase; a zero means no matching activity was recorded for that period. BRM credits are not publicly traded cryptocurrency or an investment.<br><br>Program rules and reward settings are still being finalized and are not a final legal policy. Credit expiration is currently disabled. Refund and chargeback events are sent for manual review; automatic reversals are disabled.</footer>
+<footer><div class="footer-brand"><img src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><b>BRMMONEY Community</b></div>BRM credits are issued only after Square confirms a successful $5.00 USD payment. Each confirmed $5.00 package adds 50 BRM at a redemption value of $0.10 per BRM. Credits are for eligible marketplace products only; transfers and cash-out are not offered, subject to applicable law. Marketplace listings are sourced from your approved Square catalog. Community activity figures shown above and in the chart are live rolling 7-day totals from Supabase; a zero means no matching activity was recorded for that period. BRM credits are not publicly traded cryptocurrency or an investment.<br><br>Program rules and reward settings are still being finalized and are not a final legal policy. Credit expiration is currently disabled. Refund and chargeback events are sent for manual review; automatic reversals are disabled.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // BRMMONEY Community — Supabase connection
