@@ -1517,8 +1517,15 @@ loadSandboxSplitProductsButton.addEventListener("click", async () => {
         " · " + moneyFromCents(product.price_cents) + " · " + product.brm_price + " BRM";
       sandboxSplitProduct.appendChild(option);
     });
+    if ((data.products || []).length) {
+      sandboxSplitProduct.value = data.products[0].id;
+      document.getElementById("sandboxTestLine1").value = "123 Test Street";
+      document.getElementById("sandboxTestCity").value = "Richmond";
+      document.getElementById("sandboxTestState").value = "VA";
+      document.getElementById("sandboxTestZip").value = "23220";
+    }
     sandboxSplitTestMessage.textContent = (data.products || []).length
-      ? "Loaded " + data.products.length + " approved product(s)."
+      ? "Loaded " + data.products.length + " approved product(s). First product and sample test address selected."
       : "No approved products are available to test.";
   } catch (error) {
     sandboxSplitTestMessage.textContent = error?.message || "Could not load Sandbox test products.";
