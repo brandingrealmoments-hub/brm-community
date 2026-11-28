@@ -1535,6 +1535,15 @@ loadSandboxSplitProductsButton.addEventListener("click", async () => {
 });
 
 createSandboxSplitTestButton.addEventListener("click", async () => {
+  // Use a known approved product as a fallback if the dropdown didn't retain selection.
+  if (!sandboxSplitProduct.value && sandboxSplitProduct.options.length > 1) {
+    sandboxSplitProduct.value = sandboxSplitProduct.options[1].value;
+  }
+  // Fill sample-only values when inputs are blank, to avoid form state/cache issues.
+  if (!document.getElementById("sandboxTestLine1").value.trim()) document.getElementById("sandboxTestLine1").value = "123 Test Street";
+  if (!document.getElementById("sandboxTestCity").value.trim()) document.getElementById("sandboxTestCity").value = "Richmond";
+  if (!document.getElementById("sandboxTestState").value.trim()) document.getElementById("sandboxTestState").value = "VA";
+  if (!document.getElementById("sandboxTestZip").value.trim()) document.getElementById("sandboxTestZip").value = "23220";
   const productId = sandboxSplitProduct.value;
   const address = {
     product_id: productId,
