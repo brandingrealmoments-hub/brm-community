@@ -175,7 +175,18 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
   >
   <button class="btn" id="saveNewPassword">Save New Password</button>
 </div>
-    <div class="card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4"><h2>Listen to 2 songs · Proof required</h2><p class="muted">Listen to both songs, then send screenshots showing each video finished playing to BRMMONEY for review. Rewards are not self-claimable. After proof is reviewed and approved, the owner will manually issue 1 BRM to your wallet.</p><p><a href="https://youtu.be/qhhP1UwRITQ?si=QTmnBRdE0z_f_sVI" target="_blank" rel="noopener noreferrer">▶ Listen to song 1</a></p><p><a href="https://youtu.be/p1dfhOD7b74?si=UO593UG5qZfmEJpQ" target="_blank" rel="noopener noreferrer">▶ Listen to song 2</a></p><p class="muted">Include both completion screenshots when submitting proof. One reward per member account. No payment required.</p></div>
+    <div class="card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4">
+<h2>Listen to 2 songs · Submit listening proof</h2>
+<p class="muted">After listening, answer both questions in your own words. Screenshots are not accepted as proof. Your answers are reviewed by BRMMONEY. A correct submission does not automatically issue credits; approved members receive 1 BRM manually.</p>
+<p><a href="https://youtu.be/qhhP1UwRITQ?si=QTmnBRdE0z_f_sVI" target="_blank" rel="noopener noreferrer">▶ Listen to song 1</a></p>
+<label for="listeningAnswerOne">Song 1: Describe a specific lyric, phrase, or moment you heard and when it occurred.</label>
+<textarea id="listeningAnswerOne" rows="3" maxlength="1000" placeholder="Write at least 20 characters about song 1..."></textarea>
+<p><a href="https://youtu.be/p1dfhOD7b74?si=UO593UG5qZfmEJpQ" target="_blank" rel="noopener noreferrer">▶ Listen to song 2</a></p>
+<label for="listeningAnswerTwo">Song 2: Describe a different specific lyric, phrase, or moment you heard and when it occurred.</label>
+<textarea id="listeningAnswerTwo" rows="3" maxlength="1000" placeholder="Write at least 20 characters about song 2..."></textarea>
+<button class="btn" id="submitListeningProofButton" type="button">Submit answers for review</button>
+<p id="listeningProofMessage" class="muted" aria-live="polite">Sign in and confirm your email before submitting. One submission per account.</p>
+</div>
     <div class="card" id="welcomeCodeCard" style="margin-top:18px;background:#f7f9f4">
       <h2>Optional $5 welcome reward</h2>
       <p class="muted">After creating your free account and confirming your email, sign in and enter the six-digit code provided by BRMMONEY. A valid code adds 50 BRM once per member account.</p>
@@ -1990,6 +2001,26 @@ document.getElementById("issueRewardButton").addEventListener("click", async () 
   } catch (error) {
     message.textContent = "Something went wrong. Please check the function logs.";
   } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("submitListeningProofButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("submitListeningProofButton");
+  const message = document.getElementById("listeningProofMessage");
+  const one = document.getElementById("listeningAnswerOne").value.trim();
+  const two = document.getElementById("listeningAnswerTwo").value.trim();
+  if (one.length < 20 || two.length < 20) { message.textContent = "Please answer both questions with at least 20 characters."; return; }
+  button.disabled = true;
+  message.textContent = "Submitting your answers securely...";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("submit-brm-listening-proof", { body: { song_one_response: one, song_two_response: two } });
+    if (error) throw error;
+    message.textContent = data?.message || "Submitted for manual review.";
+    document.getElementById("listeningAnswerOne").disabled = true;
+    document.getElementById("listeningAnswerTwo").disabled = true;
+  } catch (e) {
+    message.textContent = e?.message || "Submission failed. Please sign in and try again.";
     button.disabled = false;
   }
 });
