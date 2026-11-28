@@ -57,7 +57,7 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
       <button class="btn secondary" type="button" id="supportCodeButton">Enter 6-digit code · Earn 50 BRM</button>
       <button class="btn secondary" type="button" id="supportSkipButton">Skip reward and continue</button>
     </div>
-    <p class="muted" style="margin-top:20px">Listening rewards are self-claimed after the songs open. YouTube listening cannot be verified automatically. Each reward is limited to one claim per member account.</p>
+    <p class="muted" style="margin-top:20px">Listening rewards require proof submitted to BRMMONEY and manual approval. YouTube playback cannot be verified automatically.</p>
   </div>
 </section>
 <section id="wallet" class="panel active">
@@ -175,16 +175,7 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
   >
   <button class="btn" id="saveNewPassword">Save New Password</button>
 </div>
-    <div class="card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4">
-      <h2>Listen to 2 songs and earn 1 BRM</h2>
-      <p class="muted">Open and listen to both songs, then check both boxes to claim. This is a self-claim; the website cannot verify YouTube playback or listening time. Reward is limited to one claim per account.</p>
-      <p><a href="https://youtu.be/qhhP1UwRITQ?si=QTmnBRdE0z_f_sVI" target="_blank" rel="noopener noreferrer">▶ Listen to song 1</a></p>
-      <p><a href="https://youtu.be/p1dfhOD7b74?si=UO593UG5qZfmEJpQ" target="_blank" rel="noopener noreferrer">▶ Listen to song 2</a></p>
-      <label style="display:flex;align-items:center;gap:10px;font-weight:400"><input id="listenedSong1" type="checkbox" style="display:inline;width:auto;margin:0"> I listened to song 1</label>
-      <label style="display:flex;align-items:center;gap:10px;font-weight:400"><input id="listenedSong2" type="checkbox" style="display:inline;width:auto;margin:0"> I listened to song 2</label>
-      <button class="btn" id="claimListeningRewardButton" type="button" disabled>Claim 1 BRM listening reward</button>
-      <p id="listeningRewardMessage" class="muted" aria-live="polite">Sign in and confirm your email before claiming. No payment is required.</p>
-    </div>
+    <div class="card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4"><h2>Listen to 2 songs · Proof required</h2><p class="muted">Listen to both songs, then send screenshots showing each video finished playing to BRMMONEY for review. Rewards are not self-claimable. After proof is reviewed and approved, the owner will manually issue 1 BRM to your wallet.</p><p><a href="https://youtu.be/qhhP1UwRITQ?si=QTmnBRdE0z_f_sVI" target="_blank" rel="noopener noreferrer">▶ Listen to song 1</a></p><p><a href="https://youtu.be/p1dfhOD7b74?si=UO593UG5qZfmEJpQ" target="_blank" rel="noopener noreferrer">▶ Listen to song 2</a></p><p class="muted">Include both completion screenshots when submitting proof. One reward per member account. No payment required.</p></div>
     <div class="card" id="welcomeCodeCard" style="margin-top:18px;background:#f7f9f4">
       <h2>Optional $5 welcome reward</h2>
       <p class="muted">After creating your free account and confirming your email, sign in and enter the six-digit code provided by BRMMONEY. A valid code adds 50 BRM once per member account.</p>
@@ -739,49 +730,6 @@ document.getElementById("supportSkipButton").addEventListener("click", () => {
   showTab("community");
 });
 
-function setListeningClaimEnabled() {
-  const button = document.getElementById("claimListeningRewardButton");
-  button.disabled = !(document.getElementById("listenedSong1").checked && document.getElementById("listenedSong2").checked);
-}
-document.getElementById("listenedSong1").addEventListener("change", setListeningClaimEnabled);
-document.getElementById("listenedSong2").addEventListener("change", setListeningClaimEnabled);
-document.getElementById("claimListeningRewardButton").addEventListener("click", async () => {
-  const button = document.getElementById("claimListeningRewardButton");
-  const message = document.getElementById("listeningRewardMessage");
-  if (!document.getElementById("listenedSong1").checked || !document.getElementById("listenedSong2").checked) {
-    message.textContent = "Listen to both songs and check both boxes before claiming.";
-    return;
-  }
-  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-  if (sessionError || !sessionData.session) {
-    message.textContent = "Sign in first. The listening reward can be claimed after your email is confirmed.";
-    showTab("member");
-    return;
-  }
-  button.disabled = true;
-  message.textContent = "Checking your account and claiming your 1 BRM reward...";
-  try {
-    const { data, error } = await supabaseClient.functions.invoke("redeem-brm-listening-reward", { body: {} });
-    if (error) {
-      message.textContent = error.message || "Could not claim the listening reward. Please try again.";
-      return;
-    }
-    if (!data?.success) {
-      message.textContent = data?.error || "The listening reward could not be claimed.";
-      return;
-    }
-    if (data.already_issued) {
-      message.textContent = "This account has already received the 1 BRM listening reward. It can only be claimed once.";
-      return;
-    }
-    await updateMemberStatus(sessionData.session.user);
-    message.textContent = "Success! 1 BRM has been added to your wallet. This listening reward is one-time per account.";
-  } catch (error) {
-    message.textContent = error?.message || "Could not claim the listening reward. Please try again.";
-  } finally {
-    button.disabled = !(document.getElementById("listenedSong1").checked && document.getElementById("listenedSong2").checked);
-  }
-});
 async function redeemWelcomeRewardCode() {
   const button = document.getElementById("redeemWelcomeCodeButton");
   const message = document.getElementById("welcomeRewardCodeMessage");
