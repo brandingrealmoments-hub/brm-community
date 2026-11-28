@@ -715,7 +715,10 @@ document.getElementById("supportYesButton").addEventListener("click", () => {
   showTab("member");
   memberMessage.textContent = "Create your free BRMMONEY Community account. No purchase is required. After confirming your email and signing in, you may enter the current six-digit reward code.";
 });
-document.getElementById("supportNoButton").addEventListener("click", () => showTab("community"));
+document.getElementById("supportNoButton").addEventListener("click", () => {
+  showTab("member");
+  memberMessage.textContent = "No problem. You can still create a free BRMMONEY Community account and participate without entering a reward code. No purchase is required.";
+});
 
 async function redeemWelcomeRewardCode() {
   const button = document.getElementById("redeemWelcomeCodeButton");
