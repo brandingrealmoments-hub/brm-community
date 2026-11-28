@@ -680,6 +680,24 @@ const memberEmail = document.getElementById("memberEmail");
 const memberPassword = document.getElementById("memberPassword");
 const memberMessage = document.getElementById("memberMessage");
 const memberStatus = document.getElementById("memberStatus");
+const welcomeQrRequested = new URLSearchParams(window.location.search).get("welcome") === "BRM5";
+if (welcomeQrRequested) {
+  showTab("member");
+  memberMessage.textContent = "Create your free account to receive 50 BRM ($5) welcome credits. Confirm your email, then sign in to claim them.";
+}
+async function claimQrWelcomeReward(user) {
+  if (user?.user_metadata?.brm_welcome_campaign !== "BRM5") return;
+  memberMessage.textContent = "Checking your $5 welcome reward...";
+  const { data, error } = await supabaseClient.functions.invoke("claim-brm-welcome");
+  if (error) {
+    memberMessage.textContent = "Your account is ready. Confirm your email address, then sign in to claim your 50 BRM ($5) welcome reward.";
+    return;
+  }
+  memberMessage.textContent = data?.already_issued
+    ? "Your 50 BRM ($5) welcome reward has already been added to your wallet."
+    : "Welcome! Your 50 BRM ($5) welcome reward has been added to your wallet.";
+}
+
 // LOAD MEMBER TRANSACTION HISTORY
 
 async function loadMemberTransactions(user) {
@@ -843,7 +861,8 @@ document.getElementById("memberSignUp")
 
   const { data, error } = await supabaseClient.auth.signUp({
     email,
-    password
+    password,
+    options: welcomeQrRequested ? { data: { brm_welcome_campaign: "BRM5" } } : {}
   });
 
   if (error) {
@@ -853,9 +872,10 @@ document.getElementById("memberSignUp")
 
   memberMessage.textContent = data.session
     ? "Your account has been created and you are signed in!"
-    : "Account created! Check your email for a confirmation link.";
+    : "Account created! Check your email, then sign in to claim your welcome reward.";
 
   updateMemberStatus(data.user);
+  if (data.session) await claimQrWelcomeReward(data.user);
 });
 
 document.getElementById("memberSignIn").addEventListener("click", async () => {
@@ -881,6 +901,7 @@ document.getElementById("memberSignIn").addEventListener("click", async () => {
 
   memberMessage.textContent = "Welcome to BRMMONEY Community!";
   updateMemberStatus(data.user);
+  await claimQrWelcomeReward(data.user);
 });
 document.getElementById("memberForgotPassword").addEventListener("click", async () => {
   const email = memberEmail.value.trim();
