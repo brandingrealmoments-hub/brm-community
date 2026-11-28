@@ -14,6 +14,7 @@ header{max-width:1120px;margin:28px auto 20px;padding:0 24px;display:flex;align-
 nav{max-width:1120px;margin:0 auto 22px;padding:0 24px;display:flex;gap:8px;flex-wrap:wrap}
 nav button{border:0;background:transparent;padding:12px 18px;border-radius:28px;font-size:15px;cursor:pointer;color:var(--ink)}
 nav button.active{background:var(--green);color:white}
+.support-choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}.support-choice .btn{width:100%;font-size:17px}@media(max-width:600px){.support-choice{grid-template-columns:1fr}}
 main{max-width:1120px;margin:auto;padding:0 24px 45px}
 .hero{display:grid;grid-template-columns:1.05fr .95fr;background:var(--green);color:white;border-radius:22px;overflow:hidden}
 .hero>div{padding:38px}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800}
@@ -43,6 +44,18 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
 <main>
+<section id="support" class="panel">
+  <div class="card" style="max-width:760px;margin:28px auto;text-align:center">
+    <div class="eyebrow">WELCOME TO BRMMONEY COMMUNITY</div>
+    <h1>Do you want to show support?</h1>
+    <p class="muted">Join the BRMMONEY Community for free. No purchase or payment is required to become a member.</p>
+    <div class="support-choice">
+      <button class="btn" type="button" id="supportYesButton">Yes, I want to join</button>
+      <button class="btn secondary" type="button" id="supportNoButton">No, take me to the community</button>
+    </div>
+    <p class="muted" style="margin-top:20px">Members may enter the current six-digit welcome code after signing in to claim 50 BRM ($5) once per member account.</p>
+  </div>
+</section>
 <section id="wallet" class="panel active">
 <div class="hero"><div><div class="eyebrow">YOUR COMMUNITY. YOUR CREDITS.</div><h1>A little credit.<br>A world of possibility.</h1><p>Buy BRM credits. Discover eligible products. Keep every transaction in one place.</p><button class="btn" onclick="showTab('market')">Buy BRM credits →</button></div>
 <div class="wallet"><div><div class="eyebrow">YOUR BRM WALLET</div><div class="balance" id="balance">0 <span>BRM</span></div><p id="dollar">$0.00 toward eligible products</p></div><p class="muted">Not transferable · No cash exchange, except as required by law</p></div></div>
@@ -158,6 +171,14 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
   >
   <button class="btn" id="saveNewPassword">Save New Password</button>
 </div>
+    <div class="card" style="margin-top:18px;background:#f7f9f4">
+      <h2>Optional $5 welcome reward</h2>
+      <p class="muted">After creating your free account and confirming your email, sign in and enter the six-digit code provided by BRMMONEY. A valid code adds 50 BRM once per member account.</p>
+      <label for="welcomeRewardCode">Six-digit reward code</label>
+      <input id="welcomeRewardCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6 digits">
+      <button class="btn" id="redeemWelcomeCodeButton" type="button">Redeem $5 welcome reward</button>
+      <p id="welcomeRewardCodeMessage" class="muted" aria-live="polite">Sign in and enter the code when you are ready. No payment is required.</p>
+    </div>
     <p id="memberMessage" class="muted" aria-live="polite">
       Your account will be protected by Supabase authentication.
     </p>
@@ -181,6 +202,14 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
     <div class="activity">
       <span>Refunds and chargebacks</span><b>Manual review</b>
     </div>
+
+    <h2>Six-digit $5 welcome reward code</h2>
+    <p class="muted">Choose any six-digit code when you are ready. Members can use the active code once per account to receive 50 BRM. Changing the code replaces the old code. The code is stored securely and is never displayed to members.</p>
+    <label for="ownerWelcomeRewardCode">Set six-digit reward code</label>
+    <input id="ownerWelcomeRewardCode" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter your own 6-digit code">
+    <button class="btn" id="saveWelcomeRewardCodeButton" type="button">Save and activate code</button>
+    <button class="btn secondary" id="disableWelcomeRewardCodeButton" type="button">Turn off reward code</button>
+    <p id="ownerWelcomeRewardCodeStatus" class="muted" aria-live="polite">Reward code is not active until you set it here.</p>
 
     <h2>Marketplace switch</h2>
     <div class="activity">
@@ -680,24 +709,51 @@ const memberEmail = document.getElementById("memberEmail");
 const memberPassword = document.getElementById("memberPassword");
 const memberMessage = document.getElementById("memberMessage");
 const memberStatus = document.getElementById("memberStatus");
-const welcomeQrRequested = new URLSearchParams(window.location.search).get("welcome") === "BRM5";
-if (welcomeQrRequested) {
+const supportQrRequested = new URLSearchParams(window.location.search).get("support") === "BRM";
+if (supportQrRequested) showTab("support");
+document.getElementById("supportYesButton").addEventListener("click", () => {
   showTab("member");
-  memberMessage.textContent = "Create your free account to receive 50 BRM ($5) welcome credits. Confirm your email, then sign in to claim them.";
-}
-async function claimQrWelcomeReward(user) {
-  if (user?.user_metadata?.brm_welcome_campaign !== "BRM5") return;
-  memberMessage.textContent = "Checking your $5 welcome reward...";
-  const { data, error } = await supabaseClient.functions.invoke("claim-brm-welcome");
-  if (error) {
-    memberMessage.textContent = "Your account is ready. Confirm your email address, then sign in to claim your 50 BRM ($5) welcome reward.";
+  memberMessage.textContent = "Create your free BRMMONEY Community account. No purchase is required. After confirming your email and signing in, you may enter the current six-digit reward code.";
+});
+document.getElementById("supportNoButton").addEventListener("click", () => showTab("community"));
+
+async function redeemWelcomeRewardCode() {
+  const button = document.getElementById("redeemWelcomeCodeButton");
+  const message = document.getElementById("welcomeRewardCodeMessage");
+  const code = document.getElementById("welcomeRewardCode").value.trim();
+  if (!/^\\d{6}$/.test(code)) {
+    message.textContent = "Enter exactly six digits.";
     return;
   }
-  await updateMemberStatus(user);
-  memberMessage.textContent = data?.already_issued
-    ? "Your 50 BRM ($5) welcome reward has already been added to your wallet."
-    : "Welcome! Your 50 BRM ($5) welcome reward has been added to your wallet.";
+  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  if (sessionError || !sessionData.session) {
+    message.textContent = "Create your free account or sign in first. No payment is required.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Checking your reward code...";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("redeem-brm-welcome-code", { body: { code } });
+    if (error) {
+      message.textContent = error.message || "Could not check the code. Please try again.";
+      return;
+    }
+    if (!data?.success) {
+      message.textContent = data?.error || "The reward could not be claimed.";
+      return;
+    }
+    await updateMemberStatus(sessionData.session.user);
+    document.getElementById("welcomeRewardCode").value = "";
+    message.textContent = data.already_issued
+      ? "This member account has already received its $5 welcome reward. It cannot be claimed again."
+      : "Success! 50 BRM ($5) has been added to your wallet.";
+  } catch (error) {
+    message.textContent = "Could not redeem the code. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
 }
+document.getElementById("redeemWelcomeCodeButton").addEventListener("click", redeemWelcomeRewardCode);
 
 // LOAD MEMBER TRANSACTION HISTORY
 
@@ -805,6 +861,7 @@ async function updateMemberStatus(user) {
       if (!ownerError && ownerData?.isOwner === true) {
         ownerTab.hidden = false;
         setOwnerMarketplaceStatus(ownerData.marketplaceEnabled === true);
+        loadOwnerWelcomeRewardCodeStatus();
       }
     } catch (error) {
       console.error("Owner verification failed.");
@@ -863,7 +920,7 @@ document.getElementById("memberSignUp")
   const { data, error } = await supabaseClient.auth.signUp({
     email,
     password,
-    options: welcomeQrRequested ? { data: { brm_welcome_campaign: "BRM5" } } : {}
+    options: {}
   });
 
   if (error) {
@@ -876,7 +933,7 @@ document.getElementById("memberSignUp")
     : "Account created! Check your email, then sign in to claim your welcome reward.";
 
   updateMemberStatus(data.user);
-  if (data.session) await claimQrWelcomeReward(data.user);
+
 });
 
 document.getElementById("memberSignIn").addEventListener("click", async () => {
@@ -902,7 +959,7 @@ document.getElementById("memberSignIn").addEventListener("click", async () => {
 
   memberMessage.textContent = "Welcome to BRMMONEY Community!";
   updateMemberStatus(data.user);
-  await claimQrWelcomeReward(data.user);
+
 });
 document.getElementById("memberForgotPassword").addEventListener("click", async () => {
   const email = memberEmail.value.trim();
@@ -1816,6 +1873,36 @@ verifyCreditPurchasesWithSquareButton.addEventListener("click", async () => {
 });
 
 // BRMMONEY OWNER REWARD CONTROLS
+async function loadOwnerWelcomeRewardCodeStatus() {
+  const status = document.getElementById("ownerWelcomeRewardCodeStatus");
+  const { data, error } = await supabaseClient.functions.invoke("owner-brm-welcome-code", { method: "GET" });
+  if (error || !data) {
+    status.textContent = "Could not load reward-code status.";
+    return;
+  }
+  status.textContent = data.enabled ? "A six-digit reward code is active. The code itself is hidden." : "No reward code is active.";
+}
+document.getElementById("saveWelcomeRewardCodeButton").addEventListener("click", async () => {
+  const input = document.getElementById("ownerWelcomeRewardCode");
+  const status = document.getElementById("ownerWelcomeRewardCodeStatus");
+  const code = input.value.trim();
+  if (!/^\\d{6}$/.test(code)) { status.textContent = "Enter exactly six digits."; return; }
+  const button = document.getElementById("saveWelcomeRewardCodeButton");
+  button.disabled = true;
+  status.textContent = "Saving your reward code securely...";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("owner-brm-welcome-code", { body: { code, enabled: true } });
+    if (error || !data?.success) { status.textContent = data?.error || error?.message || "Could not save the code."; return; }
+    input.value = "";
+    status.textContent = "Your six-digit code is saved and active. Members can now use it once per account.";
+  } finally { button.disabled = false; }
+});
+document.getElementById("disableWelcomeRewardCodeButton").addEventListener("click", async () => {
+  const status = document.getElementById("ownerWelcomeRewardCodeStatus");
+  const { data, error } = await supabaseClient.functions.invoke("owner-brm-welcome-code", { body: { enabled: false } });
+  status.textContent = error ? (error.message || "Could not turn off the code.") : (data?.success ? "The reward code is now turned off." : (data?.error || "Could not turn off the code."));
+});
+
 document.getElementById("issueRewardButton").addEventListener("click", async () => {
   const button = document.getElementById("issueRewardButton");
   const message = document.getElementById("ownerRewardMessage");
