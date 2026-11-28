@@ -232,6 +232,8 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
     <h2>BRM credit purchases awaiting manual review</h2>
     <p class="muted">Read-only owner report. These records are held for payment verification. Loading this list does not mark a purchase paid, issue BRM, or contact Square.</p>
     <button class="btn secondary" id="loadCreditPurchaseReviewsButton" type="button">Load credit purchases for review</button>
+    <button class="btn" id="verifyCreditPurchasesWithSquareButton" type="button">Verify these purchases directly with Square</button>
+    <p id="squareCreditVerificationStatus" class="muted" aria-live="polite">This check reads Square production records only. It does not change purchase status or issue BRM.</p>
     <p id="creditPurchaseReviewsStatus" class="muted" aria-live="polite">No review records loaded.</p>
     <div id="creditPurchaseReviewsList"></div>
 
@@ -1664,6 +1666,54 @@ loadCreditPurchaseReviewsButton.addEventListener("click", async () => {
     creditPurchaseReviewsStatus.textContent = error?.message || "Could not load purchase review records.";
   } finally {
     loadCreditPurchaseReviewsButton.disabled = false;
+  }
+});
+
+const verifyCreditPurchasesWithSquareButton = document.getElementById("verifyCreditPurchasesWithSquareButton");
+const squareCreditVerificationStatus = document.getElementById("squareCreditVerificationStatus");
+verifyCreditPurchasesWithSquareButton.addEventListener("click", async () => {
+  verifyCreditPurchasesWithSquareButton.disabled = true;
+  squareCreditVerificationStatus.textContent = "Checking Square production payment links, orders, and any attached payments. This is read-only...";
+  try {
+    const data = await ownerFunction("owner-verify-brm-credit-purchases", null, "GET");
+    const results = data.results || [];
+    squareCreditVerificationStatus.textContent = "Square check finished · " + results.length + " record(s) checked at " +
+      new Date(data.checked_at).toLocaleString() + ". No BRM was issued and no purchase status was changed.";
+    results.forEach((r) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.marginTop = "10px";
+      const heading = document.createElement("h3");
+      heading.textContent = "Square result: " + String(r.outcome || "unverified").replaceAll("_", " ").toUpperCase();
+      const details = document.createElement("p");
+      details.className = "muted";
+      details.textContent = "Order " + (r.square_order_id || "—") + " · Payment link " +
+        (r.square_payment_link_id || "—") + " · Link HTTP " + (r.payment_link_http_status ?? "—") +
+        " · Order HTTP " + (r.order_http_status ?? "—");
+      const orderInfo = document.createElement("p");
+      orderInfo.className = "muted";
+      orderInfo.textContent = "Square order state: " + (r.order_state || "not returned") +
+        " · Total: " + (r.order_total_cents == null ? "—" : moneyFromCents(r.order_total_cents)) +
+        " · Location match: " + (r.order_location_id === r.expected_location_id ? "yes" : "no");
+      card.append(heading, details, orderInfo);
+      (r.payments || []).forEach((p) => {
+        const paymentInfo = document.createElement("p");
+        paymentInfo.className = "muted";
+        paymentInfo.textContent = "Payment " + p.payment_id + " · " + (p.status || "unknown") +
+          " · " + (p.amount_cents == null ? "—" : moneyFromCents(p.amount_cents)) +
+          " · location " + (p.location_id || "—");
+        card.appendChild(paymentInfo);
+      });
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "Read-only verification. No purchase was marked paid and no credits were issued.";
+      card.appendChild(note);
+      creditPurchaseReviewsList.appendChild(card);
+    });
+  } catch (error) {
+    squareCreditVerificationStatus.textContent = error?.message || "Square verification could not be completed.";
+  } finally {
+    verifyCreditPurchasesWithSquareButton.disabled = false;
   }
 });
 
