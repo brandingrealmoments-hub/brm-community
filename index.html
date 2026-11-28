@@ -176,16 +176,19 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
   <button class="btn" id="saveNewPassword">Save New Password</button>
 </div>
     <div class="card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4">
-<h2>Listen to 2 songs · Submit listening proof</h2>
-<p class="muted">After listening, answer both questions in your own words. Screenshots are not accepted as proof. Your answers are reviewed by BRMMONEY. A correct submission does not automatically issue credits; approved members receive 1 BRM manually.</p>
+<h2>Listening challenge · Randomized proof</h2>
+<p class="muted">Sign in, start a fresh challenge, then listen to both full tracks. BRMMONEY randomly selects two timestamp-based questions. Challenges expire after 45 minutes, are tied to your account, and can only be submitted once. Answers are manually reviewed; no automatic BRM is issued.</p>
 <p><a href="https://youtu.be/qhhP1UwRITQ?si=QTmnBRdE0z_f_sVI" target="_blank" rel="noopener noreferrer">▶ Listen to song 1</a></p>
-<label for="listeningAnswerOne">Song 1: Describe a specific lyric, phrase, or moment you heard and when it occurred.</label>
-<textarea id="listeningAnswerOne" rows="3" maxlength="1000" placeholder="Write at least 20 characters about song 1..."></textarea>
 <p><a href="https://youtu.be/p1dfhOD7b74?si=UO593UG5qZfmEJpQ" target="_blank" rel="noopener noreferrer">▶ Listen to song 2</a></p>
-<label for="listeningAnswerTwo">Song 2: Describe a different specific lyric, phrase, or moment you heard and when it occurred.</label>
-<textarea id="listeningAnswerTwo" rows="3" maxlength="1000" placeholder="Write at least 20 characters about song 2..."></textarea>
-<button class="btn" id="submitListeningProofButton" type="button">Submit answers for review</button>
-<p id="listeningProofMessage" class="muted" aria-live="polite">Sign in and confirm your email before submitting. One submission per account.</p>
+<button class="btn" id="startListeningChallengeButton" type="button">Start my randomized questions</button>
+<p id="listeningQuestionOne" class="muted" aria-live="polite">Question 1 will appear here after you start.</p>
+<label for="listeningAnswerOne">Your answer for song 1</label>
+<textarea id="listeningAnswerOne" rows="3" maxlength="1000" placeholder="Answer the randomized question..." disabled></textarea>
+<p id="listeningQuestionTwo" class="muted">Question 2 will appear here after you start.</p>
+<label for="listeningAnswerTwo">Your answer for song 2</label>
+<textarea id="listeningAnswerTwo" rows="3" maxlength="1000" placeholder="Answer the randomized question..." disabled></textarea>
+<button class="btn" id="submitListeningProofButton" type="button" disabled>Submit answers for review</button>
+<p id="listeningProofMessage" class="muted" aria-live="polite">One proof submission per account. Screenshots and checkboxes are not accepted.</p>
 </div>
     <div class="card" id="welcomeCodeCard" style="margin-top:18px;background:#f7f9f4">
       <h2>Optional $5 welcome reward</h2>
@@ -2005,24 +2008,44 @@ document.getElementById("issueRewardButton").addEventListener("click", async () 
   }
 });
 
-document.getElementById("submitListeningProofButton")?.addEventListener("click", async () => {
-  const button = document.getElementById("submitListeningProofButton");
-  const message = document.getElementById("listeningProofMessage");
-  const one = document.getElementById("listeningAnswerOne").value.trim();
-  const two = document.getElementById("listeningAnswerTwo").value.trim();
-  if (one.length < 20 || two.length < 20) { message.textContent = "Please answer both questions with at least 20 characters."; return; }
-  button.disabled = true;
-  message.textContent = "Submitting your answers securely...";
+let activeListeningChallengeId = null;
+document.getElementById("startListeningChallengeButton")?.addEventListener("click", async () => {
+  const button=document.getElementById("startListeningChallengeButton");
+  const message=document.getElementById("listeningProofMessage");
+  button.disabled=true; message.textContent="Creating your randomized challenge...";
   try {
-    const { data, error } = await supabaseClient.functions.invoke("submit-brm-listening-proof", { body: { song_one_response: one, song_two_response: two } });
-    if (error) throw error;
-    message.textContent = data?.message || "Submitted for manual review.";
-    document.getElementById("listeningAnswerOne").disabled = true;
-    document.getElementById("listeningAnswerTwo").disabled = true;
-  } catch (e) {
-    message.textContent = e?.message || "Submission failed. Please sign in and try again.";
-    button.disabled = false;
-  }
+    const {data,error}=await supabaseClient.functions.invoke("start-brm-listening-challenge",{body:{}});
+    if(error) throw error;
+    if(!data?.success||!data.challenge_id) throw new Error(data?.error||"Could not start challenge.");
+    activeListeningChallengeId=data.challenge_id;
+    document.getElementById("listeningQuestionOne").textContent="Song 1 question: "+data.questions.song_one;
+    document.getElementById("listeningQuestionTwo").textContent="Song 2 question: "+data.questions.song_two;
+    document.getElementById("listeningAnswerOne").disabled=false;
+    document.getElementById("listeningAnswerTwo").disabled=false;
+    document.getElementById("submitListeningProofButton").disabled=false;
+    document.getElementById("listeningAnswerOne").value="";
+    document.getElementById("listeningAnswerTwo").value="";
+    message.textContent="Challenge active for 45 minutes. Listen to both tracks and answer the exact questions above.";
+  } catch(e) { message.textContent=e?.message||"Please sign in and try again."; }
+  finally { button.disabled=false; }
+});
+document.getElementById("submitListeningProofButton")?.addEventListener("click", async () => {
+  const button=document.getElementById("submitListeningProofButton");
+  const message=document.getElementById("listeningProofMessage");
+  const one=document.getElementById("listeningAnswerOne").value.trim();
+  const two=document.getElementById("listeningAnswerTwo").value.trim();
+  if(!activeListeningChallengeId){message.textContent="Start a new randomized challenge first.";return;}
+  if(one.length<30||two.length<30){message.textContent="Please answer both questions with at least 30 characters each.";return;}
+  button.disabled=true; message.textContent="Submitting your answers securely...";
+  try {
+    const {data,error}=await supabaseClient.functions.invoke("submit-brm-listening-proof",{body:{challenge_id:activeListeningChallengeId,song_one_response:one,song_two_response:two}});
+    if(error) throw error;
+    message.textContent=data?.message||"Submitted for manual review.";
+    document.getElementById("listeningAnswerOne").disabled=true;
+    document.getElementById("listeningAnswerTwo").disabled=true;
+    document.getElementById("startListeningChallengeButton").disabled=true;
+    activeListeningChallengeId=null;
+  } catch(e) { message.textContent=e?.message||"Submission failed. Please sign in and try again."; button.disabled=false; }
 });
 </script>
 </body>
