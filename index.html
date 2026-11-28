@@ -719,6 +719,46 @@ async function loadMemberTransactions(user) {
 
   status.textContent = "Your transaction history is up to date.";
 }
+let checkoutReturnStatusChecked = false;
+const checkoutReturnRequested = new URLSearchParams(window.location.search).get("checkout") === "success";
+
+async function checkReturnedCreditPurchase(user) {
+  const status = document.getElementById("checkoutStatus");
+  if (!checkoutReturnRequested || checkoutReturnStatusChecked || !user) return;
+  checkoutReturnStatusChecked = true;
+  status.textContent = "Square checkout returned to BRMMONEY. Verifying your payment with the secure wallet record...";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "member-brm-credit-purchase-status",
+      { method: "GET" }
+    );
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || "Purchase status could not be checked.");
+    const purchases = Array.isArray(data.purchases) ? data.purchases : [];
+    if (!purchases.length) {
+      status.textContent = "We returned from Square, but no recent BRM credit purchase was found. No credits have been added. Please contact support if you completed payment.";
+      return;
+    }
+    const latest = purchases[0];
+    const credits = Number(latest.credits || 0).toLocaleString();
+    const amount = "$" + (Number(latest.amount_cents || 0) / 100).toFixed(2);
+    const state = String(latest.status || "").toLowerCase();
+    if (state === "paid") {
+      status.textContent = "Square payment is confirmed for " + amount + ". Your " + credits + " BRM purchase is marked paid. Refresh your wallet balance if the credits are not visible yet.";
+    } else if (state === "manual_review") {
+      status.textContent = "Your " + amount + " BRM credit purchase is being held for manual review. No credits have been issued while payment is being checked.";
+    } else if (state === "pending") {
+      status.textContent = "Square checkout returned, but payment is not confirmed yet. Your " + credits + " BRM will appear only after Square confirms the payment. If you did not finish checkout, you can try again.";
+    } else {
+      status.textContent = "Your latest " + amount + " BRM credit purchase has status: " + (latest.status || "unknown") + ". No credits are issued unless Square confirms payment.";
+    }
+  } catch (error) {
+    checkoutReturnStatusChecked = false;
+    status.textContent = "We returned from Square, but could not verify the purchase yet. Your wallet has not been credited based on the return page alone. Please refresh in a moment.";
+    console.error("Credit purchase return verification failed:", error?.message || "unknown error");
+  }
+}
+
 async function updateMemberStatus(user) {
   const signOutButton = document.getElementById("memberSignOut");
   const balanceDisplay = document.getElementById("balance");
@@ -769,10 +809,12 @@ async function updateMemberStatus(user) {
     const checkoutStatus = document.getElementById("checkoutStatus");
     if (checkoutStatus) checkoutStatus.textContent = "Signed in. You can start secure Square checkout when ready.";
 await loadMemberTransactions(user);
+await checkReturnedCreditPurchase(user);
 
   } else {
     const checkoutStatus = document.getElementById("checkoutStatus");
     if (checkoutStatus) checkoutStatus.textContent = "Sign in to purchase BRM credits.";
+    if (checkoutReturnRequested) checkoutStatus.textContent = "Square returned you to BRMMONEY. Sign in to verify whether your payment was confirmed. Credits are added only after Square confirmation.";
     document.getElementById("ownerTab").hidden = true;
     memberStatus.textContent = "You are not signed in.";
     signOutButton.hidden = true;
