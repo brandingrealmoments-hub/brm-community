@@ -219,6 +219,15 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
     <button class="btn secondary" id="loadSquareProductsButton" type="button">Load products for review</button>
     <label for="squareProductSearch">Find a Square product</label>
     <input id="squareProductSearch" type="search" placeholder="Search product name, variation, or SKU">
+    <label for="squareProductFilter">Show products</label>
+    <select id="squareProductFilter">
+      <option value="all">All imported variations</option>
+      <option value="needs_review">Waiting for your approval</option>
+      <option value="approved">Approved for BRM redemption</option>
+      <option value="missing_price">Missing Square price</option>
+      <option value="archived">Archived in Square</option>
+    </select>
+    <p id="squareProductReviewSummary" class="muted" aria-live="polite">Load the catalog to see review totals.</p>
     <p id="squareProductsStatus" class="muted" aria-live="polite">Catalog imported. Load the products when you are ready to review them.</p>
     <div id="squareProductsList"></div>
 
@@ -1016,6 +1025,10 @@ async function loadSquareProducts() {
       card.style.marginTop = "14px";
       card.dataset.search = [product.item_name, product.variation_name, product.sku]
         .filter(Boolean).join(" ").toLowerCase();
+      card.dataset.reviewStatus = product.is_archived ? "archived" :
+        product.is_brm_eligible === true ? "approved" :
+        (!Number.isSafeInteger(Number(product.price_cents)) || Number(product.price_cents) <= 0 ||
+          String(product.currency || "").toUpperCase() !== "USD") ? "missing_price" : "needs_review";
 
       const heading = document.createElement("div");
       heading.style.display = "flex";
@@ -1163,9 +1176,14 @@ async function loadSquareProducts() {
             is_brm_eligible: eligibleInput.checked,
             brm_price: eligibleInput.checked ? amount : null
           });
+          card.dataset.reviewStatus = eligibleInput.checked ? "approved" :
+            ((!Number.isSafeInteger(Number(product.price_cents)) || Number(product.price_cents) <= 0 ||
+              String(product.currency || "").toUpperCase() !== "USD") ? "missing_price" : "needs_review");
           result.textContent = eligibleInput.checked
             ? "Saved. Approved for BRM redemption with a price of " + amount.toLocaleString() + " BRM."
             : "Saved. This product remains unavailable for BRM redemption.";
+          updateSquareProductReviewSummary();
+          filterSquareProducts();
         } catch (error) {
           result.textContent = error?.message || "Could not save this product.";
         } finally {
@@ -1175,6 +1193,7 @@ async function loadSquareProducts() {
       card.append(saveButton, result);
       squareProductsList.appendChild(card);
     });
+    updateSquareProductReviewSummary();
   } catch (error) {
     squareProductsStatus.textContent = error?.message || "Could not load the review catalog.";
   } finally {
@@ -1182,14 +1201,29 @@ async function loadSquareProducts() {
   }
   filterSquareProducts();
 }
+function updateSquareProductReviewSummary() {
+  const summary = document.getElementById("squareProductReviewSummary");
+  if (!summary) return;
+  const cards = [...squareProductsList.querySelectorAll(".card")];
+  const counts = { approved: 0, needs_review: 0, missing_price: 0, archived: 0 };
+  cards.forEach(card => { counts[card.dataset.reviewStatus] = (counts[card.dataset.reviewStatus] || 0) + 1; });
+  summary.textContent = cards.length + " variations loaded · " + counts.approved +
+    " approved · " + counts.needs_review + " ready for review · " +
+    counts.missing_price + " missing a valid USD price · " + counts.archived + " archived.";
+}
 function filterSquareProducts() {
   const searchInput = document.getElementById("squareProductSearch");
+  const filterInput = document.getElementById("squareProductFilter");
   const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  const filter = filterInput ? filterInput.value : "all";
   squareProductsList.querySelectorAll(".card").forEach(card => {
-    card.hidden = term !== "" && !card.dataset.search.includes(term);
+    const matchesSearch = term === "" || card.dataset.search.includes(term);
+    const matchesFilter = filter === "all" || card.dataset.reviewStatus === filter;
+    card.hidden = !(matchesSearch && matchesFilter);
   });
 }
 document.getElementById("squareProductSearch").addEventListener("input", filterSquareProducts);
+document.getElementById("squareProductFilter").addEventListener("change", filterSquareProducts);
 loadSquareProductsButton.addEventListener("click", loadSquareProducts);
 
 // OWNER-ONLY EXPIRED MARKETPLACE CHECKOUT CLEANUP
