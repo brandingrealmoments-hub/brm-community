@@ -229,6 +229,12 @@ footer{max-width:1072px;margin:0 auto 30px;padding:18px 24px;border-top:1px soli
     <p id="expiredCheckoutCleanupStatus" class="muted" aria-live="polite">Run a preview before applying cleanup.</p>
     <div id="expiredCheckoutCleanupResults"></div>
 
+    <h2>BRM credit purchases awaiting manual review</h2>
+    <p class="muted">Read-only owner report. These records are held for payment verification. Loading this list does not mark a purchase paid, issue BRM, or contact Square.</p>
+    <button class="btn secondary" id="loadCreditPurchaseReviewsButton" type="button">Load credit purchases for review</button>
+    <p id="creditPurchaseReviewsStatus" class="muted" aria-live="polite">No review records loaded.</p>
+    <div id="creditPurchaseReviewsList"></div>
+
     <h2>Split-checkout shipping and tax review</h2>
     <p class="muted">Review member checkout reservations. U.S. shipping is a fixed $6.00 flat fee. Enter only the separately verified tax amount. Saving a quote does not start payment.</p>
     <button class="btn secondary" id="loadCheckoutReservationsButton" type="button">Load checkout reservations</button>
@@ -1606,6 +1612,58 @@ createSandboxSplitTestButton.addEventListener("click", async () => {
     sandboxSplitTestMessage.textContent = error?.message || "Could not create the Sandbox split test.";
   } finally {
     createSandboxSplitTestButton.disabled = false;
+  }
+});
+
+// READ-ONLY OWNER REPORT: BRM CREDIT PURCHASES IN MANUAL REVIEW
+const loadCreditPurchaseReviewsButton = document.getElementById("loadCreditPurchaseReviewsButton");
+const creditPurchaseReviewsStatus = document.getElementById("creditPurchaseReviewsStatus");
+const creditPurchaseReviewsList = document.getElementById("creditPurchaseReviewsList");
+
+loadCreditPurchaseReviewsButton.addEventListener("click", async () => {
+  loadCreditPurchaseReviewsButton.disabled = true;
+  creditPurchaseReviewsStatus.textContent = "Loading purchase records held for manual review...";
+  creditPurchaseReviewsList.replaceChildren();
+  try {
+    const data = await ownerFunction("owner-list-brm-credit-purchase-reviews", null, "GET");
+    const purchases = data.purchases || [];
+    const totalCents = purchases.reduce((sum, p) => sum + Number(p.amount_cents || 0), 0);
+    creditPurchaseReviewsStatus.textContent = purchases.length + " purchase(s) held for manual review · " +
+      moneyFromCents(totalCents) + " total awaiting verification. No BRM has been issued from these records.";
+    if (!purchases.length) {
+      creditPurchaseReviewsList.textContent = "No credit purchases are currently awaiting manual review.";
+      return;
+    }
+    purchases.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.marginTop = "12px";
+      const heading = document.createElement("h3");
+      heading.textContent = "Purchase review · " + moneyFromCents(p.amount_cents) + " · " +
+        Number(p.credits || 0).toLocaleString() + " BRM";
+      const status = document.createElement("p");
+      status.className = "muted";
+      status.textContent = "Status: MANUAL REVIEW · Created: " +
+        (p.created_at ? new Date(p.created_at).toLocaleString() : "Date unavailable");
+      const order = document.createElement("p");
+      order.className = "muted";
+      order.textContent = "Square order ID: " + (p.square_order_id || "Not recorded");
+      const link = document.createElement("p");
+      link.className = "muted";
+      link.textContent = "Square payment link ID: " + (p.square_payment_link_id || "Not recorded");
+      const member = document.createElement("p");
+      member.className = "muted";
+      member.textContent = "Member reference: " + (p.user_id || "Not recorded");
+      const warning = document.createElement("p");
+      warning.className = "muted";
+      warning.textContent = "Verification required. This screen is read-only; do not issue credits until Square payment is independently confirmed.";
+      card.append(heading, status, order, link, member, warning);
+      creditPurchaseReviewsList.appendChild(card);
+    });
+  } catch (error) {
+    creditPurchaseReviewsStatus.textContent = error?.message || "Could not load purchase review records.";
+  } finally {
+    loadCreditPurchaseReviewsButton.disabled = false;
   }
 });
 
