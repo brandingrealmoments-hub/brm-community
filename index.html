@@ -807,7 +807,7 @@ async function updateMemberStatus(user) {
 
     memberMessage.textContent = "Your wallet is connected!";
     const checkoutStatus = document.getElementById("checkoutStatus");
-    if (checkoutStatus) checkoutStatus.textContent = "Signed in. You can start secure Square checkout when ready.";
+    if (checkoutStatus && !checkoutReturnRequested) checkoutStatus.textContent = "Signed in. You can start secure Square checkout when ready.";
 await loadMemberTransactions(user);
 await checkReturnedCreditPurchase(user);
 
