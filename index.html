@@ -256,7 +256,7 @@ footer{border-color:#5b482c;color:#b9ad99}
       <div class="card">
         <h3>Community Donations</h3>
         <h2 id="chartDonations">0</h2>
-        <p class="muted">Confirmed donations · No prices shown</p>
+        <p class="muted">Confirmed donations · Last 7 days · No prices shown</p>
       </div>
     </div>
 
@@ -491,17 +491,30 @@ function drawCommunityChart() {
   const max = Math.max(4, Math.ceil(maxValue / 4) * 4);
 
   ctx.font = "12px Arial";
-  ctx.fillStyle = "#68766e";
+  ctx.fillStyle = "#c2b7a6";
 
   for (let i = 0; i <= 4; i++) {
     const y = top + height - (i / 4) * height;
-    ctx.strokeStyle = "#dfe5dc";
+    ctx.strokeStyle = "#4b3e2c";
     ctx.beginPath();
     ctx.moveTo(left, y);
     ctx.lineTo(left + width, y);
     ctx.stroke();
     ctx.fillText(String(i * 20), 20, y + 4);
   }
+
+  const axisDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setUTCHours(0, 0, 0, 0);
+    day.setUTCDate(day.getUTCDate() - (6 - index));
+    return day.toLocaleDateString(undefined, { month: "numeric", day: "numeric", timeZone: "UTC" });
+  });
+  ctx.textAlign = "center";
+  axisDays.forEach((label, index) => {
+    const x = left + (index / 6) * width;
+    ctx.fillText(label, x, top + height + 18);
+  });
+  ctx.textAlign = "left";
 
   chartLines.forEach(line => {
     ctx.strokeStyle = line.color;
@@ -888,6 +901,7 @@ async function startBRMDonationCheckout() {
     }
     if (!session) {
       status.textContent = "Please sign in first. No donation checkout has been created.";
+      button.disabled = false;
       showTab("member");
       return;
     }
