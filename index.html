@@ -582,6 +582,40 @@ button,.btn{border-color:#9a7b4b!important}
 @keyframes amaraPathSweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(max-width:700px){#owner.panel.active{padding:12px!important;min-height:75vh!important}}
 
+
+/* Force dark luxury styling across Owner Zone even with inactive tab CSS and wrapper specificity */
+#owner,section#owner.panel,section#owner.panel.active{
+  color:#f2e7d2!important;
+  background-color:#070808!important;
+  background-image:
+   radial-gradient(ellipse at 50% 5%,#49371c 0%,transparent 46%),
+   radial-gradient(ellipse at 85% 85%,#30200e 0%,transparent 44%),
+   linear-gradient(145deg,#050606,#151516 46%,#070808 78%,#1a1209)!important;
+  border:1px solid #b48a45!important;
+  border-radius:22px!important;
+  box-shadow:inset 0 0 60px #c08e351a,0 20px 55px #000a!important;
+  min-height:80vh!important;
+  padding:24px!important;
+  position:relative!important;
+  isolation:isolate!important;
+}
+#owner:before,#owner:after{pointer-events:none!important}
+#owner:before{content:""!important;position:absolute!important;inset:0!important;z-index:0!important;opacity:.8!important;background:repeating-linear-gradient(0deg,transparent 0 39px,#c7a14b0a 40px 41px),repeating-linear-gradient(90deg,transparent 0 61px,#c7a14b0a 62px 63px),linear-gradient(115deg,transparent 0 18%,#d0a24a0b 18.2%,transparent 18.6% 81%,#d0a24a0b 81.2%,transparent 81.6%)!important}
+#owner:after{content:""!important;position:absolute!important;inset:11px!important;z-index:0!important;border:1px solid #b58b4530!important;border-radius:16px!important;box-shadow:inset 0 0 30px #b58b4510!important}
+#owner>*{position:relative!important;z-index:1!important}
+#owner>.card,#owner .card,#owner .panel,#owner #amaraGrowth{
+ background:linear-gradient(145deg,#1c1b18f5,#090a0af7 70%,#191209f5)!important;
+ border:1px solid #755a30!important;
+ box-shadow:inset 0 1px #d8b76a22,0 14px 32px #0009!important;
+ color:#f2e7d2!important;
+}
+#owner h1,#owner h2,#owner h3{color:#e6c16e!important;text-shadow:0 0 16px #d2a45130!important}
+#owner label,#owner p,#owner strong,#owner span{color:inherit}
+#owner .muted,#owner p.muted{color:#b9ad99!important}
+#owner button{background:linear-gradient(180deg,#3a2b16,#141109)!important;color:#e9ce8d!important;border:1px solid #9c773a!important}
+#owner input,#owner select{background:#0b0c0c!important;color:#f2e7d2!important;border-color:#69532f!important}
+@media(max-width:700px){#owner,section#owner.panel,section#owner.panel.active{padding:12px!important;min-height:70vh!important}}
+
 </style>
 </head>
 <body>
