@@ -640,6 +640,23 @@ button,.btn{border-color:#9a7b4b!important}
 #owner button,#owner .btn {background:linear-gradient(180deg,#3a2b16,#141109)!important;color:#e9ce8d!important;border:1px solid #9c773a!important}
 #owner .amara-neuro-visual,#owner .digital-brain-panel {background:radial-gradient(ellipse at 50% 40%,#17334a 0%,#090c12 65%,#030404)!important}
 
+
+/* Owner Zone: one continuous full-width canvas; remove stacked inset card backgrounds. */
+#owner, section#owner.panel, section#owner.panel.active {
+ width:100%!important; max-width:none!important; box-sizing:border-box!important; align-self:stretch!important;
+ margin-left:0!important; margin-right:0!important; background-color:#050606!important;
+ background-image:radial-gradient(ellipse at 50% 4%,#392a16 0%,transparent 44%),linear-gradient(135deg,#050606,#111213 50%,#060707 80%,#171008)!important;
+}
+#owner > .card, #owner .card, #owner .amara-owner-tools, #owner .owner-helper-chat,
+#owner .owner-assistant-caption, #owner .growth-stats, #owner .owner-reward-controls,
+#owner .owner-marketplace-controls, #owner [class*="card"], #owner [class*="panel"] {
+ background:transparent!important; background-image:none!important; border-color:transparent!important;
+ box-shadow:none!important; border-radius:0!important; color:#e8d5ad!important;
+}
+#owner .amara-growth.card, #owner #amaraGrowth {background:transparent!important; border:0!important; box-shadow:none!important;}
+#owner .amara-neuro-visual, #owner .digital-brain-panel {background:radial-gradient(ellipse at 50% 40%,#17334a 0%,#090c12 65%,#030404)!important; border:1px solid #31577b!important; border-radius:16px!important;}
+#owner hr {border-color:#70572a!important; opacity:.45!important}
+
 </style>
 </head>
 <body>
