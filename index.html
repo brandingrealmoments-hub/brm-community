@@ -1003,7 +1003,7 @@ function ownerHelperNavigate(q){
     {id:"member",keys:["sign in","signin","login","member account","account page"]},
     {id:"owner",keys:["owner zone","owner page","owner controls","owner controls page"]}
   ];
-  const openIntent=/\\b(open|go to|show me|take me to|navigate to|switch to|bring up|visit|display)\\b/.test(text);
+  const openIntent=/\b(open|go to|show me|take me to|navigate to|switch to|bring up|visit|display)\b/.test(text);
   if(!openIntent)return null;
   for(const route of routes)if(route.keys.some(k=>text.includes(k))){showTab(route.id);return route;}
   return null;
