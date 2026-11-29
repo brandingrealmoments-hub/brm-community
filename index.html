@@ -219,6 +219,312 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 .owner-assistant-portrait.amara-speaking .owner-helper-photo{animation:amaraSpeakGlow 1.35s ease-in-out infinite!important;transform:none!important;rotate:0deg!important;}
 .owner-assistant-portrait.amara-attentive .owner-helper-photo{animation:none!important;transform:none!important;rotate:0deg!important;}
 .owner-assistant-portrait:not(.amara-speaking):not(.amara-attentive) .owner-helper-photo:hover{transform:none!important;}
+
+.amara-owner-tools,.amara-brain-owner-controls{margin:12px 0 20px;padding:14px;border:1px solid #655038;border-radius:15px;background:linear-gradient(145deg,#171b24,#0c1018);color:#e9edf5}
+.amara-owner-tools label{display:block;margin-bottom:7px;font-weight:700}
+.amara-owner-tools select{width:100%;margin-bottom:9px}
+.amara-owner-tools p,.amara-brain-owner-controls p{margin:8px 0 0;font-size:.82rem;color:#b9c6d8}
+.amara-brain-owner-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.amara-brain-owner-controls strong{width:100%;font-size:.78rem;letter-spacing:.12em;color:#9fe8ff}
+.digital-brain-panel.brain-motion-paused *{animation-play-state:paused!important}
+@media(max-width:600px){.amara-brain-owner-controls{align-items:stretch}.amara-brain-owner-controls button{width:100%}}
+/* Amara live-style idle polish — override earlier portrait rules so motion actually applies. */
+.owner-assistant-portrait:not([hidden]){animation:amaraCardGlow 7s ease-in-out infinite;}
+.owner-assistant-portrait:not([hidden]) .owner-helper-photo{animation:amaraLiveBreath 5.8s ease-in-out infinite,amaraLiveSway 10.5s ease-in-out infinite,amaraLiveMicroShift 16s ease-in-out infinite!important;will-change:transform,filter;backface-visibility:hidden;}
+.owner-assistant-portrait:not([hidden]) .owner-helper-caption{animation:amaraCaptionPulse 8s ease-in-out infinite;}
+@keyframes amaraLiveBreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.013) translateY(-1.5px)}}
+@keyframes amaraLiveSway{0%,100%{rotate:0deg}22%{rotate:.2deg}56%{rotate:-.18deg}80%{rotate:.12deg}}
+@keyframes amaraLiveMicroShift{0%,100%{filter:brightness(1)}34%{filter:brightness(1.018)}68%{filter:brightness(.996)}}
+@keyframes amaraCardGlow{0%,100%{box-shadow:0 0 0 #c7a45f00}50%{box-shadow:0 0 15px #c7a45f16}}
+@keyframes amaraCaptionPulse{0%,100%{opacity:1}50%{opacity:.965}}
+@media(prefers-reduced-motion:reduce){.owner-assistant-portrait:not([hidden]),.owner-assistant-portrait:not([hidden]) .owner-helper-photo,.owner-assistant-portrait:not([hidden]) .owner-helper-caption{animation:none!important;will-change:auto}}
+
+/* Amara's digital 3D brain growth visualization */
+.digital-brain-panel{display:grid;grid-template-columns:minmax(180px,260px) 1fr;align-items:center;gap:18px;padding:18px;border:1px solid #5b4930;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#18243c 0%,#100f19 70%);overflow:hidden}
+.digital-brain{position:relative;width:100%;max-width:260px;aspect-ratio:1;perspective:800px;filter:drop-shadow(0 0 16px #4aa9e933)}.brain-shell{position:absolute;inset:12% 10%;border-radius:48% 46% 44% 50%;transform:rotate(-10deg);background:radial-gradient(ellipse at 34% 30%,#91d7ff66,#3465b833 38%,#111a2e 75%);border:1px solid #7bc8ff66;box-shadow:inset 0 0 25px #66b8ff30,0 0 28px #4d8eff22;animation:brainFloat 7s ease-in-out infinite}
+.brain-shell:before,.brain-shell:after{content:"";position:absolute;top:5%;bottom:5%;width:45%;border:1px solid #87d4ff66;border-radius:55% 40% 48% 50%;background:linear-gradient(135deg,#7ed2ff18,#315cbb24);box-shadow:inset 0 0 18px #62b5ff1c}.brain-shell:before{left:4%;transform:rotate(8deg)}.brain-shell:after{right:4%;transform:rotate(-8deg)}
+.brain-grid{position:absolute;inset:17% 15%;border-radius:48%;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 13px,#75d5ff30 14px 15px,transparent 16px 25px);transform:rotate(-14deg);mask-image:radial-gradient(ellipse,#000 45%,transparent 75%)}.brain-paths{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 20deg,transparent,#55ccff44,transparent 30%,#c18dff44,transparent 65%,#55ccff44,transparent);mask-image:radial-gradient(ellipse,transparent 42%,#000 44%,#000 53%,transparent 55%)}
+.brain-point{position:absolute;width:9px;height:9px;border-radius:50%;background:#72eaff;box-shadow:0 0 7px #72eaff,0 0 18px #4bb7ff;animation:pointPulse 2.6s ease-in-out infinite}.brain-point.p1{left:26%;top:28%}.brain-point.p2{left:47%;top:20%}.brain-point.p3{left:68%;top:31%}.brain-point.p4{left:77%;top:47%}.brain-point.p5{left:64%;top:66%}.brain-point.p6{left:45%;top:72%}.brain-point.p7{left:27%;top:62%}.brain-point.p8{left:18%;top:47%}.brain-point.p9{left:38%;top:39%}.brain-point.p10{left:57%;top:43%}.brain-point.p11{left:50%;top:57%}.brain-point.p12{left:36%;top:54%}.brain-point.p13{left:61%;top:27%}.brain-point.p14{left:32%;top:20%}.brain-point.p15{left:72%;top:57%}.brain-point.p16{left:23%;top:36%}.brain-point.p17{left:54%;top:34%}.brain-point.p18{left:42%;top:63%}.brain-point.active{background:#f5dc83;box-shadow:0 0 9px #f5dc83,0 0 22px #ffce5a;transform:scale(1.25)}
+.digital-brain-legend{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:.95rem;color:#c8d8ee}.growth-dot{width:9px;height:9px;border-radius:50%;background:#f5dc83;box-shadow:0 0 10px #f5dc83;display:inline-block}@keyframes brainFloat{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(-7deg) translateY(-5px)}}@keyframes pointPulse{0%,100%{opacity:.7}50%{opacity:1}}@media(max-width:600px){.digital-brain-panel{grid-template-columns:1fr;justify-items:center}.amara-neuro-copy{text-align:center}}@media(prefers-reduced-motion:reduce){.brain-shell,.brain-point{animation:none!important}}
+
+/* Categorized learning points in Amara digital brain */
+.brain-point.cat-brm{background:#65dcff;box-shadow:0 0 8px #65dcff}.brain-point.cat-family{background:#ff9de6;box-shadow:0 0 8px #ff9de6}.brain-point.cat-feelings{background:#a5ffb6;box-shadow:0 0 8px #a5ffb6}.brain-point.cat-money{background:#ffd36b;box-shadow:0 0 8px #ffd36b}.brain-point.cat-life{background:#bd9aff;box-shadow:0 0 8px #bd9aff}.brain-point.cat-projects{background:#ff9a7d;box-shadow:0 0 8px #ff9a7d}
+.brain-category-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:14px;color:#d5dced;font-size:.82rem}.brain-category-legend>div{display:flex;align-items:center;gap:7px}.brain-category-legend b{margin-left:auto;font-variant-numeric:tabular-nums}.legend-swatch{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.cat-brm-swatch{background:#65dcff}.cat-family-swatch{background:#ff9de6}.cat-feelings-swatch{background:#a5ffb6}.cat-money-swatch{background:#ffd36b}.cat-life-swatch{background:#bd9aff}.cat-projects-swatch{background:#ff9a7d}
+@media(max-width:400px){.brain-category-legend{grid-template-columns:1fr}}
+
+
+/* Amara brain depth and neural signal polish */
+.digital-brain{transform-style:preserve-3d;perspective:1000px}
+.brain-shell{transform-style:preserve-3d;box-shadow:inset 18px 8px 28px #a9dfff16,inset -22px -18px 38px #020610b8,0 0 32px #56b5ff22}
+.brain-shell:before,.brain-shell:after{backface-visibility:hidden;box-shadow:inset 8px 0 20px #b6e9ff14,inset -10px -6px 18px #03071288,0 0 12px #71c9ff16}
+.brain-grid{transform:rotate(-14deg) translateZ(14px);opacity:.8}
+.brain-paths{animation:neuralSweep 8s linear infinite;transform:translateZ(18px)}
+.brain-point{transform:translateZ(22px);transition:opacity .3s,transform .3s,box-shadow .3s}
+.brain-point.active{transform:translateZ(35px) scale(1.3)}
+/* Preserve distinct category colors when points activate */
+.brain-point.cat-brm.active{background:#65dcff;box-shadow:0 0 9px #65dcff,0 0 24px #65dcff88}
+.brain-point.cat-family.active{background:#ff9de6;box-shadow:0 0 9px #ff9de6,0 0 24px #ff9de688}
+.brain-point.cat-feelings.active{background:#a5ffb6;box-shadow:0 0 9px #a5ffb6,0 0 24px #a5ffb688}
+.brain-point.cat-money.active{background:#ffd36b;box-shadow:0 0 9px #ffd36b,0 0 24px #ffd36b88}
+.brain-point.cat-life.active{background:#bd9aff;box-shadow:0 0 9px #bd9aff,0 0 24px #bd9aff88}
+.brain-point.cat-projects.active{background:#ff9a7d;box-shadow:0 0 9px #ff9a7d,0 0 24px #ff9a7d88}
+@keyframes neuralSweep{0%{transform:rotate(0deg) translateZ(18px);filter:brightness(.8)}50%{filter:brightness(1.25)}100%{transform:rotate(360deg) translateZ(18px);filter:brightness(.8)}}
+@media(prefers-reduced-motion:reduce){.brain-paths{animation:none!important}}
+
+
+/* Amara growth stages visibly evolve with saved lesson count */
+.digital-brain-panel[data-growth-level="1"] .brain-shell{box-shadow:inset 0 0 35px #66b8ff50,0 0 35px #4d8eff40;filter:saturate(1.15)}
+.digital-brain-panel[data-growth-level="2"] .brain-shell{box-shadow:inset 0 0 42px #66b8ff66,0 0 45px #4d8eff66;filter:saturate(1.3)}
+.digital-brain-panel[data-growth-level="3"] .brain-shell{box-shadow:inset 0 0 52px #66b8ff70,0 0 55px #4d8eff80;filter:saturate(1.45)}
+.digital-brain-panel[data-growth-level="4"] .brain-shell{box-shadow:inset 0 0 60px #66b8ff80,0 0 70px #4d8effaa;filter:saturate(1.6)}
+.digital-brain-panel[data-growth-level="4"] .brain-paths{opacity:1;filter:drop-shadow(0 0 5px #71d5ff)}
+.brain-growth-progress{margin-top:12px;color:#c8d8ee;font-size:.85rem}.brain-growth-track{height:8px;border-radius:999px;background:#28344a;overflow:hidden;border:1px solid #49617d}.brain-growth-fill{height:100%;width:0;background:linear-gradient(90deg,#4b95ff,#69e6ff,#f2cf76);border-radius:999px;transition:width .45s ease}.brain-growth-progress small{display:block;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.brain-growth-fill{transition:none}}
+
+
+
+/* Real-time visual acknowledgement when a lesson is saved */
+.digital-brain.learning-pulse .brain-shell{animation:brainLearnPulse 2.5s ease-out 1,brainFloat 7s ease-in-out infinite!important}
+.digital-brain.learning-pulse .brain-paths{animation:brainSignalSweep 2.5s ease-out 1;opacity:1;filter:drop-shadow(0 0 9px #a5eaff)}
+.digital-brain.learning-pulse .brain-point.active{animation:brainPointSignal 1.35s ease-in-out 2;}
+@keyframes brainLearnPulse{0%{filter:brightness(1);box-shadow:inset 0 0 25px #66b8ff30,0 0 28px #4d8eff22}35%{filter:brightness(1.75);box-shadow:inset 0 0 65px #8de7ff88,0 0 85px #54cfffaa}100%{filter:brightness(1);}}
+@keyframes brainSignalSweep{0%{opacity:.25;filter:drop-shadow(0 0 0 transparent)}35%{opacity:1;filter:drop-shadow(0 0 12px #b2f1ff)}100%{opacity:.75;filter:drop-shadow(0 0 3px #71d5ff)}}
+@keyframes brainPointSignal{0%,100%{transform:scale(1.15);opacity:.8}50%{transform:scale(1.8);opacity:1;filter:brightness(2.4)}}
+@media(prefers-reduced-motion:reduce){.digital-brain.learning-pulse .brain-shell,.digital-brain.learning-pulse .brain-paths,.digital-brain.learning-pulse .brain-point{animation:none!important}}
+
+
+
+/* Category-specific spoken feedback signal colors */
+.digital-brain.learning-pulse .brain-shell{box-shadow:inset 0 0 65px color-mix(in srgb,var(--lesson-signal-color) 48%,transparent),0 0 85px color-mix(in srgb,var(--lesson-signal-color) 60%,transparent)}
+.digital-brain.learning-pulse .brain-paths{filter:drop-shadow(0 0 10px var(--lesson-signal-color))}
+@media(prefers-reduced-motion:reduce){.digital-brain.learning-pulse .brain-shell,.digital-brain.learning-pulse .brain-paths{animation:none!important}}
+
+
+
+/* Photoreal-inspired 3D holographic brain surface with six distinct learning regions */
+.digital-brain{filter:drop-shadow(0 12px 22px #0009) drop-shadow(0 0 20px #55cfff55);}
+.digital-brain .brain-shell{overflow:hidden;border-radius:49% 46% 45% 48%;background:radial-gradient(ellipse at 22% 29%,#65dcffb8 0%,#65dcff45 13%,transparent 28%),radial-gradient(ellipse at 75% 30%,#ff9de6b0 0%,#ff9de64a 14%,transparent 29%),radial-gradient(ellipse at 20% 67%,#a5ffb6a8 0%,#a5ffb642 15%,transparent 30%),radial-gradient(ellipse at 77% 68%,#ffd36bb0 0%,#ffd36b42 15%,transparent 30%),radial-gradient(ellipse at 42% 18%,#bd9affb0 0%,#bd9aff45 13%,transparent 27%),radial-gradient(ellipse at 52% 83%,#ff9a7db0 0%,#ff9a7d40 15%,transparent 29%),repeating-radial-gradient(ellipse at 48% 48%,#bdeeff18 0 3px,#07132622 4px 6px,transparent 7px 11px),radial-gradient(ellipse at 35% 25%,#c9efff88,#315b9c 42%,#10192c 78%);border:1px solid #b6eaffaa;box-shadow:inset 12px 10px 30px #e4f7ff50,inset -18px -20px 35px #030918c9,0 0 34px #59caff55;}
+.digital-brain .brain-shell:before,.digital-brain .brain-shell:after{border:1px solid #d2f2ff88;background:repeating-radial-gradient(ellipse at 45% 40%,#d4f5ff24 0 2px,#163b6b20 3px 6px,transparent 7px 11px),linear-gradient(145deg,#c6f0ff35,#5b8dce30 45%,#09152c88);box-shadow:inset 5px 4px 15px #e6faff55,inset -8px -9px 18px #061126a8,0 0 15px #6bcaff30;}
+.digital-brain .brain-grid{background:repeating-radial-gradient(ellipse at 50% 45%,transparent 0 7px,#d9f6ff30 8px 9px,transparent 10px 13px);opacity:.8;mix-blend-mode:screen;}
+.digital-brain .brain-paths{background:conic-gradient(from 0deg,#65dcff88,transparent 13%,#ff9de688,transparent 30%,#a5ffb688,transparent 47%,#ffd36b88,transparent 64%,#bd9aff88,transparent 80%,#ff9a7d88,transparent);}
+.digital-brain .brain-point{width:10px;height:10px;border:1px solid #f4fbffbb;}
+@media(prefers-reduced-motion:reduce){.digital-brain .brain-shell,.digital-brain .brain-point{animation:none!important}}
+
+
+
+/* Amara portrait presentation: waist-up framing and a clear conversational presence. */
+#owner .owner-assistant-portrait:not([hidden]){
+  display:grid;grid-template-columns:minmax(220px, min(38vw, 360px)) minmax(0,1fr);
+  align-items:start;gap:16px;padding:14px;border:1px solid rgba(217,189,128,.45);
+  border-radius:18px;background:linear-gradient(145deg,#211b13,#0d0c0a);
+  box-shadow:0 12px 34px #0008,0 0 24px rgba(217,189,128,.10);
+}
+#owner .owner-assistant-portrait .owner-helper-photo{
+  display:block;width:100%;max-width:360px;aspect-ratio:4/5;height:auto;
+  object-fit:cover;object-position:center 22%;border-radius:16px;
+  border:1px solid rgba(217,189,128,.55);box-shadow:0 8px 26px #0009;
+}
+#owner .owner-assistant-caption{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px 2px}
+#owner .owner-assistant-caption strong{font-size:1.25rem;letter-spacing:.08em;color:#e5c989}
+#owner .owner-helper-greeting{font-size:1.05rem;font-weight:700;color:#f6eee0}
+#owner .owner-helper-status{font-size:.9rem;color:#c9bda8}
+#owner .owner-assistant-portrait.amara-speaking .owner-helper-status{color:#f0d38e;text-shadow:0 0 12px #d9bd80}
+#owner .owner-assistant-portrait.amara-speaking .owner-helper-greeting:after{
+  content:"  • • •";display:inline-block;color:#e6c47e;letter-spacing:.16em;
+  animation:amaraVoiceDots 1s ease-in-out infinite;
+}
+@keyframes amaraVoiceDots{0%,100%{opacity:.35}50%{opacity:1}}
+@media(max-width:640px){
+ #owner .owner-assistant-portrait:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #owner .owner-assistant-portrait .owner-helper-photo{width:min(100%,340px);margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){#owner .owner-assistant-portrait.amara-speaking .owner-helper-greeting:after{animation:none}}
+
+
+/* Amara finishing pass: clear waist-up portrait layout, polished presence and accessible responsive controls. */
+.owner-assistant-portrait:not([hidden]){display:grid;grid-template-columns:minmax(145px,240px) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:18px;row-gap:10px;padding:16px;border:1px solid rgba(112,190,220,.48);border-radius:22px;background:radial-gradient(ellipse at 12% 18%,rgba(30,115,153,.22),transparent 46%),linear-gradient(145deg,#101c2b,#0b1019);box-shadow:0 12px 32px #0008,inset 0 0 28px #46c9ff0b;overflow:hidden}
+.owner-assistant-portrait .owner-helper-photo{grid-column:1;grid-row:1 / span 2;width:100%;max-width:240px;height:300px;object-fit:cover;object-position:center 22%;border:1px solid rgba(100,218,255,.65);border-radius:18px;box-shadow:0 0 0 3px #07111c,0 0 26px rgba(45,180,235,.28)}
+.owner-assistant-portrait .owner-assistant-caption{grid-column:2;grid-row:1;align-self:end;min-width:0;gap:8px}
+.owner-assistant-portrait .owner-assistant-caption strong{color:#9ceaff;font-size:1.16rem;letter-spacing:.01em}
+.owner-assistant-portrait .owner-helper-greeting{color:#f5f8ff;font-size:1rem;line-height:1.5}
+.owner-assistant-portrait .owner-helper-status{color:#8ee9c4;font-size:.88rem}
+.owner-assistant-portrait .amara-presence-note{font-size:.75rem;color:#91a7bb;opacity:.9}
+.owner-assistant-portrait .owner-helper-chat{grid-column:2;grid-row:2;width:100%;min-width:0;margin:0}
+.owner-assistant-portrait .owner-helper-controls input{min-width:0}
+.owner-assistant-portrait.amara-attentive .owner-helper-photo{filter:brightness(1.06) saturate(1.06);box-shadow:0 0 0 2px #83e8ff,0 0 30px #31baf455,0 8px 28px #0009}
+.owner-assistant-portrait.amara-speaking .owner-helper-status{color:#9ceaff;text-shadow:0 0 12px #2abfff}
+.amara-owner-tools{border:1px solid #426b82!important;background:linear-gradient(135deg,#101d2a,#10131b)!important;border-radius:16px!important;padding:16px!important}
+.amara-owner-tools label{display:block;color:#a6eaff;font-weight:700;margin-bottom:8px}
+.amara-owner-tools select{max-width:100%;background:#0c1520;color:#f4f8ff;border:1px solid #5d9ab9;border-radius:10px;padding:10px}
+.amara-owner-tools p{font-size:.82rem;color:#a6b8c8}
+@media(max-width:560px){.owner-assistant-portrait:not([hidden]){grid-template-columns:112px minmax(0,1fr);column-gap:12px;padding:10px}.owner-assistant-portrait .owner-helper-photo{width:112px;height:168px;border-radius:14px}.owner-assistant-portrait .owner-assistant-caption strong{font-size:1rem}.owner-assistant-portrait .owner-helper-greeting{font-size:.9rem}.owner-assistant-portrait .owner-helper-controls{gap:6px}.owner-assistant-portrait .owner-helper-controls button{font-size:.85rem;padding:8px 10px}}
+@media(max-width:360px){.owner-assistant-portrait:not([hidden]){grid-template-columns:1fr}.owner-assistant-portrait .owner-helper-photo{grid-column:1;grid-row:1;width:min(100%,220px);height:250px;margin:auto}.owner-assistant-portrait .owner-assistant-caption,.owner-assistant-portrait .owner-helper-chat{grid-column:1}.owner-assistant-portrait .owner-assistant-caption{grid-row:2}.owner-assistant-portrait .owner-helper-chat{grid-row:3}}
+
+
+/* BRM luxury palette: black, warm gold and champagne throughout the page and Owner Zone. */
+:root{--green:#241b10;--green2:#17120d;--lime:#d9b978;--paper:#0b0907;--ink:#f4ead8;--muted:#c9b99e;--line:#725b37}
+body{background:radial-gradient(ellipse at 50% -20%,#44331d 0%,#17110b 42%,#080706 100%)!important;color:#f4ead8!important;background-attachment:fixed!important}
+.notice{background:linear-gradient(90deg,#17120d,#3a2b19,#17120d)!important;color:#ead9b7!important;border-bottom:1px solid #80663d}
+nav button{color:#eadfc9!important}nav button.active{background:linear-gradient(135deg,#9b7944,#d9bd83)!important;color:#17110a!important}
+main,.panel{background:transparent!important}
+.card,.hero,.wallet{background:linear-gradient(145deg,#241b10,#100d09)!important;border:1px solid #725b37!important;color:#f4ead8!important}
+button,.btn{border-color:#9a7b4b!important}
+#owner.panel.active>.card,#owner>.card{background:linear-gradient(145deg,#241b10,#100d09)!important;border:1px solid #a18450!important;box-shadow:0 18px 50px #0009,inset 0 1px #f3dfb21a}
+#owner input,#owner select,#owner textarea{background:#100d09!important;color:#f5ead8!important;border-color:#80663d!important}
+#owner .muted{color:#cdbb9b!important}
+/* Talking portrait: mouth overlay opens and closes while the browser voice is speaking. */
+.amara-avatar-frame{position:relative;grid-column:1;grid-row:1 / span 2;width:100%;max-width:240px;isolation:isolate}
+.amara-avatar-frame .owner-helper-photo{display:block;width:100%;height:300px;object-fit:cover;object-position:center 22%;border:1px solid #b89559;border-radius:18px;box-shadow:0 0 0 3px #17110b,0 0 30px #d4ad6544}
+.amara-mouth{position:absolute;left:49.8%;top:37.4%;width:7.5%;height:1.2%;transform:translate(-50%,-50%);border-radius:50% 50% 55% 55%;background:linear-gradient(#6d2831,#250d12);border:1px solid #d58b8d;opacity:0;box-shadow:0 0 4px #f1b0a8;pointer-events:none;z-index:3}
+.amara-speaking .amara-mouth{opacity:1;animation:amaraMouthTalk .19s ease-in-out infinite alternate}
+.amara-mouth.mouth-open{height:3.8%;width:8.4%;opacity:1}
+@keyframes amaraMouthTalk{0%{height:1%;transform:translate(-50%,-50%) scaleX(.92)}100%{height:4.2%;transform:translate(-50%,-50%) scaleX(1.08)}}
+.amara-speaking .amara-avatar-frame{filter:drop-shadow(0 0 13px #e0bd79aa)}
+/* Keep the holographic brain visible and prominent for the entire Owner Zone session. */
+#owner #amaraGrowth{display:block!important;margin:22px 0!important;padding:18px!important;background:radial-gradient(ellipse at 50% 40%,#392b19,#15100a 70%,#0b0907)!important;border:1px solid #b18c52!important;box-shadow:0 0 30px #c69c5422,inset 0 0 24px #f1d7a51a}
+#owner #amaraGrowth .amara-brain-owner-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+#owner #amaraGrowth .amara-brain-owner-controls strong{color:#e9d2a6;letter-spacing:.12em}
+#owner #amaraGrowth .amara-brain-owner-controls p{display:none!important}
+#owner #amaraGrowth .amara-neuro-visual{display:flex!important;flex-direction:column;justify-content:center;align-items:center;min-height:390px;margin:12px 0 0;padding:12px;background:radial-gradient(ellipse at center,#392d20 0%,#17120d 62%,#0b0907 100%)!important;border:1px solid #80633b!important}
+#owner #amaraGrowth .digital-brain{width:min(100%,390px)!important;max-width:390px!important;filter:drop-shadow(0 0 28px #72cfff66);transform:rotateY(-12deg) rotateX(5deg);transform-style:preserve-3d;animation:amaraBrainTurn 12s ease-in-out infinite}
+#owner #amaraGrowth .brain-shell{background:radial-gradient(ellipse at 32% 25%,#d5f4ff99,#5a9edc66 25%,#263c70 58%,#11182c 78%)!important;box-shadow:inset -18px -16px 32px #020611aa,inset 12px 10px 22px #b8eaff66,0 0 34px #61c8ff66!important;border:1px solid #b7eaffaa!important}
+#owner #amaraGrowth .brain-shell:before,#owner #amaraGrowth .brain-shell:after{background:linear-gradient(135deg,#b9eaff66,#3d6cb866)!important;border-color:#b9eaffaa!important;box-shadow:inset 0 0 25px #a3e7ff66,0 0 12px #54baff66!important}
+#owner #amaraGrowth .brain-grid{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 10px,#b4edff55 11px 13px,transparent 14px 22px)!important}
+#owner #amaraGrowth .brain-paths{background:conic-gradient(from 20deg,transparent,#fff1ad88,transparent 30%,#75d8ff88,transparent 65%,#fff1ad88,transparent)!important}
+#owner #amaraGrowth .amara-neuro-copy{display:none!important}
+@keyframes amaraBrainTurn{0%,100%{transform:rotateY(-12deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(12deg) rotateX(-2deg) translateY(-8px)}}
+#owner #amaraGrowth.brain-motion-paused .digital-brain{animation-play-state:paused!important}
+@media(max-width:560px){.amara-avatar-frame{width:112px;grid-column:1;grid-row:1 / span 2}.amara-avatar-frame .owner-helper-photo{width:112px;height:168px}.amara-mouth{top:37.4%}#owner #amaraGrowth .amara-neuro-visual{min-height:300px}#owner #amaraGrowth .digital-brain{max-width:290px!important}}
+
+
+/* Amara Owner Zone compact visual-first refresh: brain is the growth display, not a chart. */
+#owner .owner-assistant-portrait:not([hidden]){grid-template-columns:minmax(115px,155px) minmax(0,1fr);gap:10px;padding:10px;margin-bottom:12px;border-radius:15px}
+#owner .owner-assistant-portrait .owner-helper-photo{height:205px;object-position:center 20%;border-radius:12px}
+#owner .owner-assistant-caption{gap:3px;padding:2px 0}
+#owner .owner-assistant-caption strong{font-size:1rem!important}
+#owner .owner-helper-greeting{font-size:.88rem!important;line-height:1.25!important}
+#owner .owner-helper-status{font-size:.75rem!important}
+#owner .amara-presence-note{display:none!important}
+#owner .owner-helper-messages{max-height:92px;margin-bottom:6px;gap:5px}
+#owner .owner-helper-message{padding:6px 9px;font-size:.82rem}
+#owner .owner-helper-controls{gap:5px}
+#owner .owner-helper-controls input{padding:8px 9px;font-size:.85rem}
+#owner .owner-helper-controls button{padding:7px 9px;font-size:.82rem;margin-top:0}
+#owner .amara-owner-tools{padding:9px 11px!important;margin:8px 0!important;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#owner .amara-owner-tools label{font-size:.78rem;margin:0}
+#owner .amara-owner-tools select{flex:1;min-width:150px;padding:7px;font-size:.8rem}
+#owner .amara-owner-tools p{display:none!important}
+#owner #amaraGrowth{padding:12px!important;margin:10px 0!important;border-radius:16px!important}
+#owner #amaraGrowth .amara-brain-owner-controls{gap:6px}
+#owner #amaraGrowth .amara-brain-owner-controls strong{font-size:.72rem;letter-spacing:.08em}
+#owner #amaraGrowth .amara-brain-owner-controls button{font-size:.78rem;padding:8px 10px;margin:0}
+#owner #amaraGrowth .amara-neuro-visual{min-height:0!important;padding:8px!important;margin:8px 0 0!important;border:0!important;background:transparent!important}
+#owner #amaraGrowth .digital-brain{width:min(100%,460px)!important;max-width:460px!important;aspect-ratio:1.2/1;}
+#owner #amaraGrowth .amara-neuro-copy{display:none!important}
+#owner #amaraGrowth .brain-category-legend{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:5px 0 0!important;font-size:0!important;text-align:center}
+#owner #amaraGrowth .brain-category-legend>div{display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center;padding:6px 3px;border:1px solid #685333;border-radius:9px;background:#130f09}
+#owner #amaraGrowth .brain-category-legend>div:nth-child(1)::before{content:'✨';font-size:18px}
+#owner #amaraGrowth .brain-category-legend>div:nth-child(2)::before{content:'👨‍👩‍👧‍👦';font-size:18px}
+#owner #amaraGrowth .brain-category-legend>div:nth-child(3)::before{content:'💚';font-size:18px}
+#owner #amaraGrowth .brain-category-legend>div:nth-child(4)::before{content:'🪙';font-size:18px}
+#owner #amaraGrowth .brain-category-legend>div:nth-child(5)::before{content:'🌱';font-size:18px}
+#owner #amaraGrowth .brain-category-legend>div:nth-child(6)::before{content:'🚀';font-size:18px}
+#owner #amaraGrowth .brain-category-legend b{font-size:.72rem;margin:0!important;color:#f3dfad}
+#owner #amaraGrowth .brain-category-legend .legend-swatch{display:none!important}
+#owner #amaraGrowth .growth-stats{display:none!important}
+#owner #amaraGrowth>.eyebrow,#owner #amaraGrowth>h2,#owner #amaraGrowth>p{display:none!important}
+#owner #amaraGrowth label{font-size:.78rem;margin-top:7px}
+#owner #amaraGrowth select,#owner #amaraGrowth textarea{padding:9px!important;font-size:.84rem!important;margin:5px 0 8px!important}
+#owner #amaraGrowth textarea{min-height:62px!important;height:62px!important}
+#owner #amaraGrowth #amaraGrowthSave{margin:0;padding:9px 13px;font-size:.82rem}
+#owner #amaraGrowth #amaraGrowthStatus{display:none!important}
+#owner #amaraGrowth>h3,#owner #amaraGrowth>#amaraGrowthEntries,#owner #amaraGrowth #amaraGrowthEntries{display:none!important}
+@media(max-width:560px){
+ #owner .owner-assistant-portrait:not([hidden]){grid-template-columns:96px minmax(0,1fr);gap:8px;padding:8px}
+ #owner .owner-assistant-portrait .owner-helper-photo{width:96px;height:145px}
+ #owner #amaraGrowth .digital-brain{max-width:340px!important;aspect-ratio:1/1}
+ #owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+
+/* FIX: prevent mobile compact styles from collapsing Amara's holographic brain */
+#owner #amaraGrowth .amara-neuro-visual.digital-brain-panel{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:350px!important;width:100%!important;overflow:visible!important}
+#owner #amaraGrowth .digital-brain{display:block!important;position:relative!important;width:min(82vw,360px)!important;max-width:360px!important;min-width:260px!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;visibility:visible!important;opacity:1!important;margin:8px auto 18px!important}
+#owner #amaraGrowth .digital-brain .brain-shell,#owner #amaraGrowth .digital-brain .brain-grid,#owner #amaraGrowth .digital-brain .brain-paths,#owner #amaraGrowth .digital-brain .brain-point{display:block!important;visibility:visible!important;opacity:1!important}
+#owner #amaraGrowth .digital-brain .brain-shell{position:absolute!important;inset:12% 10%!important}
+#owner #amaraGrowth .digital-brain .brain-grid{position:absolute!important;inset:17% 15%!important}
+#owner #amaraGrowth .digital-brain .brain-paths{position:absolute!important;inset:8%!important}
+@media(max-width:560px){#owner #amaraGrowth .amara-neuro-visual.digital-brain-panel{min-height:310px!important}#owner #amaraGrowth .digital-brain{width:min(88vw,330px)!important;max-width:330px!important;min-width:250px!important}}
+
+/* Prominent standalone holographic brain artwork and animated 3D tilt */
+#owner #amaraGrowth .brain-hologram-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 16px #4bc7ff66);}
+#owner #amaraGrowth .holoBrainRotate{transform-origin:210px 180px;animation:holoBrainSpin 14s ease-in-out infinite;}
+#owner #amaraGrowth .digital-brain{width:min(88vw,380px)!important;max-width:380px!important;min-width:250px!important;aspect-ratio:420/360!important;}
+@keyframes holoBrainSpin{0%,100%{transform:rotateY(-10deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(12deg) rotateX(-3deg) translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#owner #amaraGrowth .holoBrainRotate{animation:none!important}}
+
+/* Amara Owner Zone: compact controls + galaxy hologram brain with animated neural activity */
+#owner #amaraGrowth{padding:9px!important;margin:8px 0!important}
+#owner #amaraGrowth .amara-brain-owner-controls{padding:0!important;margin:0!important;border:0!important;background:transparent!important}
+#owner #amaraGrowth .amara-neuro-visual{position:relative!important;min-height:0!important;margin:4px 0!important;padding:4px!important;border-radius:16px!important;overflow:hidden!important;background:radial-gradient(ellipse at center,#162c51 0%,#080c18 56%,#020308 100%)!important}
+#owner #amaraGrowth .digital-brain{width:min(78vw,340px)!important;max-width:340px!important;aspect-ratio:420/360!important;min-width:220px!important;margin:0 auto!important;filter:drop-shadow(0 0 24px #39baff77)!important}
+#owner #amaraGrowth .brain-hologram-svg{filter:drop-shadow(0 0 18px #36bfff88)!important}
+#owner #amaraGrowth .holoBrainRotate{transform-origin:210px 180px;animation:galaxyBrainRotate 18s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-point{width:7px!important;height:7px!important;animation:galaxyCellDrift 3s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-point:nth-of-type(odd){animation-delay:-1.4s!important}
+#owner #amaraGrowth .brain-point:nth-of-type(3n){animation-delay:-2.2s!important}
+#owner #amaraGrowth .brain-point.active{box-shadow:0 0 8px #fff,0 0 24px #65eaff!important}
+#owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(6,minmax(0,1fr))!important;margin:4px 0!important;gap:3px!important}
+#owner #amaraGrowth .brain-category-legend>div{padding:4px 2px!important;border-radius:7px!important}
+#owner #amaraGrowth .brain-category-legend b{font-size:.66rem!important}
+#owner #amaraGrowth label{display:inline-block!important;margin:5px 5px 3px 0!important}
+#owner #amaraGrowth select{width:100%!important;max-width:100%!important;padding:7px!important;margin:3px 0 5px!important}
+#owner #amaraGrowth textarea{min-height:48px!important;height:48px!important;padding:7px!important;margin:3px 0 5px!important}
+#owner #amaraGrowth #amaraGrowthSave{display:block!important;margin:3px 0 5px!important}
+#owner #amaraGrowth #amaraGrowthStatus{display:none!important}
+#owner #amaraGrowth h3,#owner #amaraGrowth #amaraGrowthEntries{display:none!important}
+#owner #amaraGrowth #amaraGrowthEntries{max-height:0!important;overflow:hidden!important}
+@keyframes galaxyBrainRotate{0%,100%{transform:rotateY(-13deg) rotateX(5deg) translateY(0) scale(1)}50%{transform:rotateY(13deg) rotateX(-4deg) translateY(-5px) scale(1.015)}}
+@keyframes galaxyCellDrift{0%,100%{opacity:.7;transform:translateZ(0) scale(.9)}50%{opacity:1;transform:translateZ(18px) scale(1.5)}}
+@media(max-width:560px){#owner #amaraGrowth .digital-brain{width:min(84vw,310px)!important;min-width:220px!important}#owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* Boss-style Owner Zone background: executive command center aesthetic */
+#owner{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 0%,#34301b 0%,#11110e 42%,#050606 78%)!important;border:1px solid #a77a2e!important;box-shadow:0 0 26px #d29b3522,inset 0 0 45px #d29b3510!important}
+#owner:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,#d7a3480d,transparent 38%,#0005 70%),repeating-linear-gradient(0deg,transparent 0 44px,#d6a64a08 45px 46px),radial-gradient(ellipse at 50% 45%,#bb872a12,transparent 66%);opacity:.9}
+#owner h1,#owner h2,#owner h3{color:#e5bd6b!important;text-shadow:0 0 14px #d19b3630}
+#owner .card,#owner .panel,#owner #amaraGrowth{border-color:#725321!important;background:linear-gradient(145deg,#17140d,#090908 75%)!important;box-shadow:inset 0 0 24px #d29b3510,0 8px 22px #0008!important}
+#owner button{border-color:#a9803a!important}
+#owner .owner-zone-header{border-bottom:1px solid #8d6b2c!important}
+@media(max-width:600px){#owner{background:radial-gradient(ellipse at 50% 0%,#2b2516,#0b0b09 60%,#020303)!important}}
+
+/* Owner Zone boss-command-center finishing pass */
+#owner{border-radius:20px!important;background-image:radial-gradient(ellipse at 50% 12%,#51401d55,transparent 44%),linear-gradient(145deg,#17191a 0%,#080909 48%,#17120a 100%),repeating-linear-gradient(90deg,transparent 0 54px,#c79a3b08 55px 56px)!important;}
+#owner:after{content:"";position:absolute;inset:10px;border-radius:15px;border:1px solid #c99a3b22;pointer-events:none;z-index:0;background:linear-gradient(110deg,transparent 0 20%,#c99a3b08 20.2%,transparent 20.5% 79%,#c99a3b08 79.2%,transparent 79.5%);}
+#owner>*{position:relative;z-index:1}
+#owner .owner-zone-header{padding:8px 10px!important;background:linear-gradient(90deg,#0b0b0a,#241b0d,#0b0b0a)!important;border-radius:12px!important;box-shadow:0 0 18px #c4943320!important}
+#owner button{background:linear-gradient(180deg,#332713,#15120b)!important;color:#f0d28b!important;box-shadow:inset 0 1px #e3bc6a44,0 3px 10px #0008!important}
+#owner #amaraGrowth{border-radius:15px!important;}
+#owner #amaraGrowth .amara-neuro-visual{background:radial-gradient(ellipse at 50% 40%,#13253e 0%,#070a11 52%,#020303 100%)!important;border:1px solid #b58b3b44!important;box-shadow:inset 0 0 24px #d5a54512,0 0 18px #0008!important}
+#owner #amaraGrowth .brain-category-legend>div{background:linear-gradient(145deg,#211a0d,#0c0c0a)!important;border:1px solid #82632b66!important}
+#owner #amaraGrowth label{color:#d9b86a!important;font-size:.78rem!important}
+#owner #amaraGrowth select,#owner #amaraGrowth textarea{background:#090a0a!important;color:#e9e3d3!important;border:1px solid #80612b!important;border-radius:9px!important}
+@media(prefers-reduced-motion:reduce){#owner:before,#owner:after{animation:none!important}}
+
+/* Amara holographic brain: visibly dimensional, continuous neural motion */
+#owner #amaraGrowth .digital-brain{transform-style:preserve-3d;perspective:1000px;will-change:transform;animation:amaraBrain3DDrift 8s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-hologram-svg{transform-style:preserve-3d;animation:amaraBrainGlowCycle 4.2s ease-in-out infinite!important}
+#owner #amaraGrowth .holoBrainRotate{transform-origin:50% 50%;animation:amaraBrainHemispheres 11s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-point{animation:amaraNeuralFlash 2.2s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-point:nth-child(3n){animation-delay:-.7s!important}
+#owner #amaraGrowth .brain-point:nth-child(3n+1){animation-delay:-1.4s!important}
+#owner #amaraGrowth .brain-motion-paused .digital-brain,#owner #amaraGrowth.brain-motion-paused .digital-brain,
+#owner #amaraGrowth.brain-motion-paused .brain-hologram-svg,#owner #amaraGrowth.brain-motion-paused .holoBrainRotate,
+#owner #amaraGrowth.brain-motion-paused .brain-point{animation-play-state:paused!important}
+@keyframes amaraBrain3DDrift{0%,100%{transform:rotateY(-16deg) rotateX(7deg) translateY(0) scale(1)}25%{transform:rotateY(9deg) rotateX(-5deg) translateY(-7px) scale(1.015)}50%{transform:rotateY(17deg) rotateX(4deg) translateY(2px) scale(1.025)}75%{transform:rotateY(-9deg) rotateX(-6deg) translateY(-5px) scale(1.01)}}
+@keyframes amaraBrainGlowCycle{0%,100%{filter:drop-shadow(0 0 12px #4bc7ff55) brightness(.96)}50%{filter:drop-shadow(0 0 28px #4bc7ff99) brightness(1.2)}}
+@keyframes amaraBrainHemispheres{0%,100%{transform:rotateY(-10deg) rotateZ(-2deg)}50%{transform:rotateY(10deg) rotateZ(2deg)}}
+@keyframes amaraNeuralFlash{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.55);box-shadow:0 0 10px #fff,0 0 24px #64eaff}}
+@media(prefers-reduced-motion:reduce){#owner #amaraGrowth .digital-brain,#owner #amaraGrowth .brain-hologram-svg,#owner #amaraGrowth .holoBrainRotate,#owner #amaraGrowth .brain-point{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2505,297 +2811,7 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
   } catch(e) { message.textContent=e?.message||"Submission failed. Please sign in and try again."; button.disabled=false; }
 });
 </script>
-<style>
-.amara-owner-tools,.amara-brain-owner-controls{margin:12px 0 20px;padding:14px;border:1px solid #655038;border-radius:15px;background:linear-gradient(145deg,#171b24,#0c1018);color:#e9edf5}
-.amara-owner-tools label{display:block;margin-bottom:7px;font-weight:700}
-.amara-owner-tools select{width:100%;margin-bottom:9px}
-.amara-owner-tools p,.amara-brain-owner-controls p{margin:8px 0 0;font-size:.82rem;color:#b9c6d8}
-.amara-brain-owner-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.amara-brain-owner-controls strong{width:100%;font-size:.78rem;letter-spacing:.12em;color:#9fe8ff}
-.digital-brain-panel.brain-motion-paused *{animation-play-state:paused!important}
-@media(max-width:600px){.amara-brain-owner-controls{align-items:stretch}.amara-brain-owner-controls button{width:100%}}
-/* Amara live-style idle polish — override earlier portrait rules so motion actually applies. */
-.owner-assistant-portrait:not([hidden]){animation:amaraCardGlow 7s ease-in-out infinite;}
-.owner-assistant-portrait:not([hidden]) .owner-helper-photo{animation:amaraLiveBreath 5.8s ease-in-out infinite,amaraLiveSway 10.5s ease-in-out infinite,amaraLiveMicroShift 16s ease-in-out infinite!important;will-change:transform,filter;backface-visibility:hidden;}
-.owner-assistant-portrait:not([hidden]) .owner-helper-caption{animation:amaraCaptionPulse 8s ease-in-out infinite;}
-@keyframes amaraLiveBreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.013) translateY(-1.5px)}}
-@keyframes amaraLiveSway{0%,100%{rotate:0deg}22%{rotate:.2deg}56%{rotate:-.18deg}80%{rotate:.12deg}}
-@keyframes amaraLiveMicroShift{0%,100%{filter:brightness(1)}34%{filter:brightness(1.018)}68%{filter:brightness(.996)}}
-@keyframes amaraCardGlow{0%,100%{box-shadow:0 0 0 #c7a45f00}50%{box-shadow:0 0 15px #c7a45f16}}
-@keyframes amaraCaptionPulse{0%,100%{opacity:1}50%{opacity:.965}}
-@media(prefers-reduced-motion:reduce){.owner-assistant-portrait:not([hidden]),.owner-assistant-portrait:not([hidden]) .owner-helper-photo,.owner-assistant-portrait:not([hidden]) .owner-helper-caption{animation:none!important;will-change:auto}}
 
-/* Amara's digital 3D brain growth visualization */
-.digital-brain-panel{display:grid;grid-template-columns:minmax(180px,260px) 1fr;align-items:center;gap:18px;padding:18px;border:1px solid #5b4930;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#18243c 0%,#100f19 70%);overflow:hidden}
-.digital-brain{position:relative;width:100%;max-width:260px;aspect-ratio:1;perspective:800px;filter:drop-shadow(0 0 16px #4aa9e933)}.brain-shell{position:absolute;inset:12% 10%;border-radius:48% 46% 44% 50%;transform:rotate(-10deg);background:radial-gradient(ellipse at 34% 30%,#91d7ff66,#3465b833 38%,#111a2e 75%);border:1px solid #7bc8ff66;box-shadow:inset 0 0 25px #66b8ff30,0 0 28px #4d8eff22;animation:brainFloat 7s ease-in-out infinite}
-.brain-shell:before,.brain-shell:after{content:"";position:absolute;top:5%;bottom:5%;width:45%;border:1px solid #87d4ff66;border-radius:55% 40% 48% 50%;background:linear-gradient(135deg,#7ed2ff18,#315cbb24);box-shadow:inset 0 0 18px #62b5ff1c}.brain-shell:before{left:4%;transform:rotate(8deg)}.brain-shell:after{right:4%;transform:rotate(-8deg)}
-.brain-grid{position:absolute;inset:17% 15%;border-radius:48%;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 13px,#75d5ff30 14px 15px,transparent 16px 25px);transform:rotate(-14deg);mask-image:radial-gradient(ellipse,#000 45%,transparent 75%)}.brain-paths{position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 20deg,transparent,#55ccff44,transparent 30%,#c18dff44,transparent 65%,#55ccff44,transparent);mask-image:radial-gradient(ellipse,transparent 42%,#000 44%,#000 53%,transparent 55%)}
-.brain-point{position:absolute;width:9px;height:9px;border-radius:50%;background:#72eaff;box-shadow:0 0 7px #72eaff,0 0 18px #4bb7ff;animation:pointPulse 2.6s ease-in-out infinite}.brain-point.p1{left:26%;top:28%}.brain-point.p2{left:47%;top:20%}.brain-point.p3{left:68%;top:31%}.brain-point.p4{left:77%;top:47%}.brain-point.p5{left:64%;top:66%}.brain-point.p6{left:45%;top:72%}.brain-point.p7{left:27%;top:62%}.brain-point.p8{left:18%;top:47%}.brain-point.p9{left:38%;top:39%}.brain-point.p10{left:57%;top:43%}.brain-point.p11{left:50%;top:57%}.brain-point.p12{left:36%;top:54%}.brain-point.p13{left:61%;top:27%}.brain-point.p14{left:32%;top:20%}.brain-point.p15{left:72%;top:57%}.brain-point.p16{left:23%;top:36%}.brain-point.p17{left:54%;top:34%}.brain-point.p18{left:42%;top:63%}.brain-point.active{background:#f5dc83;box-shadow:0 0 9px #f5dc83,0 0 22px #ffce5a;transform:scale(1.25)}
-.digital-brain-legend{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:.95rem;color:#c8d8ee}.growth-dot{width:9px;height:9px;border-radius:50%;background:#f5dc83;box-shadow:0 0 10px #f5dc83;display:inline-block}@keyframes brainFloat{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(-7deg) translateY(-5px)}}@keyframes pointPulse{0%,100%{opacity:.7}50%{opacity:1}}@media(max-width:600px){.digital-brain-panel{grid-template-columns:1fr;justify-items:center}.amara-neuro-copy{text-align:center}}@media(prefers-reduced-motion:reduce){.brain-shell,.brain-point{animation:none!important}}
-
-/* Categorized learning points in Amara digital brain */
-.brain-point.cat-brm{background:#65dcff;box-shadow:0 0 8px #65dcff}.brain-point.cat-family{background:#ff9de6;box-shadow:0 0 8px #ff9de6}.brain-point.cat-feelings{background:#a5ffb6;box-shadow:0 0 8px #a5ffb6}.brain-point.cat-money{background:#ffd36b;box-shadow:0 0 8px #ffd36b}.brain-point.cat-life{background:#bd9aff;box-shadow:0 0 8px #bd9aff}.brain-point.cat-projects{background:#ff9a7d;box-shadow:0 0 8px #ff9a7d}
-.brain-category-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:14px;color:#d5dced;font-size:.82rem}.brain-category-legend>div{display:flex;align-items:center;gap:7px}.brain-category-legend b{margin-left:auto;font-variant-numeric:tabular-nums}.legend-swatch{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.cat-brm-swatch{background:#65dcff}.cat-family-swatch{background:#ff9de6}.cat-feelings-swatch{background:#a5ffb6}.cat-money-swatch{background:#ffd36b}.cat-life-swatch{background:#bd9aff}.cat-projects-swatch{background:#ff9a7d}
-@media(max-width:400px){.brain-category-legend{grid-template-columns:1fr}}
-
-
-/* Amara brain depth and neural signal polish */
-.digital-brain{transform-style:preserve-3d;perspective:1000px}
-.brain-shell{transform-style:preserve-3d;box-shadow:inset 18px 8px 28px #a9dfff16,inset -22px -18px 38px #020610b8,0 0 32px #56b5ff22}
-.brain-shell:before,.brain-shell:after{backface-visibility:hidden;box-shadow:inset 8px 0 20px #b6e9ff14,inset -10px -6px 18px #03071288,0 0 12px #71c9ff16}
-.brain-grid{transform:rotate(-14deg) translateZ(14px);opacity:.8}
-.brain-paths{animation:neuralSweep 8s linear infinite;transform:translateZ(18px)}
-.brain-point{transform:translateZ(22px);transition:opacity .3s,transform .3s,box-shadow .3s}
-.brain-point.active{transform:translateZ(35px) scale(1.3)}
-/* Preserve distinct category colors when points activate */
-.brain-point.cat-brm.active{background:#65dcff;box-shadow:0 0 9px #65dcff,0 0 24px #65dcff88}
-.brain-point.cat-family.active{background:#ff9de6;box-shadow:0 0 9px #ff9de6,0 0 24px #ff9de688}
-.brain-point.cat-feelings.active{background:#a5ffb6;box-shadow:0 0 9px #a5ffb6,0 0 24px #a5ffb688}
-.brain-point.cat-money.active{background:#ffd36b;box-shadow:0 0 9px #ffd36b,0 0 24px #ffd36b88}
-.brain-point.cat-life.active{background:#bd9aff;box-shadow:0 0 9px #bd9aff,0 0 24px #bd9aff88}
-.brain-point.cat-projects.active{background:#ff9a7d;box-shadow:0 0 9px #ff9a7d,0 0 24px #ff9a7d88}
-@keyframes neuralSweep{0%{transform:rotate(0deg) translateZ(18px);filter:brightness(.8)}50%{filter:brightness(1.25)}100%{transform:rotate(360deg) translateZ(18px);filter:brightness(.8)}}
-@media(prefers-reduced-motion:reduce){.brain-paths{animation:none!important}}
-
-<style>
-/* Amara growth stages visibly evolve with saved lesson count */
-.digital-brain-panel[data-growth-level="1"] .brain-shell{box-shadow:inset 0 0 35px #66b8ff50,0 0 35px #4d8eff40;filter:saturate(1.15)}
-.digital-brain-panel[data-growth-level="2"] .brain-shell{box-shadow:inset 0 0 42px #66b8ff66,0 0 45px #4d8eff66;filter:saturate(1.3)}
-.digital-brain-panel[data-growth-level="3"] .brain-shell{box-shadow:inset 0 0 52px #66b8ff70,0 0 55px #4d8eff80;filter:saturate(1.45)}
-.digital-brain-panel[data-growth-level="4"] .brain-shell{box-shadow:inset 0 0 60px #66b8ff80,0 0 70px #4d8effaa;filter:saturate(1.6)}
-.digital-brain-panel[data-growth-level="4"] .brain-paths{opacity:1;filter:drop-shadow(0 0 5px #71d5ff)}
-.brain-growth-progress{margin-top:12px;color:#c8d8ee;font-size:.85rem}.brain-growth-track{height:8px;border-radius:999px;background:#28344a;overflow:hidden;border:1px solid #49617d}.brain-growth-fill{height:100%;width:0;background:linear-gradient(90deg,#4b95ff,#69e6ff,#f2cf76);border-radius:999px;transition:width .45s ease}.brain-growth-progress small{display:block;margin-top:6px}
-@media(prefers-reduced-motion:reduce){.brain-growth-fill{transition:none}}
-</style>
-
-<style>
-/* Real-time visual acknowledgement when a lesson is saved */
-.digital-brain.learning-pulse .brain-shell{animation:brainLearnPulse 2.5s ease-out 1,brainFloat 7s ease-in-out infinite!important}
-.digital-brain.learning-pulse .brain-paths{animation:brainSignalSweep 2.5s ease-out 1;opacity:1;filter:drop-shadow(0 0 9px #a5eaff)}
-.digital-brain.learning-pulse .brain-point.active{animation:brainPointSignal 1.35s ease-in-out 2;}
-@keyframes brainLearnPulse{0%{filter:brightness(1);box-shadow:inset 0 0 25px #66b8ff30,0 0 28px #4d8eff22}35%{filter:brightness(1.75);box-shadow:inset 0 0 65px #8de7ff88,0 0 85px #54cfffaa}100%{filter:brightness(1);}}
-@keyframes brainSignalSweep{0%{opacity:.25;filter:drop-shadow(0 0 0 transparent)}35%{opacity:1;filter:drop-shadow(0 0 12px #b2f1ff)}100%{opacity:.75;filter:drop-shadow(0 0 3px #71d5ff)}}
-@keyframes brainPointSignal{0%,100%{transform:scale(1.15);opacity:.8}50%{transform:scale(1.8);opacity:1;filter:brightness(2.4)}}
-@media(prefers-reduced-motion:reduce){.digital-brain.learning-pulse .brain-shell,.digital-brain.learning-pulse .brain-paths,.digital-brain.learning-pulse .brain-point{animation:none!important}}
-</style>
-
-<style>
-/* Category-specific spoken feedback signal colors */
-.digital-brain.learning-pulse .brain-shell{box-shadow:inset 0 0 65px color-mix(in srgb,var(--lesson-signal-color) 48%,transparent),0 0 85px color-mix(in srgb,var(--lesson-signal-color) 60%,transparent)}
-.digital-brain.learning-pulse .brain-paths{filter:drop-shadow(0 0 10px var(--lesson-signal-color))}
-@media(prefers-reduced-motion:reduce){.digital-brain.learning-pulse .brain-shell,.digital-brain.learning-pulse .brain-paths{animation:none!important}}
-</style>
-
-<style>
-/* Photoreal-inspired 3D holographic brain surface with six distinct learning regions */
-.digital-brain{filter:drop-shadow(0 12px 22px #0009) drop-shadow(0 0 20px #55cfff55);}
-.digital-brain .brain-shell{overflow:hidden;border-radius:49% 46% 45% 48%;background:radial-gradient(ellipse at 22% 29%,#65dcffb8 0%,#65dcff45 13%,transparent 28%),radial-gradient(ellipse at 75% 30%,#ff9de6b0 0%,#ff9de64a 14%,transparent 29%),radial-gradient(ellipse at 20% 67%,#a5ffb6a8 0%,#a5ffb642 15%,transparent 30%),radial-gradient(ellipse at 77% 68%,#ffd36bb0 0%,#ffd36b42 15%,transparent 30%),radial-gradient(ellipse at 42% 18%,#bd9affb0 0%,#bd9aff45 13%,transparent 27%),radial-gradient(ellipse at 52% 83%,#ff9a7db0 0%,#ff9a7d40 15%,transparent 29%),repeating-radial-gradient(ellipse at 48% 48%,#bdeeff18 0 3px,#07132622 4px 6px,transparent 7px 11px),radial-gradient(ellipse at 35% 25%,#c9efff88,#315b9c 42%,#10192c 78%);border:1px solid #b6eaffaa;box-shadow:inset 12px 10px 30px #e4f7ff50,inset -18px -20px 35px #030918c9,0 0 34px #59caff55;}
-.digital-brain .brain-shell:before,.digital-brain .brain-shell:after{border:1px solid #d2f2ff88;background:repeating-radial-gradient(ellipse at 45% 40%,#d4f5ff24 0 2px,#163b6b20 3px 6px,transparent 7px 11px),linear-gradient(145deg,#c6f0ff35,#5b8dce30 45%,#09152c88);box-shadow:inset 5px 4px 15px #e6faff55,inset -8px -9px 18px #061126a8,0 0 15px #6bcaff30;}
-.digital-brain .brain-grid{background:repeating-radial-gradient(ellipse at 50% 45%,transparent 0 7px,#d9f6ff30 8px 9px,transparent 10px 13px);opacity:.8;mix-blend-mode:screen;}
-.digital-brain .brain-paths{background:conic-gradient(from 0deg,#65dcff88,transparent 13%,#ff9de688,transparent 30%,#a5ffb688,transparent 47%,#ffd36b88,transparent 64%,#bd9aff88,transparent 80%,#ff9a7d88,transparent);}
-.digital-brain .brain-point{width:10px;height:10px;border:1px solid #f4fbffbb;}
-@media(prefers-reduced-motion:reduce){.digital-brain .brain-shell,.digital-brain .brain-point{animation:none!important}}
-</style>
-
-
-/* Amara portrait presentation: waist-up framing and a clear conversational presence. */
-#owner .owner-assistant-portrait:not([hidden]){
-  display:grid;grid-template-columns:minmax(220px, min(38vw, 360px)) minmax(0,1fr);
-  align-items:start;gap:16px;padding:14px;border:1px solid rgba(217,189,128,.45);
-  border-radius:18px;background:linear-gradient(145deg,#211b13,#0d0c0a);
-  box-shadow:0 12px 34px #0008,0 0 24px rgba(217,189,128,.10);
-}
-#owner .owner-assistant-portrait .owner-helper-photo{
-  display:block;width:100%;max-width:360px;aspect-ratio:4/5;height:auto;
-  object-fit:cover;object-position:center 22%;border-radius:16px;
-  border:1px solid rgba(217,189,128,.55);box-shadow:0 8px 26px #0009;
-}
-#owner .owner-assistant-caption{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px 2px}
-#owner .owner-assistant-caption strong{font-size:1.25rem;letter-spacing:.08em;color:#e5c989}
-#owner .owner-helper-greeting{font-size:1.05rem;font-weight:700;color:#f6eee0}
-#owner .owner-helper-status{font-size:.9rem;color:#c9bda8}
-#owner .owner-assistant-portrait.amara-speaking .owner-helper-status{color:#f0d38e;text-shadow:0 0 12px #d9bd80}
-#owner .owner-assistant-portrait.amara-speaking .owner-helper-greeting:after{
-  content:"  • • •";display:inline-block;color:#e6c47e;letter-spacing:.16em;
-  animation:amaraVoiceDots 1s ease-in-out infinite;
-}
-@keyframes amaraVoiceDots{0%,100%{opacity:.35}50%{opacity:1}}
-@media(max-width:640px){
- #owner .owner-assistant-portrait:not([hidden]){grid-template-columns:minmax(0,1fr)}
- #owner .owner-assistant-portrait .owner-helper-photo{width:min(100%,340px);margin-inline:auto}
-}
-@media(prefers-reduced-motion:reduce){#owner .owner-assistant-portrait.amara-speaking .owner-helper-greeting:after{animation:none}}
-
-
-/* Amara finishing pass: clear waist-up portrait layout, polished presence and accessible responsive controls. */
-.owner-assistant-portrait:not([hidden]){display:grid;grid-template-columns:minmax(145px,240px) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:18px;row-gap:10px;padding:16px;border:1px solid rgba(112,190,220,.48);border-radius:22px;background:radial-gradient(ellipse at 12% 18%,rgba(30,115,153,.22),transparent 46%),linear-gradient(145deg,#101c2b,#0b1019);box-shadow:0 12px 32px #0008,inset 0 0 28px #46c9ff0b;overflow:hidden}
-.owner-assistant-portrait .owner-helper-photo{grid-column:1;grid-row:1 / span 2;width:100%;max-width:240px;height:300px;object-fit:cover;object-position:center 22%;border:1px solid rgba(100,218,255,.65);border-radius:18px;box-shadow:0 0 0 3px #07111c,0 0 26px rgba(45,180,235,.28)}
-.owner-assistant-portrait .owner-assistant-caption{grid-column:2;grid-row:1;align-self:end;min-width:0;gap:8px}
-.owner-assistant-portrait .owner-assistant-caption strong{color:#9ceaff;font-size:1.16rem;letter-spacing:.01em}
-.owner-assistant-portrait .owner-helper-greeting{color:#f5f8ff;font-size:1rem;line-height:1.5}
-.owner-assistant-portrait .owner-helper-status{color:#8ee9c4;font-size:.88rem}
-.owner-assistant-portrait .amara-presence-note{font-size:.75rem;color:#91a7bb;opacity:.9}
-.owner-assistant-portrait .owner-helper-chat{grid-column:2;grid-row:2;width:100%;min-width:0;margin:0}
-.owner-assistant-portrait .owner-helper-controls input{min-width:0}
-.owner-assistant-portrait.amara-attentive .owner-helper-photo{filter:brightness(1.06) saturate(1.06);box-shadow:0 0 0 2px #83e8ff,0 0 30px #31baf455,0 8px 28px #0009}
-.owner-assistant-portrait.amara-speaking .owner-helper-status{color:#9ceaff;text-shadow:0 0 12px #2abfff}
-.amara-owner-tools{border:1px solid #426b82!important;background:linear-gradient(135deg,#101d2a,#10131b)!important;border-radius:16px!important;padding:16px!important}
-.amara-owner-tools label{display:block;color:#a6eaff;font-weight:700;margin-bottom:8px}
-.amara-owner-tools select{max-width:100%;background:#0c1520;color:#f4f8ff;border:1px solid #5d9ab9;border-radius:10px;padding:10px}
-.amara-owner-tools p{font-size:.82rem;color:#a6b8c8}
-@media(max-width:560px){.owner-assistant-portrait:not([hidden]){grid-template-columns:112px minmax(0,1fr);column-gap:12px;padding:10px}.owner-assistant-portrait .owner-helper-photo{width:112px;height:168px;border-radius:14px}.owner-assistant-portrait .owner-assistant-caption strong{font-size:1rem}.owner-assistant-portrait .owner-helper-greeting{font-size:.9rem}.owner-assistant-portrait .owner-helper-controls{gap:6px}.owner-assistant-portrait .owner-helper-controls button{font-size:.85rem;padding:8px 10px}}
-@media(max-width:360px){.owner-assistant-portrait:not([hidden]){grid-template-columns:1fr}.owner-assistant-portrait .owner-helper-photo{grid-column:1;grid-row:1;width:min(100%,220px);height:250px;margin:auto}.owner-assistant-portrait .owner-assistant-caption,.owner-assistant-portrait .owner-helper-chat{grid-column:1}.owner-assistant-portrait .owner-assistant-caption{grid-row:2}.owner-assistant-portrait .owner-helper-chat{grid-row:3}}
-
-
-/* BRM luxury palette: black, warm gold and champagne throughout the page and Owner Zone. */
-:root{--green:#241b10;--green2:#17120d;--lime:#d9b978;--paper:#0b0907;--ink:#f4ead8;--muted:#c9b99e;--line:#725b37}
-body{background:radial-gradient(ellipse at 50% -20%,#44331d 0%,#17110b 42%,#080706 100%)!important;color:#f4ead8!important;background-attachment:fixed!important}
-.notice{background:linear-gradient(90deg,#17120d,#3a2b19,#17120d)!important;color:#ead9b7!important;border-bottom:1px solid #80663d}
-nav button{color:#eadfc9!important}nav button.active{background:linear-gradient(135deg,#9b7944,#d9bd83)!important;color:#17110a!important}
-main,.panel{background:transparent!important}
-.card,.hero,.wallet{background:linear-gradient(145deg,#241b10,#100d09)!important;border:1px solid #725b37!important;color:#f4ead8!important}
-button,.btn{border-color:#9a7b4b!important}
-#owner.panel.active>.card,#owner>.card{background:linear-gradient(145deg,#241b10,#100d09)!important;border:1px solid #a18450!important;box-shadow:0 18px 50px #0009,inset 0 1px #f3dfb21a}
-#owner input,#owner select,#owner textarea{background:#100d09!important;color:#f5ead8!important;border-color:#80663d!important}
-#owner .muted{color:#cdbb9b!important}
-/* Talking portrait: mouth overlay opens and closes while the browser voice is speaking. */
-.amara-avatar-frame{position:relative;grid-column:1;grid-row:1 / span 2;width:100%;max-width:240px;isolation:isolate}
-.amara-avatar-frame .owner-helper-photo{display:block;width:100%;height:300px;object-fit:cover;object-position:center 22%;border:1px solid #b89559;border-radius:18px;box-shadow:0 0 0 3px #17110b,0 0 30px #d4ad6544}
-.amara-mouth{position:absolute;left:49.8%;top:37.4%;width:7.5%;height:1.2%;transform:translate(-50%,-50%);border-radius:50% 50% 55% 55%;background:linear-gradient(#6d2831,#250d12);border:1px solid #d58b8d;opacity:0;box-shadow:0 0 4px #f1b0a8;pointer-events:none;z-index:3}
-.amara-speaking .amara-mouth{opacity:1;animation:amaraMouthTalk .19s ease-in-out infinite alternate}
-.amara-mouth.mouth-open{height:3.8%;width:8.4%;opacity:1}
-@keyframes amaraMouthTalk{0%{height:1%;transform:translate(-50%,-50%) scaleX(.92)}100%{height:4.2%;transform:translate(-50%,-50%) scaleX(1.08)}}
-.amara-speaking .amara-avatar-frame{filter:drop-shadow(0 0 13px #e0bd79aa)}
-/* Keep the holographic brain visible and prominent for the entire Owner Zone session. */
-#owner #amaraGrowth{display:block!important;margin:22px 0!important;padding:18px!important;background:radial-gradient(ellipse at 50% 40%,#392b19,#15100a 70%,#0b0907)!important;border:1px solid #b18c52!important;box-shadow:0 0 30px #c69c5422,inset 0 0 24px #f1d7a51a}
-#owner #amaraGrowth .amara-brain-owner-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-#owner #amaraGrowth .amara-brain-owner-controls strong{color:#e9d2a6;letter-spacing:.12em}
-#owner #amaraGrowth .amara-brain-owner-controls p{display:none!important}
-#owner #amaraGrowth .amara-neuro-visual{display:flex!important;flex-direction:column;justify-content:center;align-items:center;min-height:390px;margin:12px 0 0;padding:12px;background:radial-gradient(ellipse at center,#392d20 0%,#17120d 62%,#0b0907 100%)!important;border:1px solid #80633b!important}
-#owner #amaraGrowth .digital-brain{width:min(100%,390px)!important;max-width:390px!important;filter:drop-shadow(0 0 28px #72cfff66);transform:rotateY(-12deg) rotateX(5deg);transform-style:preserve-3d;animation:amaraBrainTurn 12s ease-in-out infinite}
-#owner #amaraGrowth .brain-shell{background:radial-gradient(ellipse at 32% 25%,#d5f4ff99,#5a9edc66 25%,#263c70 58%,#11182c 78%)!important;box-shadow:inset -18px -16px 32px #020611aa,inset 12px 10px 22px #b8eaff66,0 0 34px #61c8ff66!important;border:1px solid #b7eaffaa!important}
-#owner #amaraGrowth .brain-shell:before,#owner #amaraGrowth .brain-shell:after{background:linear-gradient(135deg,#b9eaff66,#3d6cb866)!important;border-color:#b9eaffaa!important;box-shadow:inset 0 0 25px #a3e7ff66,0 0 12px #54baff66!important}
-#owner #amaraGrowth .brain-grid{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 10px,#b4edff55 11px 13px,transparent 14px 22px)!important}
-#owner #amaraGrowth .brain-paths{background:conic-gradient(from 20deg,transparent,#fff1ad88,transparent 30%,#75d8ff88,transparent 65%,#fff1ad88,transparent)!important}
-#owner #amaraGrowth .amara-neuro-copy{display:none!important}
-@keyframes amaraBrainTurn{0%,100%{transform:rotateY(-12deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(12deg) rotateX(-2deg) translateY(-8px)}}
-#owner #amaraGrowth.brain-motion-paused .digital-brain{animation-play-state:paused!important}
-@media(max-width:560px){.amara-avatar-frame{width:112px;grid-column:1;grid-row:1 / span 2}.amara-avatar-frame .owner-helper-photo{width:112px;height:168px}.amara-mouth{top:37.4%}#owner #amaraGrowth .amara-neuro-visual{min-height:300px}#owner #amaraGrowth .digital-brain{max-width:290px!important}}
-
-<style>
-/* Amara Owner Zone compact visual-first refresh: brain is the growth display, not a chart. */
-#owner .owner-assistant-portrait:not([hidden]){grid-template-columns:minmax(115px,155px) minmax(0,1fr);gap:10px;padding:10px;margin-bottom:12px;border-radius:15px}
-#owner .owner-assistant-portrait .owner-helper-photo{height:205px;object-position:center 20%;border-radius:12px}
-#owner .owner-assistant-caption{gap:3px;padding:2px 0}
-#owner .owner-assistant-caption strong{font-size:1rem!important}
-#owner .owner-helper-greeting{font-size:.88rem!important;line-height:1.25!important}
-#owner .owner-helper-status{font-size:.75rem!important}
-#owner .amara-presence-note{display:none!important}
-#owner .owner-helper-messages{max-height:92px;margin-bottom:6px;gap:5px}
-#owner .owner-helper-message{padding:6px 9px;font-size:.82rem}
-#owner .owner-helper-controls{gap:5px}
-#owner .owner-helper-controls input{padding:8px 9px;font-size:.85rem}
-#owner .owner-helper-controls button{padding:7px 9px;font-size:.82rem;margin-top:0}
-#owner .amara-owner-tools{padding:9px 11px!important;margin:8px 0!important;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-#owner .amara-owner-tools label{font-size:.78rem;margin:0}
-#owner .amara-owner-tools select{flex:1;min-width:150px;padding:7px;font-size:.8rem}
-#owner .amara-owner-tools p{display:none!important}
-#owner #amaraGrowth{padding:12px!important;margin:10px 0!important;border-radius:16px!important}
-#owner #amaraGrowth .amara-brain-owner-controls{gap:6px}
-#owner #amaraGrowth .amara-brain-owner-controls strong{font-size:.72rem;letter-spacing:.08em}
-#owner #amaraGrowth .amara-brain-owner-controls button{font-size:.78rem;padding:8px 10px;margin:0}
-#owner #amaraGrowth .amara-neuro-visual{min-height:0!important;padding:8px!important;margin:8px 0 0!important;border:0!important;background:transparent!important}
-#owner #amaraGrowth .digital-brain{width:min(100%,460px)!important;max-width:460px!important;aspect-ratio:1.2/1;}
-#owner #amaraGrowth .amara-neuro-copy{display:none!important}
-#owner #amaraGrowth .brain-category-legend{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:5px 0 0!important;font-size:0!important;text-align:center}
-#owner #amaraGrowth .brain-category-legend>div{display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center;padding:6px 3px;border:1px solid #685333;border-radius:9px;background:#130f09}
-#owner #amaraGrowth .brain-category-legend>div:nth-child(1)::before{content:'✨';font-size:18px}
-#owner #amaraGrowth .brain-category-legend>div:nth-child(2)::before{content:'👨‍👩‍👧‍👦';font-size:18px}
-#owner #amaraGrowth .brain-category-legend>div:nth-child(3)::before{content:'💚';font-size:18px}
-#owner #amaraGrowth .brain-category-legend>div:nth-child(4)::before{content:'🪙';font-size:18px}
-#owner #amaraGrowth .brain-category-legend>div:nth-child(5)::before{content:'🌱';font-size:18px}
-#owner #amaraGrowth .brain-category-legend>div:nth-child(6)::before{content:'🚀';font-size:18px}
-#owner #amaraGrowth .brain-category-legend b{font-size:.72rem;margin:0!important;color:#f3dfad}
-#owner #amaraGrowth .brain-category-legend .legend-swatch{display:none!important}
-#owner #amaraGrowth .growth-stats{display:none!important}
-#owner #amaraGrowth>.eyebrow,#owner #amaraGrowth>h2,#owner #amaraGrowth>p{display:none!important}
-#owner #amaraGrowth label{font-size:.78rem;margin-top:7px}
-#owner #amaraGrowth select,#owner #amaraGrowth textarea{padding:9px!important;font-size:.84rem!important;margin:5px 0 8px!important}
-#owner #amaraGrowth textarea{min-height:62px!important;height:62px!important}
-#owner #amaraGrowth #amaraGrowthSave{margin:0;padding:9px 13px;font-size:.82rem}
-#owner #amaraGrowth #amaraGrowthStatus{display:none!important}
-#owner #amaraGrowth>h3,#owner #amaraGrowth>#amaraGrowthEntries,#owner #amaraGrowth #amaraGrowthEntries{display:none!important}
-@media(max-width:560px){
- #owner .owner-assistant-portrait:not([hidden]){grid-template-columns:96px minmax(0,1fr);gap:8px;padding:8px}
- #owner .owner-assistant-portrait .owner-helper-photo{width:96px;height:145px}
- #owner #amaraGrowth .digital-brain{max-width:340px!important;aspect-ratio:1/1}
- #owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-</style>
-
-/* FIX: prevent mobile compact styles from collapsing Amara's holographic brain */
-#owner #amaraGrowth .amara-neuro-visual.digital-brain-panel{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:350px!important;width:100%!important;overflow:visible!important}
-#owner #amaraGrowth .digital-brain{display:block!important;position:relative!important;width:min(82vw,360px)!important;max-width:360px!important;min-width:260px!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;visibility:visible!important;opacity:1!important;margin:8px auto 18px!important}
-#owner #amaraGrowth .digital-brain .brain-shell,#owner #amaraGrowth .digital-brain .brain-grid,#owner #amaraGrowth .digital-brain .brain-paths,#owner #amaraGrowth .digital-brain .brain-point{display:block!important;visibility:visible!important;opacity:1!important}
-#owner #amaraGrowth .digital-brain .brain-shell{position:absolute!important;inset:12% 10%!important}
-#owner #amaraGrowth .digital-brain .brain-grid{position:absolute!important;inset:17% 15%!important}
-#owner #amaraGrowth .digital-brain .brain-paths{position:absolute!important;inset:8%!important}
-@media(max-width:560px){#owner #amaraGrowth .amara-neuro-visual.digital-brain-panel{min-height:310px!important}#owner #amaraGrowth .digital-brain{width:min(88vw,330px)!important;max-width:330px!important;min-width:250px!important}}
-
-/* Prominent standalone holographic brain artwork and animated 3D tilt */
-#owner #amaraGrowth .brain-hologram-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 16px #4bc7ff66);}
-#owner #amaraGrowth .holoBrainRotate{transform-origin:210px 180px;animation:holoBrainSpin 14s ease-in-out infinite;}
-#owner #amaraGrowth .digital-brain{width:min(88vw,380px)!important;max-width:380px!important;min-width:250px!important;aspect-ratio:420/360!important;}
-@keyframes holoBrainSpin{0%,100%{transform:rotateY(-10deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(12deg) rotateX(-3deg) translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){#owner #amaraGrowth .holoBrainRotate{animation:none!important}}
-
-/* Amara Owner Zone: compact controls + galaxy hologram brain with animated neural activity */
-#owner #amaraGrowth{padding:9px!important;margin:8px 0!important}
-#owner #amaraGrowth .amara-brain-owner-controls{padding:0!important;margin:0!important;border:0!important;background:transparent!important}
-#owner #amaraGrowth .amara-neuro-visual{position:relative!important;min-height:0!important;margin:4px 0!important;padding:4px!important;border-radius:16px!important;overflow:hidden!important;background:radial-gradient(ellipse at center,#162c51 0%,#080c18 56%,#020308 100%)!important}
-#owner #amaraGrowth .digital-brain{width:min(78vw,340px)!important;max-width:340px!important;aspect-ratio:420/360!important;min-width:220px!important;margin:0 auto!important;filter:drop-shadow(0 0 24px #39baff77)!important}
-#owner #amaraGrowth .brain-hologram-svg{filter:drop-shadow(0 0 18px #36bfff88)!important}
-#owner #amaraGrowth .holoBrainRotate{transform-origin:210px 180px;animation:galaxyBrainRotate 18s ease-in-out infinite!important}
-#owner #amaraGrowth .brain-point{width:7px!important;height:7px!important;animation:galaxyCellDrift 3s ease-in-out infinite!important}
-#owner #amaraGrowth .brain-point:nth-of-type(odd){animation-delay:-1.4s!important}
-#owner #amaraGrowth .brain-point:nth-of-type(3n){animation-delay:-2.2s!important}
-#owner #amaraGrowth .brain-point.active{box-shadow:0 0 8px #fff,0 0 24px #65eaff!important}
-#owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(6,minmax(0,1fr))!important;margin:4px 0!important;gap:3px!important}
-#owner #amaraGrowth .brain-category-legend>div{padding:4px 2px!important;border-radius:7px!important}
-#owner #amaraGrowth .brain-category-legend b{font-size:.66rem!important}
-#owner #amaraGrowth label{display:inline-block!important;margin:5px 5px 3px 0!important}
-#owner #amaraGrowth select{width:100%!important;max-width:100%!important;padding:7px!important;margin:3px 0 5px!important}
-#owner #amaraGrowth textarea{min-height:48px!important;height:48px!important;padding:7px!important;margin:3px 0 5px!important}
-#owner #amaraGrowth #amaraGrowthSave{display:block!important;margin:3px 0 5px!important}
-#owner #amaraGrowth #amaraGrowthStatus{display:none!important}
-#owner #amaraGrowth h3,#owner #amaraGrowth #amaraGrowthEntries{display:none!important}
-#owner #amaraGrowth #amaraGrowthEntries{max-height:0!important;overflow:hidden!important}
-@keyframes galaxyBrainRotate{0%,100%{transform:rotateY(-13deg) rotateX(5deg) translateY(0) scale(1)}50%{transform:rotateY(13deg) rotateX(-4deg) translateY(-5px) scale(1.015)}}
-@keyframes galaxyCellDrift{0%,100%{opacity:.7;transform:translateZ(0) scale(.9)}50%{opacity:1;transform:translateZ(18px) scale(1.5)}}
-@media(max-width:560px){#owner #amaraGrowth .digital-brain{width:min(84vw,310px)!important;min-width:220px!important}#owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-
-/* Boss-style Owner Zone background: executive command center aesthetic */
-#owner{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 0%,#34301b 0%,#11110e 42%,#050606 78%)!important;border:1px solid #a77a2e!important;box-shadow:0 0 26px #d29b3522,inset 0 0 45px #d29b3510!important}
-#owner:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,#d7a3480d,transparent 38%,#0005 70%),repeating-linear-gradient(0deg,transparent 0 44px,#d6a64a08 45px 46px),radial-gradient(ellipse at 50% 45%,#bb872a12,transparent 66%);opacity:.9}
-#owner h1,#owner h2,#owner h3{color:#e5bd6b!important;text-shadow:0 0 14px #d19b3630}
-#owner .card,#owner .panel,#owner #amaraGrowth{border-color:#725321!important;background:linear-gradient(145deg,#17140d,#090908 75%)!important;box-shadow:inset 0 0 24px #d29b3510,0 8px 22px #0008!important}
-#owner button{border-color:#a9803a!important}
-#owner .owner-zone-header{border-bottom:1px solid #8d6b2c!important}
-@media(max-width:600px){#owner{background:radial-gradient(ellipse at 50% 0%,#2b2516,#0b0b09 60%,#020303)!important}}
-
-/* Owner Zone boss-command-center finishing pass */
-#owner{border-radius:20px!important;background-image:radial-gradient(ellipse at 50% 12%,#51401d55,transparent 44%),linear-gradient(145deg,#17191a 0%,#080909 48%,#17120a 100%),repeating-linear-gradient(90deg,transparent 0 54px,#c79a3b08 55px 56px)!important;}
-#owner:after{content:"";position:absolute;inset:10px;border-radius:15px;border:1px solid #c99a3b22;pointer-events:none;z-index:0;background:linear-gradient(110deg,transparent 0 20%,#c99a3b08 20.2%,transparent 20.5% 79%,#c99a3b08 79.2%,transparent 79.5%);}
-#owner>*{position:relative;z-index:1}
-#owner .owner-zone-header{padding:8px 10px!important;background:linear-gradient(90deg,#0b0b0a,#241b0d,#0b0b0a)!important;border-radius:12px!important;box-shadow:0 0 18px #c4943320!important}
-#owner button{background:linear-gradient(180deg,#332713,#15120b)!important;color:#f0d28b!important;box-shadow:inset 0 1px #e3bc6a44,0 3px 10px #0008!important}
-#owner #amaraGrowth{border-radius:15px!important;}
-#owner #amaraGrowth .amara-neuro-visual{background:radial-gradient(ellipse at 50% 40%,#13253e 0%,#070a11 52%,#020303 100%)!important;border:1px solid #b58b3b44!important;box-shadow:inset 0 0 24px #d5a54512,0 0 18px #0008!important}
-#owner #amaraGrowth .brain-category-legend>div{background:linear-gradient(145deg,#211a0d,#0c0c0a)!important;border:1px solid #82632b66!important}
-#owner #amaraGrowth label{color:#d9b86a!important;font-size:.78rem!important}
-#owner #amaraGrowth select,#owner #amaraGrowth textarea{background:#090a0a!important;color:#e9e3d3!important;border:1px solid #80612b!important;border-radius:9px!important}
-@media(prefers-reduced-motion:reduce){#owner:before,#owner:after{animation:none!important}}
-</style>
 <script>
 (function(){
  const voiceSelect=document.getElementById("amaraVoiceChoice");
