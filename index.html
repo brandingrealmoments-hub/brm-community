@@ -159,11 +159,16 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 
 /* Owner Zone AI portrait card */
 .owner-assistant-portrait:not([hidden]){display:flex;gap:14px;align-items:center;margin:0 0 22px;padding:12px;border:1px solid #655038;border-radius:18px;background:rgba(12,12,14,.82)}
-.owner-assistant-portrait svg{width:min(148px,40%);height:auto;flex:0 0 auto;display:block;border-radius:14px}
+.owner-assistant-portrait .owner-helper-photo{width:min(240px,42%);height:auto;flex:0 0 auto;display:block;border-radius:16px;object-fit:cover;box-shadow:0 8px 26px #0008;transform-origin:50% 80%;animation:ownerHelperBreath 5.5s ease-in-out infinite,ownerHelperSway 9s ease-in-out infinite}
+.owner-assistant-portrait .owner-helper-greeting{display:block}
+.owner-assistant-portrait .owner-helper-status{display:block;font-size:.88rem;color:#d9bd80;opacity:.9}
+@keyframes ownerHelperBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+@keyframes ownerHelperSway{0%,100%{rotate:0deg}25%{rotate:.25deg}75%{rotate:-.3deg}}
+@media(prefers-reduced-motion:reduce){.owner-assistant-portrait .owner-helper-photo{animation:none}}
 .owner-assistant-caption{display:flex;flex-direction:column;gap:6px;color:#eee;font-size:.98rem}
 .owner-assistant-caption strong{font-size:1.15rem;color:#d9d2a0}
 .owner-assistant-caption span{line-height:1.4;opacity:.9}
-@media(max-width:480px){.owner-assistant-portrait{gap:10px;padding:9px}.owner-assistant-portrait svg{width:115px}}
+@media(max-width:480px){.owner-assistant-portrait{gap:10px;padding:9px}.owner-assistant-portrait .owner-helper-photo{width:115px}}
 </style>
 </head>
 <body>
@@ -348,23 +353,8 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 <section id="owner" class="panel">
   <div class="card">
     <div class="owner-assistant-portrait" hidden role="img" aria-label="Illustrated AI helper portrait: a smiling Black woman with curly hair in a dark hoodie, representing a friendly creative assistant">
-  <svg viewBox="0 0 260 280" aria-hidden="true">
-    <defs><linearGradient id="portraitBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#203b31"/><stop offset="1" stop-color="#11151a"/></linearGradient><linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25252a"/><stop offset="1" stop-color="#090b10"/></linearGradient></defs>
-    <rect width="260" height="280" rx="22" fill="url(#portraitBg)"/>
-    <circle cx="130" cy="105" r="80" fill="#17131a"/>
-    <path d="M48 100 Q40 35 96 24 Q166 -5 199 45 Q226 80 208 151 L187 197 L72 194 Q43 153 48 100Z" fill="#19131a"/>
-    <path d="M58 103 Q48 63 80 47 Q105 28 133 39 Q172 37 188 67 Q201 96 183 145 Q165 170 140 172 Q96 175 74 142Z" fill="#8b512f"/>
-    <path d="M55 97 Q52 56 95 38 Q122 23 155 39 Q190 56 196 92 Q175 70 154 70 Q130 58 112 72 Q82 78 55 97Z" fill="#20151e"/>
-    <path d="M67 76 Q48 102 59 148 Q40 142 38 118 Q29 87 47 61 Q55 47 70 42Z" fill="#20151e"/>
-    <path d="M188 76 Q208 108 196 149 Q218 145 221 119 Q229 91 208 60 Q198 45 185 40Z" fill="#20151e"/>
-    <ellipse cx="104" cy="111" rx="6" ry="4" fill="#241611"/><ellipse cx="154" cy="111" rx="6" ry="4" fill="#241611"/>
-    <path d="M112 132 Q129 144 147 132" fill="none" stroke="#5a2b23" stroke-width="4" stroke-linecap="round"/>
-    <path d="M83 174 Q130 193 176 174 L217 216 Q194 252 130 266 Q65 252 43 216Z" fill="url(#hood)"/>
-    <path d="M103 178 L130 215 L157 178" fill="none" stroke="#77757f" stroke-width="2"/>
-    <circle cx="130" cy="221" r="16" fill="#22232a" stroke="#d4d4d4" stroke-width="2"/><path d="M120 221 Q130 209 140 221 Q130 233 120 221Z" fill="none" stroke="#f2f2f2" stroke-width="2"/>
-    <text x="130" y="267" font-size="11" fill="#d9d2a0" text-anchor="middle" font-family="Arial">BRMMONEY • AI HELPER</text>
-  </svg>
-  <div class="owner-assistant-caption"><strong>Creative Helper</strong><span>Here to help you build, troubleshoot, and keep moving.</span></div>
+  <img class="owner-helper-photo" src="assets/owner-helper.jpg" alt="Your private AI helper portrait" />
+  <div class="owner-assistant-caption"><strong>Creative Helper</strong><span class="owner-helper-greeting">Hey! I'm here to help you build, troubleshoot, and keep moving.</span><span class="owner-helper-status" aria-live="polite">Ready when you are.</span></div>  <div class="owner-assistant-caption"><strong>Creative Helper</strong><span>Here to help you build, troubleshoot, and keep moving.</span></div>
 </div>
 <div class="eyebrow">BRMMONEY OWNER ZONE 🔒</div>
     <h1>Owner Reward Controls</h1>
