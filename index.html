@@ -208,6 +208,12 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 @keyframes neuroBlink{0%,100%{opacity:.7;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
 @media(max-width:600px){.amara-neuro-visual{grid-template-columns:1fr;gap:8px;padding:12px}.amara-neuro-orb{width:180px}.amara-neuro-copy{text-align:center}}
 @media(prefers-reduced-motion:reduce){.amara-neuro-core,.amara-neuro-ring,.amara-neuro-node{animation:none!important}}
+/* Free, subtle attentive state: reacts to the owner typing/focusing Amara's chat. */
+.owner-assistant-portrait.amara-attentive .owner-helper-photo{filter:brightness(1.025);box-shadow:0 0 0 1px rgba(217,189,128,.45),0 0 16px rgba(217,189,128,.18),0 8px 26px #0008;}
+.owner-assistant-portrait.amara-attentive .owner-helper-caption{opacity:1;}
+.owner-assistant-portrait .owner-helper-photo{transition:filter .35s ease,box-shadow .35s ease,transform .45s ease;}
+.owner-assistant-portrait:not(.amara-speaking):not(.amara-attentive) .owner-helper-photo:hover{transform:scale(1.008);}
+@media(prefers-reduced-motion:reduce){.owner-assistant-portrait .owner-helper-photo{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1000,6 +1006,18 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 // Owner-only BRM helper: voice input/output and per-opening greeting.
 // Amara's browser-local learning journal prototype (not connected to AI memory).
 (function(){const key="brm_amara_learning_journal_v1",stages=[{age:1,name:"Curious & Learning",min:0},{age:5,name:"Exploring",min:5},{age:10,name:"Understanding",min:15},{age:16,name:"Thoughtful",min:30},{age:21,name:"Mature Assistant",min:50}];const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};function render(){const entries=read(),stage=[...stages].reverse().find(s=>entries.length>=s.min)||stages[0],age=document.getElementById("amaraGrowthAge"),name=document.getElementById("amaraGrowthStage"),count=document.getElementById("amaraGrowthCount"),list=document.getElementById("amaraGrowthEntries");if(!age||!name||!count||!list)return;age.textContent="Age "+stage.age;name.textContent=stage.name;count.textContent=entries.length;list.replaceChildren();entries.slice().reverse().forEach(e=>{const card=document.createElement("div");card.className="growth-entry";card.style.cssText="border:1px solid #4f402d;border-radius:12px;padding:12px;margin:10px 0;background:#15120e;white-space:pre-wrap;overflow-wrap:anywhere";const meta=document.createElement("small");meta.style.color="#d9bd80";meta.textContent=(e.category||"Lesson")+" · "+(e.date||"");const body=document.createElement("div");body.textContent=e.lesson||"";card.append(meta,body);list.append(card);});}document.getElementById("amaraGrowthSave")?.addEventListener("click",()=>{const field=document.getElementById("amaraGrowthLesson"),cat=document.getElementById("amaraGrowthCategory"),status=document.getElementById("amaraGrowthStatus"),lesson=field?.value.trim();if(!lesson){if(status)status.textContent="Write a lesson first, then save.";return;}const entries=read();entries.push({category:cat?.value||"Lesson",lesson,date:new Date().toLocaleDateString()});try{localStorage.setItem(key,JSON.stringify(entries));field.value="";if(status)status.textContent="Saved locally. This lesson isn't yet connected to Amara's AI memory.";render();}catch{if(status)status.textContent="Browser storage could not save this lesson.";}});render();})();
+function ownerHelperSetAttentive(isAttentive){
+  const portrait=document.querySelector(".owner-assistant-portrait");
+  if(portrait)portrait.classList.toggle("amara-attentive",!!isAttentive);
+}
+function ownerHelperBindPresence(){
+  const input=document.getElementById("ownerHelperInput");
+  if(!input||input.dataset.amaraPresenceBound)return;
+  input.dataset.amaraPresenceBound="true";
+  input.addEventListener("focus",()=>ownerHelperSetAttentive(true));
+  input.addEventListener("input",()=>ownerHelperSetAttentive(input.value.trim().length>0));
+  input.addEventListener("blur",()=>ownerHelperSetAttentive(false));
+}
 function ownerHelperChooseVoice(){
   if(!("speechSynthesis" in window))return null;
   const voices=window.speechSynthesis.getVoices()||[];
