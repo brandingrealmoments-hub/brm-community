@@ -1018,7 +1018,7 @@ async function ownerHelperSendMessage(){
   const input=document.getElementById("ownerHelperInput"); if(!input)return;
   const value=input.value.trim();if(!value)return;
   ownerHelperAddMessage(value,"user");input.value="";
-  if(/\\b(amara\\s+sing\\s+for\\s+me|sing\\s+for\\s+me)\\b/i.test(value)){ownerHelperStartSingMode();return;}
+  if(/\b(amara\s+sing\s+for\s+me|sing\s+for\s+me)\b/i.test(value)){ownerHelperStartSingMode();return;}
   const route=ownerHelperNavigate(value);
   if(route){
     const response="Opening "+({wallet:"Wallet",market:"Marketplace",transactions:"Transactions",community:"Community",member:"Member Sign In",owner:"Owner Zone"}[route.id])+" for you, BRM.";
