@@ -169,6 +169,15 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 .owner-assistant-caption strong{font-size:1.15rem;color:#d9d2a0}
 .owner-assistant-caption span{line-height:1.4;opacity:.9}
 @media(max-width:480px){.owner-assistant-portrait{gap:10px;padding:9px}.owner-assistant-portrait .owner-helper-photo{width:115px}}
+ 
+.owner-helper-chat{width:100%;margin-top:10px}
+.owner-helper-messages{max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.owner-helper-message{max-width:92%;padding:9px 12px;border-radius:14px;line-height:1.35;font-size:.94rem}
+.owner-helper-message.user{align-self:flex-end;background:#3b4c3f;color:#fff}
+.owner-helper-message.helper{align-self:flex-start;background:#27241d;color:#f2e8d5;border:1px solid #655038}
+.owner-helper-controls{display:flex;gap:8px;flex-wrap:wrap}
+.owner-helper-controls input{flex:1;min-width:140px;padding:10px 12px;border-radius:10px;border:1px solid #655038;background:#111;color:#fff}
+.owner-helper-controls button{padding:9px 12px}
 </style>
 </head>
 <body>
@@ -354,7 +363,11 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
   <div class="card">
     <div class="owner-assistant-portrait" hidden role="img" aria-label="Illustrated AI helper portrait: a smiling Black woman with curly hair in a dark hoodie, representing a friendly creative assistant">
   <img class="owner-helper-photo" src="assets/owner-helper.jpg" alt="Your private AI helper portrait" />
-  <div class="owner-assistant-caption"><strong>Creative Helper</strong><span class="owner-helper-greeting">Hey! I'm here to help you build, troubleshoot, and keep moving.</span><span class="owner-helper-status" aria-live="polite">Ready when you are.</span></div>  <div class="owner-assistant-caption"><strong>Creative Helper</strong><span>Here to help you build, troubleshoot, and keep moving.</span></div>
+  <div class="owner-assistant-caption"><strong>BRM</strong><span class="owner-helper-greeting">Hey BRM, what you need?</span><span class="owner-helper-status" id="ownerHelperStatus" aria-live="polite">I'm here and ready.</span></div>
+  <div class="owner-helper-chat" id="ownerHelperChat">
+    <div class="owner-helper-messages" id="ownerHelperMessages" aria-live="polite"></div>
+    <div class="owner-helper-controls"><input id="ownerHelperInput" type="text" placeholder="Talk to BRM or type here..." aria-label="Message BRM helper"><button type="button" id="ownerHelperSend" class="btn">Send</button><button type="button" id="ownerHelperMic" class="btn secondary" aria-label="Start voice input">🎙️ Talk</button></div>
+  </div>
 </div>
 <div class="eyebrow">BRMMONEY OWNER ZONE 🔒</div>
     <h1>Owner Reward Controls</h1>
@@ -952,6 +965,59 @@ if (new URLSearchParams(window.location.search).get("donation") === "success") {
 
 function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='market')loadMarketplaceProducts();if(id==='community')loadCommunityStats();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+// Owner-only BRM helper: voice input/output and per-opening greeting.
+function ownerHelperSpeak(text){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.rate=0.96; utterance.pitch=1.02;
+  window.speechSynthesis.speak(utterance);
+}
+function ownerHelperAddMessage(text,who){
+  const box=document.getElementById("ownerHelperMessages"); if(!box)return;
+  const el=document.createElement("div");el.className="owner-helper-message "+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;
+}
+function ownerHelperReply(input){
+  const q=input.toLowerCase();
+  if(/^(hi|hey|hello|good morning|good afternoon|good evening)/.test(q))return "Hey BRM! I'm right here. What are we working on today?";
+  if(q.includes("square")||q.includes("checkout")||q.includes("payment"))return "Let's look at the Square checkout flow together. Tell me what you're seeing, and we'll take it one step at a time.";
+  if(q.includes("wallet")||q.includes("credit")||q.includes("brm"))return "Let's check your BRMMONEY wallet or credits. What part do you want to work on?";
+  if(q.includes("owner")||q.includes("website")||q.includes("site"))return "We can work on your Owner Zone or website. Tell me what you want changed, and I'll help break it into the next step.";
+  if(q.includes("thank"))return "You're welcome, BRM. I'm glad we got that moving. What would you like to do next?";
+  if(q.includes("help")||q.includes("what do you"))return "I'm here to help with your BRMMONEY Community project. I can guide you through changes, troubleshooting, and next steps. What should we tackle?";
+  return "I hear you. I can take messages by voice or text here, but my conversational replies are currently limited to built-in responses. A secure AI connection is needed for full open-ended human-like conversations. Tell me a little more, and I'll help with the next step.";
+}
+function ownerHelperSendMessage(){
+  const input=document.getElementById("ownerHelperInput"); if(!input)return;
+  const value=input.value.trim();if(!value)return;
+  ownerHelperAddMessage(value,"user");input.value="";
+  const response=ownerHelperReply(value);ownerHelperAddMessage(response,"helper");
+  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Responded just now.";
+  ownerHelperSpeak(response);
+}
+document.getElementById("ownerHelperSend")?.addEventListener("click",ownerHelperSendMessage);
+document.getElementById("ownerHelperInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")ownerHelperSendMessage();});
+document.getElementById("ownerHelperMic")?.addEventListener("click",()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Voice input isn't supported in this browser. You can type instead.";return;}
+  const recognition=new SpeechRecognition();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
+  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Listening...";
+  recognition.onresult=e=>{const input=document.getElementById("ownerHelperInput");if(input){input.value=e.results[0][0].transcript;ownerHelperSendMessage();}};
+  recognition.onerror=()=>{if(status)status.textContent="Couldn't hear that. Try again or type.";};
+  recognition.onend=()=>{if(status&&status.textContent==="Listening...")status.textContent="Ready when you are.";};
+  recognition.start();
+});
+function ownerHelperGreeting(){
+  const greet="Hey BRM, what you need?";
+  const greetEl=document.querySelector(".owner-helper-greeting");if(greetEl)greetEl.textContent=greet;
+  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="I'm here and ready.";
+  ownerHelperAddMessage(greet,"helper");
+  ownerHelperSpeak(greet);
+}
+
+// Repeat the spoken welcome each time the verified Owner Zone tab is opened.
+document.getElementById('ownerTab')?.addEventListener('click',()=>{window.setTimeout(ownerHelperGreeting,180);});
 // BRMMONEY MEMBER ACCOUNT FUNCTIONS
 
 const memberEmail = document.getElementById("memberEmail");
