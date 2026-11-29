@@ -157,6 +157,14 @@ body:has(#owner.panel.active){background-image:none!important;background-attachm
 body:has(#owner.panel.active) main{background:transparent!important}
 body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#201b14,#11100e)!important;backdrop-filter:none;border-color:#5b4930!important}
 
+/* Amara live-presence portrait motion: subtle, human-like idle cues (CSS only, not real video). */
+.owner-assistant-portrait:not([hidden]){perspective:900px}
+.owner-assistant-portrait .owner-helper-photo{animation:amaraLiveBreath 5.8s ease-in-out infinite,amaraLiveSway 10.5s ease-in-out infinite,amaraLiveMicroShift 16s ease-in-out infinite;will-change:transform,filter;backface-visibility:hidden}
+.owner-assistant-portrait .owner-helper-caption{will-change:opacity}
+@keyframes amaraLiveBreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.012) translateY(-1px)}}
+@keyframes amaraLiveSway{0%,100%{rotate:0deg}18%{rotate:.18deg}52%{rotate:-.16deg}78%{rotate:.12deg}}
+@keyframes amaraLiveMicroShift{0%,100%{filter:brightness(1)}32%{filter:brightness(1.012)}66%{filter:brightness(.997)}}
+@media(prefers-reduced-motion:reduce){.owner-assistant-portrait .owner-helper-photo{animation:none!important;will-change:auto}}
 /* Owner Zone AI portrait card */
 .owner-assistant-portrait:not([hidden]){display:flex;gap:14px;align-items:center;margin:0 0 22px;padding:12px;border:1px solid #655038;border-radius:18px;background:rgba(12,12,14,.82)}
 .owner-assistant-portrait .owner-helper-photo{width:min(240px,42%);height:auto;flex:0 0 auto;display:block;border-radius:16px;object-fit:cover;box-shadow:0 8px 26px #0008;transform-origin:50% 80%;animation:ownerHelperBreath 5.5s ease-in-out infinite,ownerHelperSway 9s ease-in-out infinite}
