@@ -410,7 +410,8 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
     <div class="owner-helper-controls"><input id="ownerHelperInput" type="text" placeholder="Talk to BRM or type here..." aria-label="Message BRM helper"><button type="button" id="ownerHelperSend" class="btn">Send</button><button type="button" id="ownerHelperMic" class="btn secondary" aria-label="Start voice input">🎙️ Talk</button></div>
   </div>
 </div>
-<section class="amara-growth card" id="amaraGrowth" aria-label="Amara's Brain and Growth journal" style="margin:22px 0;background:linear-gradient(145deg,#201b14,#11100e);border-color:#5b4930;color:#f4eee3"><div class="amara-neuro-visual digital-brain-panel" aria-label="Illustrative digital 3D brain growth visualization"><div class="digital-brain" role="img" aria-label="Digital brain network with glowing learning points"><div class="brain-shell"></div><div class="brain-grid"></div><div class="brain-paths"></div><span class="brain-point p1 cat-brm"></span><span class="brain-point p2 cat-brm"></span><span class="brain-point p3 cat-brm"></span><span class="brain-point p4 cat-family"></span><span class="brain-point p5 cat-family"></span><span class="brain-point p6 cat-family"></span><span class="brain-point p7 cat-feelings"></span><span class="brain-point p8 cat-feelings"></span><span class="brain-point p9 cat-feelings"></span><span class="brain-point p10 cat-money"></span><span class="brain-point p11 cat-money"></span><span class="brain-point p12 cat-money"></span><span class="brain-point p13 cat-life"></span><span class="brain-point p14 cat-life"></span><span class="brain-point p15 cat-life"></span><span class="brain-point p16 cat-projects"></span><span class="brain-point p17 cat-projects"></span><span class="brain-point p18 cat-projects"></span></div><div class="amara-neuro-copy"><strong>AMARA DIGITAL BRAIN · GROWTH POINTS</strong><p>Each saved lesson lights a growth point in this digital model. The display tracks lessons saved in this browser—not live AI training or a real brain scan.</p><div class="digital-brain-legend"><span class="growth-dot"></span>Saved lessons <strong id="amaraBrainPoints">0</strong></div><div class="brain-growth-progress" aria-label="Brain visual growth progress"><div class="brain-growth-track"><div id="amaraGrowthProgress" class="brain-growth-fill"></div></div><small id="amaraGrowthProgressText">0% to next stage</small></div><div class="brain-category-legend" id="amaraBrainCategoryLegend" aria-live="polite"><div><i class="legend-swatch cat-brm-swatch"></i>BRM & Preferences <b data-brain-category="BRM & Preferences">0</b></div><div><i class="legend-swatch cat-family-swatch"></i>Family Knowledge <b data-brain-category="Family Knowledge">0</b></div><div><i class="legend-swatch cat-feelings-swatch"></i>Feelings <b data-brain-category="Feelings & Emotional Understanding">0</b></div><div><i class="legend-swatch cat-money-swatch"></i>BRMMONEY <b data-brain-category="BRMMONEY Knowledge">0</b></div><div><i class="legend-swatch cat-life-swatch"></i>Life Lessons <b data-brain-category="Life Lessons">0</b></div><div><i class="legend-swatch cat-projects-swatch"></i>Projects & Goals <b data-brain-category="Projects & Goals">0</b></div></div></div></div><div class="eyebrow">AMARA'S LEARNING JOURNEY</div><h2>🧠 Amara's Brain & Growth</h2><p>Her fictional growth stage reflects lessons you save here. This prototype stores notes in this browser only; it does not send them to Amara's AI or sync across devices.</p><div class="growth-stats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0"><div style="border:1px solid #66502f;border-radius:14px;padding:14px;background:#100e0b"><span>Development stage</span><strong id="amaraGrowthAge" style="display:block;font-size:1.6rem;color:#e6d2a7">Age 1</strong><span id="amaraGrowthStage">Curious & Learning</span></div><div style="border:1px solid #66502f;border-radius:14px;padding:14px;background:#100e0b"><span>Saved lessons</span><strong id="amaraGrowthCount" style="display:block;font-size:1.6rem;color:#e6d2a7">0</strong><span>Knowledge entries</span></div></div><label for="amaraGrowthCategory">Lesson category</label><select id="amaraGrowthCategory"><option>BRM & Preferences</option><option>Family Knowledge</option><option>Feelings & Emotional Understanding</option><option>BRMMONEY Knowledge</option><option>Life Lessons</option><option>Projects & Goals</option></select><label for="amaraGrowthLesson">Teach Amara something</label><textarea id="amaraGrowthLesson" placeholder="Write a lesson or preference you'd like Amara to keep..." style="min-height:100px"></textarea><button class="btn" id="amaraGrowthSave" type="button">Save Lesson</button><p class="muted" id="amaraGrowthStatus" role="status">Stored locally in this browser. Avoid passwords or sensitive personal information.</p><h3 style="margin-top:22px">My Learning Journal</h3><div id="amaraGrowthEntries"></div></section>
+<div class="amara-owner-tools" aria-label="Amara owner voice controls"><label for="amaraVoiceChoice">Amara voice on this device</label><select id="amaraVoiceChoice"><option value="">Best available English voice</option></select><button type="button" class="btn secondary" id="amaraVoicePreview">▶ Test Amara’s voice</button><p class="muted">Choose from voices installed or supplied by your browser. The warm, expressive setting is not a celebrity voice clone.</p></div>
+<section class="amara-growth card" id="amaraGrowth" aria-label="Amara's Brain and Growth journal" style="margin:22px 0;background:linear-gradient(145deg,#201b14,#11100e);border-color:#5b4930;color:#f4eee3"><div class="amara-brain-owner-controls"><strong>HOLOGRAPHIC BRAIN CONTROLS</strong><button type="button" class="btn secondary" id="amaraBrainReplay">✨ Replay brain signals</button><button type="button" class="btn secondary" id="amaraBrainPause" aria-pressed="false">Ⅱ Pause brain motion</button><p class="muted">Open Owner Zone whenever you want to watch the six learning regions and saved-lesson growth points.</p></div><div class="amara-neuro-visual digital-brain-panel" aria-label="Illustrative digital 3D brain growth visualization"><div class="digital-brain" role="img" aria-label="Digital brain network with glowing learning points"><div class="brain-shell"></div><div class="brain-grid"></div><div class="brain-paths"></div><span class="brain-point p1 cat-brm"></span><span class="brain-point p2 cat-brm"></span><span class="brain-point p3 cat-brm"></span><span class="brain-point p4 cat-family"></span><span class="brain-point p5 cat-family"></span><span class="brain-point p6 cat-family"></span><span class="brain-point p7 cat-feelings"></span><span class="brain-point p8 cat-feelings"></span><span class="brain-point p9 cat-feelings"></span><span class="brain-point p10 cat-money"></span><span class="brain-point p11 cat-money"></span><span class="brain-point p12 cat-money"></span><span class="brain-point p13 cat-life"></span><span class="brain-point p14 cat-life"></span><span class="brain-point p15 cat-life"></span><span class="brain-point p16 cat-projects"></span><span class="brain-point p17 cat-projects"></span><span class="brain-point p18 cat-projects"></span></div><div class="amara-neuro-copy"><strong>AMARA DIGITAL BRAIN · GROWTH POINTS</strong><p>Each saved lesson lights a growth point in this digital model. The display tracks lessons saved in this browser—not live AI training or a real brain scan.</p><div class="digital-brain-legend"><span class="growth-dot"></span>Saved lessons <strong id="amaraBrainPoints">0</strong></div><div class="brain-growth-progress" aria-label="Brain visual growth progress"><div class="brain-growth-track"><div id="amaraGrowthProgress" class="brain-growth-fill"></div></div><small id="amaraGrowthProgressText">0% to next stage</small></div><div class="brain-category-legend" id="amaraBrainCategoryLegend" aria-live="polite"><div><i class="legend-swatch cat-brm-swatch"></i>BRM & Preferences <b data-brain-category="BRM & Preferences">0</b></div><div><i class="legend-swatch cat-family-swatch"></i>Family Knowledge <b data-brain-category="Family Knowledge">0</b></div><div><i class="legend-swatch cat-feelings-swatch"></i>Feelings <b data-brain-category="Feelings & Emotional Understanding">0</b></div><div><i class="legend-swatch cat-money-swatch"></i>BRMMONEY <b data-brain-category="BRMMONEY Knowledge">0</b></div><div><i class="legend-swatch cat-life-swatch"></i>Life Lessons <b data-brain-category="Life Lessons">0</b></div><div><i class="legend-swatch cat-projects-swatch"></i>Projects & Goals <b data-brain-category="Projects & Goals">0</b></div></div></div></div><div class="eyebrow">AMARA'S LEARNING JOURNEY</div><h2>🧠 Amara's Brain & Growth</h2><p>Her fictional growth stage reflects lessons you save here. This prototype stores notes in this browser only; it does not send them to Amara's AI or sync across devices.</p><div class="growth-stats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0"><div style="border:1px solid #66502f;border-radius:14px;padding:14px;background:#100e0b"><span>Development stage</span><strong id="amaraGrowthAge" style="display:block;font-size:1.6rem;color:#e6d2a7">Age 1</strong><span id="amaraGrowthStage">Curious & Learning</span></div><div style="border:1px solid #66502f;border-radius:14px;padding:14px;background:#100e0b"><span>Saved lessons</span><strong id="amaraGrowthCount" style="display:block;font-size:1.6rem;color:#e6d2a7">0</strong><span>Knowledge entries</span></div></div><label for="amaraGrowthCategory">Lesson category</label><select id="amaraGrowthCategory"><option>BRM & Preferences</option><option>Family Knowledge</option><option>Feelings & Emotional Understanding</option><option>BRMMONEY Knowledge</option><option>Life Lessons</option><option>Projects & Goals</option></select><label for="amaraGrowthLesson">Teach Amara something</label><textarea id="amaraGrowthLesson" placeholder="Write a lesson or preference you'd like Amara to keep..." style="min-height:100px"></textarea><button class="btn" id="amaraGrowthSave" type="button">Save Lesson</button><p class="muted" id="amaraGrowthStatus" role="status">Stored locally in this browser. Avoid passwords or sensitive personal information.</p><h3 style="margin-top:22px">My Learning Journal</h3><div id="amaraGrowthEntries"></div></section>
 <div class="eyebrow">BRMMONEY OWNER ZONE 🔒</div>
     <h1>Owner Reward Controls</h1>
     <p class="muted">
@@ -1027,6 +1028,8 @@ ownerHelperBindPresence();
 function ownerHelperChooseVoice(){
   if(!("speechSynthesis" in window))return null;
   const voices=window.speechSynthesis.getVoices()||[];
+  const choice=document.getElementById("amaraVoiceChoice");
+  if(choice&&choice.value){const selected=voices.find(v=>v.voiceURI===choice.value);if(selected)return selected;}
   const english=voices.filter(v=>/^en(-|$)/i.test(v.lang));
   return english.find(v=>/natural|neural|premium|enhanced/i.test(v.name))
     ||english.find(v=>/samantha|ava|aria|jenny|zira|karen/i.test(v.name))
@@ -1038,7 +1041,7 @@ function ownerHelperSpeak(text){
   const portrait=document.querySelector(".owner-assistant-portrait");
   if(portrait)portrait.classList.remove("amara-speaking");
   const utterance=new SpeechSynthesisUtterance(String(text||""));
-  utterance.rate=0.92;utterance.pitch=1.06;utterance.volume=1;
+  utterance.rate=0.90;utterance.pitch=0.99;utterance.volume=1;
   const voice=ownerHelperChooseVoice();if(voice)utterance.voice=voice;
   utterance.onstart=()=>{if(portrait)portrait.classList.add("amara-speaking");const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent!=="Listening...")status.textContent="Amara is speaking.";};
   const stopSpeakingIndicator=()=>{if(portrait)portrait.classList.remove("amara-speaking");const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent==="Amara is speaking.")status.textContent="Ready when you are.";};
@@ -2483,6 +2486,51 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
     activeListeningChallengeId=null;
   } catch(e) { message.textContent=e?.message||"Submission failed. Please sign in and try again."; button.disabled=false; }
 });
+</script>
+<style>
+.amara-owner-tools,.amara-brain-owner-controls{margin:12px 0 20px;padding:14px;border:1px solid #655038;border-radius:15px;background:linear-gradient(145deg,#171b24,#0c1018);color:#e9edf5}
+.amara-owner-tools label{display:block;margin-bottom:7px;font-weight:700}
+.amara-owner-tools select{width:100%;margin-bottom:9px}
+.amara-owner-tools p,.amara-brain-owner-controls p{margin:8px 0 0;font-size:.82rem;color:#b9c6d8}
+.amara-brain-owner-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.amara-brain-owner-controls strong{width:100%;font-size:.78rem;letter-spacing:.12em;color:#9fe8ff}
+.digital-brain-panel.brain-motion-paused *{animation-play-state:paused!important}
+@media(max-width:600px){.amara-brain-owner-controls{align-items:stretch}.amara-brain-owner-controls button{width:100%}}
+</style>
+<script>
+(function(){
+ const voiceSelect=document.getElementById("amaraVoiceChoice");
+ function loadAmaraVoices(){
+   if(!voiceSelect||!("speechSynthesis" in window))return;
+   const voices=window.speechSynthesis.getVoices()||[];
+   const prior=voiceSelect.value;
+   voiceSelect.innerHTML='<option value="">Best available English voice</option>';
+   voices.filter(v=>/^en(-|$)/i.test(v.lang)).forEach(v=>{
+     const option=document.createElement("option");
+     option.value=v.voiceURI;option.textContent=v.name+" ("+v.lang+")";
+     voiceSelect.appendChild(option);
+   });
+   if(prior&&[...voiceSelect.options].some(o=>o.value===prior))voiceSelect.value=prior;
+ }
+ loadAmaraVoices();
+ if("speechSynthesis" in window)window.speechSynthesis.addEventListener?.("voiceschanged",loadAmaraVoices);
+ document.getElementById("amaraVoicePreview")?.addEventListener("click",()=>{
+   if(typeof ownerHelperSpeak==="function")ownerHelperSpeak("Hello. I'm Amara. I'm here, ready to listen, learn, and help you bring your ideas to life.");
+ });
+ const panel=document.querySelector("#amaraGrowth .digital-brain-panel");
+ const pause=document.getElementById("amaraBrainPause");
+ pause?.addEventListener("click",()=>{
+   if(!panel)return;
+   const paused=panel.classList.toggle("brain-motion-paused");
+   pause.setAttribute("aria-pressed",String(paused));
+   pause.textContent=paused?"▶ Resume brain motion":"Ⅱ Pause brain motion";
+ });
+ document.getElementById("amaraBrainReplay")?.addEventListener("click",()=>{
+   const brain=panel?.querySelector(".digital-brain");if(!brain)return;
+   brain.classList.remove("learning-pulse");void brain.offsetWidth;brain.classList.add("learning-pulse");
+   window.setTimeout(()=>brain.classList.remove("learning-pulse"),2600);
+ });
+})();
 </script>
 </body>
 </html>
