@@ -970,19 +970,31 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 // Owner-only BRM helper: voice input/output and per-opening greeting.
 // Amara's browser-local learning journal prototype (not connected to AI memory).
 (function(){const key="brm_amara_learning_journal_v1",stages=[{age:1,name:"Curious & Learning",min:0},{age:5,name:"Exploring",min:5},{age:10,name:"Understanding",min:15},{age:16,name:"Thoughtful",min:30},{age:21,name:"Mature Assistant",min:50}];const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};function render(){const entries=read(),stage=[...stages].reverse().find(s=>entries.length>=s.min)||stages[0],age=document.getElementById("amaraGrowthAge"),name=document.getElementById("amaraGrowthStage"),count=document.getElementById("amaraGrowthCount"),list=document.getElementById("amaraGrowthEntries");if(!age||!name||!count||!list)return;age.textContent="Age "+stage.age;name.textContent=stage.name;count.textContent=entries.length;list.replaceChildren();entries.slice().reverse().forEach(e=>{const card=document.createElement("div");card.className="growth-entry";card.style.cssText="border:1px solid #4f402d;border-radius:12px;padding:12px;margin:10px 0;background:#15120e;white-space:pre-wrap;overflow-wrap:anywhere";const meta=document.createElement("small");meta.style.color="#d9bd80";meta.textContent=(e.category||"Lesson")+" · "+(e.date||"");const body=document.createElement("div");body.textContent=e.lesson||"";card.append(meta,body);list.append(card);});}document.getElementById("amaraGrowthSave")?.addEventListener("click",()=>{const field=document.getElementById("amaraGrowthLesson"),cat=document.getElementById("amaraGrowthCategory"),status=document.getElementById("amaraGrowthStatus"),lesson=field?.value.trim();if(!lesson){if(status)status.textContent="Write a lesson first, then save.";return;}const entries=read();entries.push({category:cat?.value||"Lesson",lesson,date:new Date().toLocaleDateString()});try{localStorage.setItem(key,JSON.stringify(entries));field.value="";if(status)status.textContent="Saved locally. This lesson isn't yet connected to Amara's AI memory.";render();}catch{if(status)status.textContent="Browser storage could not save this lesson.";}});render();})();
-function ownerHelperChooseVoice(){if(!("speechSynthesis" in window))return null;const vs=window.speechSynthesis.getVoices()||[];const en=vs.filter(v=>/^en(-|$)/i.test(v.lang));return en.find(v=>/natural|neural|premium|enhanced|samantha|ava|aria|jenny|zira|karen/i.test(v.name))||en[0]||null;}
+function ownerHelperChooseVoice(){
+  if(!("speechSynthesis" in window))return null;
+  const voices=window.speechSynthesis.getVoices()||[];
+  const english=voices.filter(v=>/^en(-|$)/i.test(v.lang));
+  return english.find(v=>/natural|neural|premium|enhanced/i.test(v.name))
+    ||english.find(v=>/samantha|ava|aria|jenny|zira|karen/i.test(v.name))
+    ||english[0]||voices[0]||null;
+}
 function ownerHelperSpeak(text){
-  if(!("speechSynthesis" in window)) return;
+  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined")return;
   window.speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.rate=0.92; utterance.pitch=1.08; utterance.volume=1; const voice=ownerHelperChooseVoice(); if(voice)utterance.voice=voice;
+  const utterance=new SpeechSynthesisUtterance(String(text||""));
+  utterance.rate=0.92;utterance.pitch=1.06;utterance.volume=1;
+  const voice=ownerHelperChooseVoice();if(voice)utterance.voice=voice;
+  utterance.onstart=()=>{const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent!=="Listening...")status.textContent="Amara is speaking.";};
+  utterance.onend=()=>{const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent==="Amara is speaking.")status.textContent="Ready when you are.";};
   window.speechSynthesis.speak(utterance);
 }
+if("speechSynthesis" in window)window.speechSynthesis.onvoiceschanged=()=>ownerHelperChooseVoice();
 function ownerHelperAddMessage(text,who){
   const box=document.getElementById("ownerHelperMessages"); if(!box)return;
   const el=document.createElement("div");el.className="owner-helper-message "+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;
 }
 function ownerHelperNavigate(q){
+  const text=String(q||"").toLowerCase().trim();
   const routes=[
     {id:"wallet",keys:["wallet","my wallet","balance"]},
     {id:"market",keys:["marketplace","market place","shop","store","products"]},
@@ -991,9 +1003,9 @@ function ownerHelperNavigate(q){
     {id:"member",keys:["sign in","signin","login","member account","account page"]},
     {id:"owner",keys:["owner zone","owner page","owner controls","owner controls page"]}
   ];
-  const openIntent=/\\b(open|go to|show me|take me to|navigate to|switch to|bring up)\\b/.test(q);
+  const openIntent=/\\b(open|go to|show me|take me to|navigate to|switch to|bring up|visit|display)\\b/.test(text);
   if(!openIntent)return null;
-  for(const route of routes)if(route.keys.some(k=>q.includes(k))){showTab(route.id);return route;}
+  for(const route of routes)if(route.keys.some(k=>text.includes(k))){showTab(route.id);return route;}
   return null;
 }
 function ownerHelperReply(input){
@@ -1040,24 +1052,33 @@ async function ownerHelperSendMessage(){
     if(status)status.textContent="Responded just now.";
     ownerHelperSpeak(response);
   }catch(error){
-    const message=error?.message||"The AI helper is temporarily unavailable.";
+    const raw=String(error?.message||"");
+    const message=/quota|credit.balance.exhausted|insufficient.quota|billing/i.test(raw)
+      ?"My live AI connection is paused because API billing has no available credit. I can still use my built-in page navigation and voice features."
+      :(raw||"The AI helper is temporarily unavailable.");
     ownerHelperAddMessage(message,"helper");
-    if(status)status.textContent="AI connection needs attention.";
+    if(status)status.textContent=/quota|credit.balance.exhausted|insufficient.quota|billing/i.test(raw)?"AI paused · billing needed":"AI connection needs attention.";
   }finally{if(send)send.disabled=false;}
 }
 function ownerHelperStartSingMode(){const status=document.getElementById("ownerHelperStatus");const reply="I can open a licensed karaoke search for Whitney Houston's I Have Nothing. Or we can work on an original song with my own voice style.";ownerHelperAddMessage(reply,"helper");ownerHelperSpeak("Music mode is ready. I'll open a karaoke search for I Have Nothing. I won't imitate Whitney Houston's voice.");if(status)status.textContent="Music mode · karaoke search opened";window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("Whitney Houston I Have Nothing karaoke"),"_blank","noopener");}
 document.getElementById("ownerHelperSing")?.addEventListener("click",ownerHelperStartSingMode);
 document.getElementById("ownerHelperSend")?.addEventListener("click",ownerHelperSendMessage);
 document.getElementById("ownerHelperInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")ownerHelperSendMessage();});
+let ownerHelperRecognition=null;
 document.getElementById("ownerHelperMic")?.addEventListener("click",()=>{
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Voice input isn't supported in this browser. You can type instead.";return;}
-  const recognition=new SpeechRecognition();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
-  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Listening...";
+  const button=document.getElementById("ownerHelperMic");
+  const status=document.getElementById("ownerHelperStatus");
+  if(!SpeechRecognition){if(status)status.textContent="Voice input isn't supported here. You can type instead.";return;}
+  if(ownerHelperRecognition){try{ownerHelperRecognition.stop();}catch{}ownerHelperRecognition=null;if(button)button.textContent="🎙️ Talk";if(status)status.textContent="Voice input stopped.";return;}
+  const recognition=new SpeechRecognition();ownerHelperRecognition=recognition;
+  recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
+  if(button)button.textContent="⏹ Stop listening";
+  if(status)status.textContent="Listening... Say a page name or ask a question.";
   recognition.onresult=e=>{const input=document.getElementById("ownerHelperInput");if(input){input.value=e.results[0][0].transcript;ownerHelperSendMessage();}};
-  recognition.onerror=()=>{if(status)status.textContent="Couldn't hear that. Try again or type.";};
-  recognition.onend=()=>{if(status&&status.textContent==="Listening...")status.textContent="Ready when you are.";};
-  recognition.start();
+  recognition.onerror=e=>{if(status)status.textContent=e.error==="not-allowed"?"Microphone permission was blocked. Check your browser site settings.":"Couldn't hear that. Try again or type.";};
+  recognition.onend=()=>{ownerHelperRecognition=null;if(button)button.textContent="🎙️ Talk";if(status&&status.textContent.startsWith("Listening"))status.textContent="Ready when you are.";};
+  try{recognition.start();}catch{ownerHelperRecognition=null;if(button)button.textContent="🎙️ Talk";if(status)status.textContent="Voice input could not start. Try again or type.";}
 });
 function ownerHelperGreeting(){
   const greet="Hey BRM, what you need?";
