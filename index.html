@@ -616,6 +616,30 @@ button,.btn{border-color:#9a7b4b!important}
 #owner input,#owner select{background:#0b0c0c!important;color:#f2e7d2!important;border-color:#69532f!important}
 @media(max-width:700px){#owner,section#owner.panel,section#owner.panel.active{padding:12px!important;min-height:70vh!important}}
 
+
+/* HARD FIX: Owner Zone must never render white cards or a white canvas. */
+#owner, #owner.panel, #owner.panel.active {
+ background:#050606!important;
+ background-image:radial-gradient(ellipse at 50% 0%,#4a3519 0%,transparent 45%),linear-gradient(135deg,#090a0b,#141414 48%,#070808 78%,#1b1208)!important;
+ color:#f0e3c8!important;border:1px solid #b48b48!important;border-radius:22px!important;
+ box-shadow:inset 0 0 65px #b58a351a,0 22px 58px #000a!important;
+}
+#owner > .card, #owner .card, #owner .owner-assistant-portrait,
+#owner .owner-helper-chat, #owner .amara-owner-tools, #owner #amaraGrowth,
+#owner .amara-neuro-copy, #owner .brain-category-legend,
+#owner .growth-stats, #owner .owner-reward-controls, #owner .owner-marketplace-controls,
+#owner [class*="card"], #owner [class*="panel"] {
+ background:#10100d!important;
+ background-image:linear-gradient(145deg,#211b12,#090a0a 72%,#181109)!important;
+ color:#f0e3c8!important;border-color:#765a2c!important;
+ box-shadow:inset 0 1px #d9b86a20,0 10px 28px #0008!important;
+}
+#owner label,#owner h1,#owner h2,#owner h3,#owner h4,#owner strong,#owner p,#owner span,#owner small,#owner li {color:#e8d5ad!important}
+#owner .muted,#owner p.muted,#owner small.muted {color:#b9ad99!important}
+#owner input,#owner select,#owner textarea {background:#070808!important;color:#f1e4ca!important;border:1px solid #80612f!important}
+#owner button,#owner .btn {background:linear-gradient(180deg,#3a2b16,#141109)!important;color:#e9ce8d!important;border:1px solid #9c773a!important}
+#owner .amara-neuro-visual,#owner .digital-brain-panel {background:radial-gradient(ellipse at 50% 40%,#17334a 0%,#090c12 65%,#030404)!important}
+
 </style>
 </head>
 <body>
