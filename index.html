@@ -1121,8 +1121,6 @@ async function ownerHelperSendMessage(){
     ownerHelperSpeak(fallback);
   }finally{if(send)send.disabled=false;}
 }
-function ownerHelperStartSingMode(){const status=document.getElementById("ownerHelperStatus");const reply="I can open a licensed karaoke search for Whitney Houston's I Have Nothing. Or we can work on an original song with my own voice style.";ownerHelperAddMessage(reply,"helper");ownerHelperSpeak("Music mode is ready. I'll open a karaoke search for I Have Nothing. I won't imitate Whitney Houston's voice.");if(status)status.textContent="Music mode · karaoke search opened";window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("Whitney Houston I Have Nothing karaoke"),"_blank","noopener");}
-document.getElementById("ownerHelperSing")?.addEventListener("click",ownerHelperStartSingMode);
 document.getElementById("ownerHelperSend")?.addEventListener("click",ownerHelperSendMessage);
 document.getElementById("ownerHelperInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")ownerHelperSendMessage();});
 let ownerHelperRecognition=null;
