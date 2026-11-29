@@ -978,21 +978,44 @@ function ownerHelperAddMessage(text,who){
   const box=document.getElementById("ownerHelperMessages"); if(!box)return;
   const el=document.createElement("div");el.className="owner-helper-message "+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;
 }
+function ownerHelperNavigate(q){
+  const routes=[
+    {id:"wallet",keys:["wallet","my wallet","balance"]},
+    {id:"market",keys:["marketplace","market place","shop","store","products"]},
+    {id:"transactions",keys:["transactions","transaction history","history"]},
+    {id:"community",keys:["community","donation","community chart","stats"]},
+    {id:"member",keys:["sign in","signin","login","member account","account page"]},
+    {id:"owner",keys:["owner zone","owner page","owner controls","owner controls page"]}
+  ];
+  const openIntent=/\\b(open|go to|show me|take me to|navigate to|switch to|bring up)\\b/.test(q);
+  if(!openIntent)return null;
+  for(const route of routes)if(route.keys.some(k=>q.includes(k))){showTab(route.id);return route;}
+  return null;
+}
 function ownerHelperReply(input){
   const q=input.toLowerCase();
   if(/^(hi|hey|hello|good morning|good afternoon|good evening)/.test(q))return "Hey BRM! I'm right here. What are we working on today?";
-  if(q.includes("square")||q.includes("checkout")||q.includes("payment"))return "Let's look at the Square checkout flow together. Tell me what you're seeing, and we'll take it one step at a time.";
-  if(q.includes("wallet")||q.includes("credit")||q.includes("brm"))return "Let's check your BRMMONEY wallet or credits. What part do you want to work on?";
-  if(q.includes("owner")||q.includes("website")||q.includes("site"))return "We can work on your Owner Zone or website. Tell me what you want changed, and I'll help break it into the next step.";
-  if(q.includes("thank"))return "You're welcome, BRM. I'm glad we got that moving. What would you like to do next?";
-  if(q.includes("help")||q.includes("what do you"))return "I'm here to help with your BRMMONEY Community project. I can guide you through changes, troubleshooting, and next steps. What should we tackle?";
-  return "I hear you. I can take messages by voice or text here, but my conversational replies are currently limited to built-in responses. A secure AI connection is needed for full open-ended human-like conversations. Tell me a little more, and I'll help with the next step.";
+  if(q.includes("what is brm")||q.includes("what is brmmoney")||q.includes("explain brmmoney"))return "BRMMONEY Community is a member wallet and community rewards experience. Members can buy BRM credits through Square, use credits toward eligible Marketplace products, review their wallet transactions, and see community activity. BRM credits aren't cryptocurrency or an investment.";
+  if(q.includes("how much")&&(/credit|brm|redeem/.test(q)))return "The current site says $5 buys 50 BRM, and 1 BRM has a $0.10 redemption value toward eligible products. Credits are issued after confirmed payment.";
+  if(q.includes("donat"))return "The Community page offers a voluntary $5 contribution. After Square confirms it, the member receives 25 BRM, valued at $2.50 in redemption. The site states this is not a tax-deductible charitable donation.";
+  if(q.includes("marketplace")||q.includes("product")||q.includes("shop"))return "The Marketplace shows approved products from the Square catalog. Members must sign in; BRM credits are reserved during checkout and deducted only after Square confirms payment. I'll open the Marketplace for you if you ask.";
+  if(q.includes("wallet")||q.includes("balance"))return "The Wallet page shows your BRM balance and redemption value. The current site's credit package is $5 for 50 BRM, with 1 BRM worth $0.10 toward eligible products.";
+  if(q.includes("transaction"))return "Transactions shows a member's personal BRMMONEY credit history. Sign in to load your records.";
+  if(q.includes("community")||q.includes("chart")||q.includes("stat"))return "Community activity displays growth and activity metrics, including member and credit activity, and includes the community contribution option.";
+  if(q.includes("owner zone")||q.includes("owner control"))return "Owner Zone contains restricted owner controls, including reward issuance and marketplace settings. Access is verified by the owner-status function; members shouldn't be able to see the Owner tab.";
+  if(q.includes("sign in")||q.includes("login")||q.includes("account"))return "Member Sign In lets people create accounts, sign in, request password reset, or sign out. Wallet and transaction information requires authentication.";
+  if(q.includes("square")||q.includes("checkout")||q.includes("payment"))return "Square handles hosted checkout. BRM credit issuance is tied to confirmed payment, and checkout or payment issues should be checked against the payment status and server logs—not guessed.";
+  if(q.includes("thank"))return "You're welcome, BRM. I'm right here whenever you're ready.";
+  if(q.includes("help")||q.includes("what can you")||q.includes("what do you"))return "I can explain the Wallet, Marketplace, Transactions, Community, Member Sign In, and Owner Zone pages, and navigate between them when you tell me to open or go to a page. Full open-ended AI conversation still needs a secure AI service connection.";
+  return "I can help with BRMMONEY Community pages and the features currently documented in this site. I don't have a full AI brain connected yet, so if I don't recognize a question I won't make up an answer. Try asking about BRM credits, Wallet, Marketplace, Square payments, donations, Transactions, Community activity, or Owner Zone.";
 }
 function ownerHelperSendMessage(){
   const input=document.getElementById("ownerHelperInput"); if(!input)return;
   const value=input.value.trim();if(!value)return;
   ownerHelperAddMessage(value,"user");input.value="";
-  const response=ownerHelperReply(value);ownerHelperAddMessage(response,"helper");
+  const route=ownerHelperNavigate(value);
+  const response=route ? "Opening "+({wallet:"Wallet",market:"Marketplace",transactions:"Transactions",community:"Community",member:"Member Sign In",owner:"Owner Zone"}[route.id])+" for you, BRM." : ownerHelperReply(value);
+  ownerHelperAddMessage(response,"helper");
   const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Responded just now.";
   ownerHelperSpeak(response);
 }
