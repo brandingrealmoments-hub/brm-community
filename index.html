@@ -1080,11 +1080,11 @@ async function ownerHelperSendMessage(){
     ownerHelperSpeak(response);
   }catch(error){
     const raw=String(error?.message||"");
-    const message=/quota|credit.balance.exhausted|insufficient.quota|billing/i.test(raw)
-      ?"My live AI connection is paused because API billing has no available credit. I can still use my built-in page navigation and voice features."
-      :(raw||"The AI helper is temporarily unavailable.");
-    ownerHelperAddMessage(message,"helper");
-    if(status)status.textContent=/quota|credit.balance.exhausted|insufficient.quota|billing/i.test(raw)?"AI paused · billing needed":"AI connection needs attention.";
+    const billingPaused=/quota|credit.balance.exhausted|insufficient.quota|billing/i.test(raw);
+    // Transparent local fallback: use the site's built-in help knowledge, not a fake AI reply.
+    const fallback=ownerHelperReply(value);
+    ownerHelperAddMessage(fallback,"helper");
+    if(status)status.textContent=billingPaused?"Local help · live AI paused (billing)":"Local help · AI connection unavailable";
   }finally{if(send)send.disabled=false;}
 }
 function ownerHelperStartSingMode(){const status=document.getElementById("ownerHelperStatus");const reply="I can open a licensed karaoke search for Whitney Houston's I Have Nothing. Or we can work on an original song with my own voice style.";ownerHelperAddMessage(reply,"helper");ownerHelperSpeak("Music mode is ready. I'll open a karaoke search for I Have Nothing. I won't imitate Whitney Houston's voice.");if(status)status.textContent="Music mode · karaoke search opened";window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("Whitney Houston I Have Nothing karaoke"),"_blank","noopener");}
