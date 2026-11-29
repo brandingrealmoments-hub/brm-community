@@ -749,6 +749,57 @@ body:has(#owner.panel.active) main{
  #owner.panel.active>.card{max-width:100%!important;margin:14px auto!important}
 }
 
+
+/* AMARA FACE-TO-FACE CONVERSATION VIEW — keeps her existing portrait and voice/chat functions */
+.owner-assistant-portrait:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);
+ grid-template-rows:auto auto;gap:0!important;align-items:stretch!important;
+ padding:0!important;overflow:hidden;border:1px solid #4c397c!important;border-radius:22px!important;
+ background:linear-gradient(135deg,#080b17,#121326 60%,#080911)!important;
+ box-shadow:0 0 28px #5d3da733,inset 0 0 24px #101126!important;
+}
+.owner-assistant-portrait .amara-avatar-frame{
+ position:relative;grid-column:1;grid-row:1;min-height:400px;overflow:hidden;
+ background:#080912;border-radius:0!important;
+}
+.owner-assistant-portrait .owner-helper-photo{
+ width:100%!important;height:100%!important;min-height:400px!important;max-height:560px!important;
+ object-fit:cover!important;object-position:center 22%!important;border-radius:0!important;
+}
+.owner-assistant-portrait .amara-avatar-frame:before{
+ content:"● AMARA • LIVE";position:absolute;z-index:3;top:18px;left:18px;
+ padding:8px 12px;border-radius:20px;background:#080a13bb;color:#a4ffce;
+ border:1px solid #47dbab77;font:700 12px Arial;letter-spacing:.08em;
+ box-shadow:0 0 15px #47dbab33;
+}
+.owner-assistant-portrait .amara-avatar-frame:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,#080a1522,transparent 45%,#06081199);
+}
+.owner-assistant-portrait .owner-assistant-caption{
+ grid-column:2;grid-row:1;align-self:center;padding:24px 22px!important;
+ background:linear-gradient(150deg,#101326,#090b15);min-width:0;
+}
+.owner-assistant-portrait .owner-assistant-caption strong{color:#c7a5ff!important;font-size:1.3rem}
+.owner-assistant-portrait .owner-helper-greeting{font-size:1.02rem}
+.owner-assistant-portrait .owner-helper-status{color:#91edca!important}
+.owner-assistant-portrait .amara-presence-note{font-size:.8rem!important;color:#b9b4ce!important}
+.owner-assistant-portrait .owner-helper-chat{
+ grid-column:1 / -1;grid-row:2;margin:0!important;padding:18px 20px 20px;
+ border-top:1px solid #55417d;background:#080b14;
+}
+.owner-assistant-portrait .owner-helper-messages{max-height:190px}
+.owner-assistant-portrait .owner-helper-controls input{border-color:#5c4a89;background:#121529}
+.owner-assistant-portrait .owner-helper-controls .btn{background:#6946a8;color:white}
+.owner-assistant-portrait .owner-helper-controls .btn.secondary{background:#29243d;color:#e8dfff;border:1px solid #7256aa}
+.owner-assistant-portrait.amara-speaking .owner-helper-photo{filter:brightness(1.06)}
+@media(max-width:760px){
+ .owner-assistant-portrait:not([hidden]){grid-template-columns:1fr!important}
+ .owner-assistant-portrait .amara-avatar-frame{grid-column:1;grid-row:1;min-height:320px}
+ .owner-assistant-portrait .owner-helper-photo{min-height:320px!important;max-height:420px!important}
+ .owner-assistant-portrait .owner-assistant-caption{grid-column:1;grid-row:2;padding:16px!important}
+ .owner-assistant-portrait .owner-helper-chat{grid-column:1;grid-row:3;padding:12px}
+}
 </style>
 </head>
 <body>
