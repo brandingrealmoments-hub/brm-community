@@ -164,6 +164,9 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 @keyframes amaraLiveBreath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.012) translateY(-1px)}}
 @keyframes amaraLiveSway{0%,100%{rotate:0deg}18%{rotate:.18deg}52%{rotate:-.16deg}78%{rotate:.12deg}}
 @keyframes amaraLiveMicroShift{0%,100%{filter:brightness(1)}32%{filter:brightness(1.012)}66%{filter:brightness(.997)}}
+/* Honest speaking indicator: glow/pulse during browser speech, not facial lip-sync. */
+.owner-assistant-portrait.amara-speaking .owner-helper-photo{box-shadow:0 0 0 2px #d9bd80,0 0 22px rgba(217,189,128,.48),0 8px 26px #0008;filter:brightness(1.035);animation:ownerHelperBreath 2.3s ease-in-out infinite,amaraSpeakGlow 1.35s ease-in-out infinite}
+@keyframes amaraSpeakGlow{0%,100%{box-shadow:0 0 0 1px #d9bd80,0 0 10px rgba(217,189,128,.22),0 8px 26px #0008}50%{box-shadow:0 0 0 2px #d9bd80,0 0 24px rgba(217,189,128,.55),0 8px 26px #0008}}
 @media(prefers-reduced-motion:reduce){.owner-assistant-portrait .owner-helper-photo{animation:none!important;will-change:auto}}
 /* Owner Zone AI portrait card */
 .owner-assistant-portrait:not([hidden]){display:flex;gap:14px;align-items:center;margin:0 0 22px;padding:12px;border:1px solid #655038;border-radius:18px;background:rgba(12,12,14,.82)}
@@ -1008,11 +1011,15 @@ function ownerHelperChooseVoice(){
 function ownerHelperSpeak(text){
   if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined")return;
   window.speechSynthesis.cancel();
+  const portrait=document.querySelector(".owner-assistant-portrait");
+  if(portrait)portrait.classList.remove("amara-speaking");
   const utterance=new SpeechSynthesisUtterance(String(text||""));
   utterance.rate=0.92;utterance.pitch=1.06;utterance.volume=1;
   const voice=ownerHelperChooseVoice();if(voice)utterance.voice=voice;
-  utterance.onstart=()=>{const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent!=="Listening...")status.textContent="Amara is speaking.";};
-  utterance.onend=()=>{const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent==="Amara is speaking.")status.textContent="Ready when you are.";};
+  utterance.onstart=()=>{if(portrait)portrait.classList.add("amara-speaking");const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent!=="Listening...")status.textContent="Amara is speaking.";};
+  const stopSpeakingIndicator=()=>{if(portrait)portrait.classList.remove("amara-speaking");const status=document.getElementById("ownerHelperStatus");if(status&&status.textContent==="Amara is speaking.")status.textContent="Ready when you are.";};
+  utterance.onend=stopSpeakingIndicator;
+  utterance.onerror=stopSpeakingIndicator;
   window.speechSynthesis.speak(utterance);
 }
 if("speechSynthesis" in window)window.speechSynthesis.onvoiceschanged=()=>ownerHelperChooseVoice();
