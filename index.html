@@ -228,6 +228,14 @@ footer{border-color:#5b482c;color:#b9ad99}
     <h1>Community activity</h1>
     <p class="muted">Track the growth and activity of the BRMMONEY community.</p>
 
+    <div class="card" style="margin:22px 0">
+      <div class="eyebrow">SUPPORT BRMMONEY COMMUNITY</div>
+      <h2>Make a community donation</h2>
+      <p class="muted">Support the community with a $5 donation. After Square confirms your payment, 25 BRM will be added to your wallet.</p>
+      <button class="btn" id="communityDonateButton" type="button">Donate $5 · Receive 25 BRM</button>
+      <p class="muted" id="donationCheckoutStatus" aria-live="polite">Sign in before starting a secure Square donation checkout.</p>
+    </div>
+
     <div class="grid">
       <div class="card">
         <h3>New Members</h3>
@@ -245,13 +253,18 @@ footer{border-color:#5b482c;color:#b9ad99}
         <h3>Completed Activities</h3>
         <h2 id="chartActivities">0</h2>
       </div>
+      <div class="card">
+        <h3>Community Donations</h3>
+        <h2 id="chartDonations">0</h2>
+        <p class="muted">Confirmed donations · Last 7 days · No prices shown</p>
+      </div>
     </div>
 
     <h2 style="margin-top:30px">Community growth chart</h2>
     <p class="muted">Live community activity from Supabase · Rolling 7-day totals.</p>
 
     <div style="width:100%;overflow-x:auto">
-      <canvas id="communityChart" width="850" height="340"
+      <canvas id="communityChart" width="850" height="380"
         style="width:100%;min-width:550px;background:#f7f9f4;border-radius:14px">
       </canvas>
     </div>
@@ -463,7 +476,8 @@ const chartLines = [
   { name: "New Members", color: "#246bce", values: [0, 0, 0, 0, 0, 0, 0] },
   { name: "Total Credits Earned", color: "#23945b", values: [0, 0, 0, 0, 0, 0, 0] },
   { name: "Referrals", color: "#e49a27", values: [0, 0, 0, 0, 0, 0, 0] },
-  { name: "Completed Activities", color: "#914acb", values: [0, 0, 0, 0, 0, 0, 0] }
+  { name: "Completed Activities", color: "#914acb", values: [0, 0, 0, 0, 0, 0, 0] },
+  { name: "Donations", color: "#b88d50", values: [0, 0, 0, 0, 0, 0, 0] }
 ];
 
 function drawCommunityChart() {
@@ -477,17 +491,30 @@ function drawCommunityChart() {
   const max = Math.max(4, Math.ceil(maxValue / 4) * 4);
 
   ctx.font = "12px Arial";
-  ctx.fillStyle = "#68766e";
+  ctx.fillStyle = "#c2b7a6";
 
   for (let i = 0; i <= 4; i++) {
     const y = top + height - (i / 4) * height;
-    ctx.strokeStyle = "#dfe5dc";
+    ctx.strokeStyle = "#4b3e2c";
     ctx.beginPath();
     ctx.moveTo(left, y);
     ctx.lineTo(left + width, y);
     ctx.stroke();
     ctx.fillText(String(i * 20), 20, y + 4);
   }
+
+  const axisDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setUTCHours(0, 0, 0, 0);
+    day.setUTCDate(day.getUTCDate() - (6 - index));
+    return day.toLocaleDateString(undefined, { month: "numeric", day: "numeric", timeZone: "UTC" });
+  });
+  ctx.textAlign = "center";
+  axisDays.forEach((label, index) => {
+    const x = left + (index / 6) * width;
+    ctx.fillText(label, x, top + height + 18);
+  });
+  ctx.textAlign = "left";
 
   chartLines.forEach(line => {
     ctx.strokeStyle = line.color;
@@ -521,11 +548,36 @@ drawCommunityChart();
 
 async function loadCommunityStats() {
   const status = document.getElementById("chartStatus");
+  const donationResult = await supabaseClient
+    .from("brm_public_donation_activity")
+    .select("activity_date,donations_count")
+    .order("activity_date", { ascending: false })
+    .limit(7);
+
+  if (!donationResult.error && Array.isArray(donationResult.data)) {
+    const donationDays = Array.from({ length: 7 }, (_, index) => {
+      const day = new Date();
+      day.setUTCHours(0, 0, 0, 0);
+      day.setUTCDate(day.getUTCDate() - (6 - index));
+      return day.toISOString().slice(0, 10);
+    });
+    const donationMap = new Map(donationResult.data.map(row => [
+      String(row.activity_date), Number(row.donations_count || 0)
+    ]));
+    chartLines[4].values = donationDays.map(day => donationMap.get(day) || 0);
+    document.getElementById("chartDonations").textContent =
+      chartLines[4].values.reduce((total, value) => total + value, 0).toLocaleString();
+    drawCommunityChart();
+  } else {
+    chartLines[4].values = [0, 0, 0, 0, 0, 0, 0];
+    document.getElementById("chartDonations").textContent = "—";
+    drawCommunityChart();
+  }
+
   const sessionResult = await supabaseClient.auth.getSession();
   const session = sessionResult.data?.session;
-
   if (sessionResult.error || !session) {
-    status.textContent = "Please sign in to view live community activity.";
+    status.textContent = "Donation activity is public. Sign in to view the other live community totals.";
     return;
   }
 
@@ -571,7 +623,7 @@ async function loadCommunityStats() {
     drawCommunityChart();
     status.textContent = "Live database data · Rolling 7-day totals.";
   } catch (error) {
-    chartLines.forEach(line => { line.values = [0, 0, 0, 0, 0, 0, 0]; });
+    chartLines.slice(0, 4).forEach(line => { line.values = [0, 0, 0, 0, 0, 0, 0]; });
     document.getElementById("chartMembers").textContent = "—";
     document.getElementById("chartCredits").textContent = "—";
     document.getElementById("chartReferrals").textContent = "—";
@@ -835,6 +887,47 @@ async function startBRMCheckout() {
     button.disabled = false;
   }
 }
+async function startBRMDonationCheckout() {
+  const button = document.getElementById("communityDonateButton");
+  const status = document.getElementById("donationCheckoutStatus");
+  button.disabled = true;
+  try {
+    let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    let session = sessionData?.session;
+    if (!session) {
+      const refreshed = await supabaseClient.auth.refreshSession();
+      if (!refreshed.error) session = refreshed.data?.session || null;
+    }
+    if (!session) {
+      status.textContent = "Please sign in first. No donation checkout has been created.";
+      button.disabled = false;
+      showTab("member");
+      return;
+    }
+    status.textContent = "Creating your secure $5 Square donation checkout...";
+    const { data, error } = await supabaseClient.functions.invoke("create-brm-donation", {
+      body: {},
+      headers: { Authorization: "Bearer " + session.access_token }
+    });
+    if (error) throw error;
+    if (!data?.checkout_url || typeof data.checkout_url !== "string" || !data.checkout_url.startsWith("https://")) {
+      throw new Error(data?.error || "Donation checkout link was not returned.");
+    }
+    status.textContent = "Opening secure Square donation checkout...";
+    window.location.assign(data.checkout_url);
+  } catch (error) {
+    status.textContent = error?.message || "Donation checkout could not be started. No payment was taken.";
+    button.disabled = false;
+  }
+}
+
+document.getElementById("communityDonateButton").addEventListener("click", startBRMDonationCheckout);
+if (new URLSearchParams(window.location.search).get("donation") === "success") {
+  document.getElementById("donationCheckoutStatus").textContent =
+    "Thank you for supporting the community. Your 25 BRM reward will be added after Square confirms the payment.";
+}
+
 function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='market')loadMarketplaceProducts();if(id==='community')loadCommunityStats();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 // BRMMONEY MEMBER ACCOUNT FUNCTIONS
