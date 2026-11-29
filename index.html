@@ -831,7 +831,23 @@ body:has(#owner.panel.active) main{
 @media(max-width:700px){.amara-live-video-card{padding:10px;margin:12px auto}.amara-live-video-wrap{aspect-ratio:3/4}}
 
 </style>
-</head>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+    "@interviewflowai/talking-avatar": "https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"
+  }
+}
+</script><style>
+/* Free browser-rendered Amara preview (Talking Avatar SDK). */
+#amaraFreeAvatarCard{margin:0 0 18px;padding:16px;border:1px solid #80663a;border-radius:18px;background:linear-gradient(145deg,#201b14,#11100e);color:#f4eee3}
+#amaraFreeAvatarViewport{height:390px;min-height:300px;width:100%;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3c3222,#17140f 70%,#090807);position:relative}
+#amaraFreeAvatarViewport canvas{width:100%;height:100%;display:block}
+#amaraFreeAvatarStatus{margin:10px 0;color:#d8bd82}
+#amaraFreeAvatarCard .amara-free-caption{font-size:.86rem;color:#c2b7a6;margin:4px 0 12px}
+@media(max-width:600px){#amaraFreeAvatarViewport{height:340px}}
+</style></head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
@@ -1013,7 +1029,14 @@ body:has(#owner.panel.active) main{
 </section>
 <section id="owner" class="panel">
   <div class="card">
-    <div class="amara-live-video-card" id="amaraLiveVideoCard" aria-label="Amara live video avatar">
+  <div id="amaraFreeAvatarCard" aria-label="Free browser-based Amara avatar">
+<h3>Amara · Free 3D Avatar</h3>
+<p class="amara-free-caption">Browser-rendered female 3D character · no account, API key, or avatar subscription. This is a 3D character, not a photoreal video.</p>
+<div id="amaraFreeAvatarViewport" aria-label="Animated 3D Amara preview"></div>
+<div class="amara-live-controls"><button type="button" class="btn" id="amaraFreeAvatarStart">✨ Load Free 3D Amara</button><button type="button" class="btn secondary" id="amaraFreeAvatarStop" disabled>Stop preview</button></div>
+<p id="amaraFreeAvatarStatus" aria-live="polite">Free preview is ready to load when you tap the button.</p>
+</div>
+  <div class="amara-live-video-card" id="amaraLiveVideoCard aria-label="Amara live video avatar">
   <div class="amara-live-video-wrap" id="amaraLiveVideoWrap" hidden><video id="amaraLiveVideo" autoplay playsinline></video><div class="amara-live-overlay"><span class="amara-live-dot"></span><span id="amaraLiveBadge">LIVE AVATAR</span></div></div>
   <div class="amara-live-controls"><button type="button" class="btn" id="amaraStartLive">▶ Start Live Video Conversation</button><button type="button" class="btn secondary" id="amaraStopLive" disabled>■ End Call</button></div>
   <p id="amaraLiveStatus" class="muted" aria-live="polite">Real-time avatar connection — sandbox preview.</p>
@@ -3223,5 +3246,35 @@ liveStart?.addEventListener("click",amaraStartLiveCall);
 liveStop?.addEventListener("click",amaraStopLiveCall);
 </script>
 
-</body>
+<script type="module">
+import { TalkingAvatar } from "@interviewflowai/talking-avatar";
+let amaraFreeAvatar=null;
+const amaraFreeContainer=document.getElementById("amaraFreeAvatarViewport");
+const amaraFreeStatus=document.getElementById("amaraFreeAvatarStatus");
+const amaraFreeStart=document.getElementById("amaraFreeAvatarStart");
+const amaraFreeStop=document.getElementById("amaraFreeAvatarStop");
+amaraFreeStart?.addEventListener("click",async()=>{
+  amaraFreeStart.disabled=true;
+  amaraFreeStatus.textContent="Loading the free 3D avatar and lip-sync model…";
+  try{
+    if(!amaraFreeAvatar){
+      amaraFreeAvatar=new TalkingAvatar({container:amaraFreeContainer});
+    }
+    amaraFreeAvatar.setStatus("listening");
+    amaraFreeStatus.textContent="Free 3D Amara is loaded. The avatar blinks and listens; audio-driven lip-sync requires an audio stream fed directly to the avatar.";
+    amaraFreeStop.disabled=false;
+  }catch(e){
+    console.error("Free Amara avatar load failed",e);
+    amaraFreeStatus.textContent="The free 3D avatar could not load. Check connection or browser WebGL support and try again.";
+    amaraFreeAvatar=null;
+  }finally{amaraFreeStart.disabled=!!amaraFreeAvatar;}
+});
+amaraFreeStop?.addEventListener("click",()=>{
+  if(amaraFreeAvatar){amaraFreeAvatar.dispose();amaraFreeAvatar=null;}
+  amaraFreeContainer.replaceChildren();
+  amaraFreeStatus.textContent="Preview stopped. Tap Load Free 3D Amara to restart.";
+  amaraFreeStart.disabled=false;
+  amaraFreeStop.disabled=true;
+});
+</script></body>
 </html>
