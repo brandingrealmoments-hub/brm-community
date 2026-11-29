@@ -1009,15 +1009,36 @@ function ownerHelperReply(input){
   if(q.includes("help")||q.includes("what can you")||q.includes("what do you"))return "I can explain the Wallet, Marketplace, Transactions, Community, Member Sign In, and Owner Zone pages, and navigate between them when you tell me to open or go to a page. Full open-ended AI conversation still needs a secure AI service connection.";
   return "I can help with BRMMONEY Community pages and the features currently documented in this site. I don't have a full AI brain connected yet, so if I don't recognize a question I won't make up an answer. Try asking about BRM credits, Wallet, Marketplace, Square payments, donations, Transactions, Community activity, or Owner Zone.";
 }
-function ownerHelperSendMessage(){
+let ownerHelperConversation=[];
+async function ownerHelperSendMessage(){
   const input=document.getElementById("ownerHelperInput"); if(!input)return;
   const value=input.value.trim();if(!value)return;
   ownerHelperAddMessage(value,"user");input.value="";
   const route=ownerHelperNavigate(value);
-  const response=route ? "Opening "+({wallet:"Wallet",market:"Marketplace",transactions:"Transactions",community:"Community",member:"Member Sign In",owner:"Owner Zone"}[route.id])+" for you, BRM." : ownerHelperReply(value);
-  ownerHelperAddMessage(response,"helper");
-  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Responded just now.";
-  ownerHelperSpeak(response);
+  if(route){
+    const response="Opening "+({wallet:"Wallet",market:"Marketplace",transactions:"Transactions",community:"Community",member:"Member Sign In",owner:"Owner Zone"}[route.id])+" for you, BRM.";
+    ownerHelperAddMessage(response,"helper");
+    const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Page opened.";
+    ownerHelperSpeak(response);return;
+  }
+  ownerHelperConversation.push({role:"user",content:value});
+  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Thinking…";
+  const send=document.getElementById("ownerHelperSend");if(send)send.disabled=true;
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("brm-owner-ai-chat",{body:{messages:ownerHelperConversation.slice(-12)}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    const response=data?.reply;
+    if(!response)throw new Error("No reply returned.");
+    ownerHelperConversation.push({role:"assistant",content:response});
+    ownerHelperAddMessage(response,"helper");
+    if(status)status.textContent="Responded just now.";
+    ownerHelperSpeak(response);
+  }catch(error){
+    const message=error?.message||"The AI helper is temporarily unavailable.";
+    ownerHelperAddMessage(message,"helper");
+    if(status)status.textContent="AI connection needs attention.";
+  }finally{if(send)send.disabled=false;}
 }
 document.getElementById("ownerHelperSend")?.addEventListener("click",ownerHelperSendMessage);
 document.getElementById("ownerHelperInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")ownerHelperSendMessage();});
@@ -1033,8 +1054,10 @@ document.getElementById("ownerHelperMic")?.addEventListener("click",()=>{
 });
 function ownerHelperGreeting(){
   const greet="Hey BRM, what you need?";
+  ownerHelperConversation=[];
   const greetEl=document.querySelector(".owner-helper-greeting");if(greetEl)greetEl.textContent=greet;
-  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="I'm here and ready.";
+  const status=document.getElementById("ownerHelperStatus");if(status)status.textContent="Amara is here and ready.";
+  const box=document.getElementById("ownerHelperMessages");if(box)box.innerHTML="";
   ownerHelperAddMessage(greet,"helper");
   ownerHelperSpeak(greet);
 }
