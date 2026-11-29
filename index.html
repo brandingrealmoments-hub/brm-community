@@ -2511,3 +2511,22 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
 .brain-point.cat-brm{background:#65dcff;box-shadow:0 0 8px #65dcff}.brain-point.cat-family{background:#ff9de6;box-shadow:0 0 8px #ff9de6}.brain-point.cat-feelings{background:#a5ffb6;box-shadow:0 0 8px #a5ffb6}.brain-point.cat-money{background:#ffd36b;box-shadow:0 0 8px #ffd36b}.brain-point.cat-life{background:#bd9aff;box-shadow:0 0 8px #bd9aff}.brain-point.cat-projects{background:#ff9a7d;box-shadow:0 0 8px #ff9a7d}
 .brain-category-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:14px;color:#d5dced;font-size:.82rem}.brain-category-legend>div{display:flex;align-items:center;gap:7px}.brain-category-legend b{margin-left:auto;font-variant-numeric:tabular-nums}.legend-swatch{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.cat-brm-swatch{background:#65dcff}.cat-family-swatch{background:#ff9de6}.cat-feelings-swatch{background:#a5ffb6}.cat-money-swatch{background:#ffd36b}.cat-life-swatch{background:#bd9aff}.cat-projects-swatch{background:#ff9a7d}
 @media(max-width:400px){.brain-category-legend{grid-template-columns:1fr}}
+
+
+/* Amara brain depth and neural signal polish */
+.digital-brain{transform-style:preserve-3d;perspective:1000px}
+.brain-shell{transform-style:preserve-3d;box-shadow:inset 18px 8px 28px #a9dfff16,inset -22px -18px 38px #020610b8,0 0 32px #56b5ff22}
+.brain-shell:before,.brain-shell:after{backface-visibility:hidden;box-shadow:inset 8px 0 20px #b6e9ff14,inset -10px -6px 18px #03071288,0 0 12px #71c9ff16}
+.brain-grid{transform:rotate(-14deg) translateZ(14px);opacity:.8}
+.brain-paths{animation:neuralSweep 8s linear infinite;transform:translateZ(18px)}
+.brain-point{transform:translateZ(22px);transition:opacity .3s,transform .3s,box-shadow .3s}
+.brain-point.active{transform:translateZ(35px) scale(1.3)}
+/* Preserve distinct category colors when points activate */
+.brain-point.cat-brm.active{background:#65dcff;box-shadow:0 0 9px #65dcff,0 0 24px #65dcff88}
+.brain-point.cat-family.active{background:#ff9de6;box-shadow:0 0 9px #ff9de6,0 0 24px #ff9de688}
+.brain-point.cat-feelings.active{background:#a5ffb6;box-shadow:0 0 9px #a5ffb6,0 0 24px #a5ffb688}
+.brain-point.cat-money.active{background:#ffd36b;box-shadow:0 0 9px #ffd36b,0 0 24px #ffd36b88}
+.brain-point.cat-life.active{background:#bd9aff;box-shadow:0 0 9px #bd9aff,0 0 24px #bd9aff88}
+.brain-point.cat-projects.active{background:#ff9a7d;box-shadow:0 0 9px #ff9a7d,0 0 24px #ff9a7d88}
+@keyframes neuralSweep{0%{transform:rotate(0deg) translateZ(18px);filter:brightness(.8)}50%{filter:brightness(1.25)}100%{transform:rotate(360deg) translateZ(18px);filter:brightness(.8)}}
+@media(prefers-reduced-motion:reduce){.brain-paths{animation:none!important}}
