@@ -717,7 +717,17 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,rgb
 }
 @media(max-width:700px){
  body:has(#owner.panel.active){background-size:100% auto!important;background-position:center top!important}
-}</style>
+}/* Owner Zone layout: center the entire owner workspace on Chromebook desktop */
+body:has(#owner.panel.active) main{max-width:1240px;margin-left:auto!important;margin-right:auto!important;padding-left:24px!important;padding-right:24px!important}
+#owner.panel.active{width:100%;margin:0 auto!important}
+#owner.panel.active>.card{width:100%;max-width:1180px;margin:24px auto!important}
+#owner .owner-assistant-portrait:not([hidden]){margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+#owner #amaraGrowth{margin-left:auto!important;margin-right:auto!important}
+@media(max-width:700px){
+ body:has(#owner.panel.active) main{padding-left:14px!important;padding-right:14px!important}
+ #owner.panel.active>.card{max-width:100%;margin:14px auto!important}
+}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
