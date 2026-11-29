@@ -2772,3 +2772,12 @@ button,.btn{border-color:#9a7b4b!important}
  #owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
+
+/* FIX: prevent mobile compact styles from collapsing Amara's holographic brain */
+#owner #amaraGrowth .amara-neuro-visual.digital-brain-panel{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:350px!important;width:100%!important;overflow:visible!important}
+#owner #amaraGrowth .digital-brain{display:block!important;position:relative!important;width:min(82vw,360px)!important;max-width:360px!important;min-width:260px!important;height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important;visibility:visible!important;opacity:1!important;margin:8px auto 18px!important}
+#owner #amaraGrowth .digital-brain .brain-shell,#owner #amaraGrowth .digital-brain .brain-grid,#owner #amaraGrowth .digital-brain .brain-paths,#owner #amaraGrowth .digital-brain .brain-point{display:block!important;visibility:visible!important;opacity:1!important}
+#owner #amaraGrowth .digital-brain .brain-shell{position:absolute!important;inset:12% 10%!important}
+#owner #amaraGrowth .digital-brain .brain-grid{position:absolute!important;inset:17% 15%!important}
+#owner #amaraGrowth .digital-brain .brain-paths{position:absolute!important;inset:8%!important}
+@media(max-width:560px){#owner #amaraGrowth .amara-neuro-visual.digital-brain-panel{min-height:310px!important}#owner #amaraGrowth .digital-brain{width:min(88vw,330px)!important;max-width:330px!important;min-width:250px!important}}
