@@ -214,6 +214,11 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 .owner-assistant-portrait .owner-helper-photo{transition:filter .35s ease,box-shadow .35s ease,transform .45s ease;}
 .owner-assistant-portrait:not(.amara-speaking):not(.amara-attentive) .owner-helper-photo:hover{transform:scale(1.008);}
 @media(prefers-reduced-motion:reduce){.owner-assistant-portrait .owner-helper-photo{transition:none!important}}
+/* Fix portrait flicker: use original static portrait and keep it still. */
+.owner-assistant-portrait .owner-helper-photo{animation:none!important;transform:none!important;rotate:0deg!important;filter:none;}
+.owner-assistant-portrait.amara-speaking .owner-helper-photo{animation:amaraSpeakGlow 1.35s ease-in-out infinite!important;transform:none!important;rotate:0deg!important;}
+.owner-assistant-portrait.amara-attentive .owner-helper-photo{animation:none!important;transform:none!important;rotate:0deg!important;}
+.owner-assistant-portrait:not(.amara-speaking):not(.amara-attentive) .owner-helper-photo:hover{transform:none!important;}
 </style>
 </head>
 <body>
@@ -398,7 +403,7 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 <section id="owner" class="panel">
   <div class="card">
     <div class="owner-assistant-portrait" hidden role="img" aria-label="Illustrated AI helper portrait: a smiling Black woman with curly hair in a dark hoodie, representing a friendly creative assistant">
-  <img class="owner-helper-photo" src="amara_idle_animation_optimized.gif" alt="Your private AI helper portrait" />
+  <img class="owner-helper-photo" src="assets/owner-helper.jpg" alt="Amara portrait" />
   <div class="owner-assistant-caption"><strong>BRM</strong><span class="owner-helper-greeting">Hey BRM, what you need?</span><span class="owner-helper-status" id="ownerHelperStatus" aria-live="polite">I'm here and ready.</span></div>
   <div class="owner-helper-chat" id="ownerHelperChat">
     <div class="owner-helper-messages" id="ownerHelperMessages" aria-live="polite"></div>
