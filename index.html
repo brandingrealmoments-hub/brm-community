@@ -1013,8 +1013,8 @@ body:has(#owner.panel.active) main{
 </section>
 <section id="owner" class="panel">
   <div class="card">
-    <div class="amara-live-video-card" id="amaraLiveVideoCard" hidden aria-label="Amara live video avatar">
-  <div class="amara-live-video-wrap"><video id="amaraLiveVideo" autoplay playsinline></video><div class="amara-live-overlay"><span class="amara-live-dot"></span><span id="amaraLiveBadge">LIVE AVATAR</span></div></div>
+    <div class="amara-live-video-card" id="amaraLiveVideoCard" aria-label="Amara live video avatar">
+  <div class="amara-live-video-wrap" id="amaraLiveVideoWrap" hidden><video id="amaraLiveVideo" autoplay playsinline></video><div class="amara-live-overlay"><span class="amara-live-dot"></span><span id="amaraLiveBadge">LIVE AVATAR</span></div></div>
   <div class="amara-live-controls"><button type="button" class="btn" id="amaraStartLive">▶ Start Live Video Conversation</button><button type="button" class="btn secondary" id="amaraStopLive" disabled>■ End Call</button></div>
   <p id="amaraLiveStatus" class="muted" aria-live="polite">Real-time avatar connection — sandbox preview.</p>
 </div>
@@ -3162,13 +3162,13 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
 // Amara LiveAvatar real-stream session: token is minted by owner-protected Supabase Edge Function.
 let amaraLiveSession=null;
 const liveCard=document.getElementById("amaraLiveVideoCard");
-const liveVideo=document.getElementById("amaraLiveVideo");
+const liveVideo=document.getElementById("amaraLiveVideo");\nconst liveVideoWrap=document.getElementById("amaraLiveVideoWrap");
 const liveStatus=document.getElementById("amaraLiveStatus");
 const liveStart=document.getElementById("amaraStartLive");
 const liveStop=document.getElementById("amaraStopLive");
 async function amaraStartLiveCall(){
   if(amaraLiveSession)return;
-  liveCard.hidden=false;liveStart.disabled=true;liveStatus.textContent="Requesting secure avatar session…";
+  liveStart.disabled=true;liveStatus.textContent="Requesting secure avatar session…";
   try{
     const {data,error}=await supabaseClient.functions.invoke("amara-liveavatar-token");
     if(error)throw error;
@@ -3192,7 +3192,7 @@ async function amaraStartLiveCall(){
 async function amaraStopLiveCall(){
   liveStop.disabled=true;liveStatus.textContent="Ending avatar session…";
   try{if(amaraLiveSession)await amaraLiveSession.stop()}catch(e){console.warn("Amara session stop",e)}
-  amaraLiveSession=null;liveCard.dataset.connected="false";liveVideo.srcObject=null;
+  amaraLiveSession=null;liveCard.dataset.connected="false";liveVideoWrap.hidden=true;liveVideo.srcObject=null;
   liveStatus.textContent="Call ended.";liveStart.disabled=false;
 }
 liveStart?.addEventListener("click",amaraStartLiveCall);
