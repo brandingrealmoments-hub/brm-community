@@ -727,6 +727,28 @@ body:has(#owner.panel.active) main{max-width:1240px;margin-left:auto!important;m
  body:has(#owner.panel.active) main{padding-left:14px!important;padding-right:14px!important}
  #owner.panel.active>.card{max-width:100%;margin:14px auto!important}
 }
+
+/* OWNER ZONE: correct the right-shifted full-bleed positioning; center the section */
+body:has(#owner.panel.active) main{
+  display:flex!important; flex-direction:column!important; align-items:center!important;
+  width:100%!important; max-width:100%!important; margin:0 auto!important;
+  padding-left:16px!important; padding-right:16px!important; box-sizing:border-box!important;
+}
+#owner.panel.active{
+  left:auto!important; right:auto!important; margin-left:auto!important; margin-right:auto!important;
+  width:100%!important; max-width:1180px!important; position:relative!important;
+  box-sizing:border-box!important;
+}
+#owner.panel.active>.card{
+  width:100%!important; max-width:1180px!important; margin:24px auto!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:700px){
+ body:has(#owner.panel.active) main{padding-left:12px!important;padding-right:12px!important}
+ #owner.panel.active{max-width:100%!important}
+ #owner.panel.active>.card{max-width:100%!important;margin:14px auto!important}
+}
+
 </style>
 </head>
 <body>
