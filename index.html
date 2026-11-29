@@ -403,7 +403,7 @@ body:has(#owner.panel.active) #owner>.card{background:linear-gradient(145deg,#20
 <section id="owner" class="panel">
   <div class="card">
     <div class="owner-assistant-portrait" hidden role="img" aria-label="Illustrated AI helper portrait: a smiling Black woman with curly hair in a dark hoodie, representing a friendly creative assistant">
-  <img class="owner-helper-photo" src="assets/owner-helper.jpg" alt="Amara portrait" />
+  <img class="owner-helper-photo" src="assets/owner-helper.jpg" alt="Amara, a friendly AI assistant shown from the waist up" />
   <div class="owner-assistant-caption"><strong>BRM</strong><span class="owner-helper-greeting">Hey BRM, what you need?</span><span class="owner-helper-status" id="ownerHelperStatus" aria-live="polite">I'm here and ready.</span></div>
   <div class="owner-helper-chat" id="ownerHelperChat">
     <div class="owner-helper-messages" id="ownerHelperMessages" aria-live="polite"></div>
@@ -2618,3 +2618,32 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
 .digital-brain .brain-point{width:10px;height:10px;border:1px solid #f4fbffbb;}
 @media(prefers-reduced-motion:reduce){.digital-brain .brain-shell,.digital-brain .brain-point{animation:none!important}}
 </style>
+
+
+/* Amara portrait presentation: waist-up framing and a clear conversational presence. */
+#owner .owner-assistant-portrait:not([hidden]){
+  display:grid;grid-template-columns:minmax(220px, min(38vw, 360px)) minmax(0,1fr);
+  align-items:start;gap:16px;padding:14px;border:1px solid rgba(217,189,128,.45);
+  border-radius:18px;background:linear-gradient(145deg,#211b13,#0d0c0a);
+  box-shadow:0 12px 34px #0008,0 0 24px rgba(217,189,128,.10);
+}
+#owner .owner-assistant-portrait .owner-helper-photo{
+  display:block;width:100%;max-width:360px;aspect-ratio:4/5;height:auto;
+  object-fit:cover;object-position:center 22%;border-radius:16px;
+  border:1px solid rgba(217,189,128,.55);box-shadow:0 8px 26px #0009;
+}
+#owner .owner-assistant-caption{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px 2px}
+#owner .owner-assistant-caption strong{font-size:1.25rem;letter-spacing:.08em;color:#e5c989}
+#owner .owner-helper-greeting{font-size:1.05rem;font-weight:700;color:#f6eee0}
+#owner .owner-helper-status{font-size:.9rem;color:#c9bda8}
+#owner .owner-assistant-portrait.amara-speaking .owner-helper-status{color:#f0d38e;text-shadow:0 0 12px #d9bd80}
+#owner .owner-assistant-portrait.amara-speaking .owner-helper-greeting:after{
+  content:"  • • •";display:inline-block;color:#e6c47e;letter-spacing:.16em;
+  animation:amaraVoiceDots 1s ease-in-out infinite;
+}
+@keyframes amaraVoiceDots{0%,100%{opacity:.35}50%{opacity:1}}
+@media(max-width:640px){
+ #owner .owner-assistant-portrait:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #owner .owner-assistant-portrait .owner-helper-photo{width:min(100%,340px);margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){#owner .owner-assistant-portrait.amara-speaking .owner-helper-greeting:after{animation:none}}
