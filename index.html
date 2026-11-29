@@ -767,7 +767,7 @@ body:has(#owner.panel.active) main{
  object-fit:cover!important;object-position:center 22%!important;border-radius:0!important;
 }
 .owner-assistant-portrait .amara-avatar-frame:before{
- content:"● AMARA • LIVE";position:absolute;z-index:3;top:18px;left:18px;
+ content:"● AMARA • AVATAR";position:absolute;z-index:3;top:18px;left:18px;
  padding:8px 12px;border-radius:20px;background:#080a13bb;color:#a4ffce;
  border:1px solid #47dbab77;font:700 12px Arial;letter-spacing:.08em;
  box-shadow:0 0 15px #47dbab33;
@@ -800,6 +800,21 @@ body:has(#owner.panel.active) main{
  .owner-assistant-portrait .owner-assistant-caption{grid-column:1;grid-row:2;padding:16px!important}
  .owner-assistant-portrait .owner-helper-chat{grid-column:1;grid-row:3;padding:12px}
 }
+
+/* Amara portrait camera-like movement; still a portrait, not generated live facial video */
+.owner-assistant-portrait:not([hidden]) .amara-avatar-frame{isolation:isolate}
+.owner-assistant-portrait:not([hidden]) .owner-helper-photo{
+ animation:amaraCameraMotion 8s ease-in-out infinite,amaraLightShift 12s ease-in-out infinite!important;
+ transform-origin:50% 45%;
+}
+@keyframes amaraCameraMotion{
+ 0%,100%{transform:scale(1) translate3d(0,0,0)}
+ 25%{transform:scale(1.025) translate3d(-1px,-2px,0)}
+ 50%{transform:scale(1.04) translate3d(1px,-1px,0)}
+ 75%{transform:scale(1.018) translate3d(1px,1px,0)}
+}
+@keyframes amaraLightShift{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06) contrast(1.015)}}
+@media(prefers-reduced-motion:reduce){.owner-assistant-portrait:not([hidden]) .owner-helper-photo{animation:none!important}}
 </style>
 </head>
 <body>
