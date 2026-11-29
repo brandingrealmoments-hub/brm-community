@@ -831,22 +831,6 @@ body:has(#owner.panel.active) main{
 @media(max-width:700px){.amara-live-video-card{padding:10px;margin:12px auto}.amara-live-video-wrap{aspect-ratio:3/4}}
 
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
-    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
-    "@interviewflowai/talking-avatar": "https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"
-  }
-}
-</script><style>
-/* Free browser-rendered Amara preview (Talking Avatar SDK). */
-#amaraFreeAvatarCard{margin:0 0 18px;padding:16px;border:1px solid #80663a;border-radius:18px;background:linear-gradient(145deg,#201b14,#11100e);color:#f4eee3}
-#amaraFreeAvatarViewport{height:390px;min-height:300px;width:100%;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3c3222,#17140f 70%,#090807);position:relative}
-#amaraFreeAvatarViewport canvas{width:100%;height:100%;display:block}
-#amaraFreeAvatarStatus{margin:10px 0;color:#d8bd82}
-#amaraFreeAvatarCard .amara-free-caption{font-size:.86rem;color:#c2b7a6;margin:4px 0 12px}
-@media(max-width:600px){#amaraFreeAvatarViewport{height:340px}}
 </style></head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1029,13 +1013,6 @@ body:has(#owner.panel.active) main{
 </section>
 <section id="owner" class="panel">
   <div class="card">
-  <div id="amaraFreeAvatarCard" aria-label="Free browser-based Amara avatar">
-<h3>Amara · Free 3D Avatar</h3>
-<p class="amara-free-caption">Browser-rendered female 3D character · no account, API key, or avatar subscription. This is a 3D character, not a photoreal video.</p>
-<div id="amaraFreeAvatarViewport" aria-label="Animated 3D Amara preview"></div>
-<div class="amara-live-controls"><button type="button" class="btn" id="amaraFreeAvatarStart">✨ Load Free 3D Amara</button><button type="button" class="btn secondary" id="amaraFreeAvatarStop" disabled>Stop preview</button></div><div class="amara-live-controls"><button type="button" class="btn" id="amaraFreeMicStart" disabled>🎙 Start microphone audio</button><button type="button" class="btn secondary" id="amaraFreeMicStop" disabled>Stop microphone</button></div><label for="amaraFreeAudioFile" style="display:block;margin-top:10px;color:#d8bd82">Or feed Amara an audio file (MP3, WAV, etc.)</label><input id="amaraFreeAudioFile" type="file" accept="audio/*" disabled style="margin:8px 0"><p class="amara-free-caption">She will play the selected clip herself while her mouth syncs to it. Use headphones when using your microphone to avoid feedback.</p>
-<p id="amaraFreeAvatarStatus" aria-live="polite">Free preview is ready to load when you tap the button.</p>
-</div>
   <div class="amara-live-video-card" id="amaraLiveVideoCard aria-label="Amara live video avatar">
   <div class="amara-live-video-wrap" id="amaraLiveVideoWrap" hidden><video id="amaraLiveVideo" autoplay playsinline></video><div class="amara-live-overlay"><span class="amara-live-dot"></span><span id="amaraLiveBadge">LIVE AVATAR</span></div></div>
   <div class="amara-live-controls"><button type="button" class="btn" id="amaraStartLive">▶ Start Live Video Conversation</button><button type="button" class="btn secondary" id="amaraStopLive" disabled>■ End Call</button></div>
@@ -3246,86 +3223,5 @@ liveStart?.addEventListener("click",amaraStartLiveCall);
 liveStop?.addEventListener("click",amaraStopLiveCall);
 </script>
 
-<script type="module">
-import { TalkingAvatar } from "@interviewflowai/talking-avatar";
-let amaraFreeAvatar=null;
-let amaraFreeMicStream=null;
-const amaraFreeContainer=document.getElementById("amaraFreeAvatarViewport");
-const amaraFreeStatus=document.getElementById("amaraFreeAvatarStatus");
-const amaraFreeStart=document.getElementById("amaraFreeAvatarStart");
-const amaraFreeStop=document.getElementById("amaraFreeAvatarStop");
-const amaraFreeMicStart=document.getElementById("amaraFreeMicStart");
-const amaraFreeMicStop=document.getElementById("amaraFreeMicStop");
-const amaraFreeAudioFile=document.getElementById("amaraFreeAudioFile");
-function enableAmaraAudioControls(enabled){
-  if(amaraFreeMicStart)amaraFreeMicStart.disabled=!enabled;
-  if(amaraFreeAudioFile)amaraFreeAudioFile.disabled=!enabled;
-}
-amaraFreeStart?.addEventListener("click",async()=>{
-  amaraFreeStart.disabled=true;
-  amaraFreeStatus.textContent="Loading free 3D avatar and lip-sync model…";
-  try{
-    if(!amaraFreeAvatar){
-      amaraFreeAvatar=new TalkingAvatar({container:amaraFreeContainer});
-      await amaraFreeAvatar.ready;
-    }
-    amaraFreeAvatar.setStatus("listening");
-    amaraFreeStatus.textContent="Loaded. Start microphone input or choose an audio file below to feed Amara directly.";
-    amaraFreeStop.disabled=false;
-    enableAmaraAudioControls(true);
-  }catch(e){
-    console.error("Free Amara avatar load failed",e);
-    amaraFreeStatus.textContent="Could not load the avatar. Check internet/WebGL and try again.";
-    amaraFreeAvatar=null;
-  }finally{amaraFreeStart.disabled=!!amaraFreeAvatar;}
-});
-amaraFreeMicStart?.addEventListener("click",async()=>{
-  if(!amaraFreeAvatar)return;
-  amaraFreeMicStart.disabled=true;
-  amaraFreeStatus.textContent="Requesting microphone permission…";
-  try{
-    amaraFreeMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-    await amaraFreeAvatar.attachStream(amaraFreeMicStream);
-    amaraFreeStatus.textContent="Microphone connected. Speak and Amara will lip-sync to the incoming audio. Use headphones to prevent feedback.";
-    amaraFreeMicStop.disabled=false;
-  }catch(e){
-    console.error("Amara microphone failed",e);
-    amaraFreeStatus.textContent="Microphone unavailable or permission denied. Allow mic access and try again.";
-    amaraFreeMicStart.disabled=false;
-    if(amaraFreeMicStream){amaraFreeMicStream.getTracks().forEach(t=>t.stop());amaraFreeMicStream=null;}
-  }
-});
-amaraFreeMicStop?.addEventListener("click",()=>{
-  if(amaraFreeAvatar)amaraFreeAvatar.detachStream();
-  if(amaraFreeMicStream){amaraFreeMicStream.getTracks().forEach(t=>t.stop());amaraFreeMicStream=null;}
-  amaraFreeMicStop.disabled=true;
-  amaraFreeMicStart.disabled=!amaraFreeAvatar;
-  amaraFreeStatus.textContent="Microphone stopped. You can start it again or choose an audio file.";
-});
-amaraFreeAudioFile?.addEventListener("change",async()=>{
-  const file=amaraFreeAudioFile.files?.[0];
-  if(!file||!amaraFreeAvatar)return;
-  amaraFreeAudioFile.disabled=true;
-  amaraFreeStatus.textContent="Amara is analyzing and playing your audio file with lip-sync…";
-  try{
-    if(amaraFreeMicStream){amaraFreeMicStream.getTracks().forEach(t=>t.stop());amaraFreeMicStream=null;amaraFreeAvatar.detachStream();}
-    await amaraFreeAvatar.speak(file);
-    amaraFreeStatus.textContent="Audio finished. Choose another file or start the microphone.";
-  }catch(e){
-    console.error("Amara audio playback failed",e);
-    amaraFreeStatus.textContent="Could not play that audio file. Try MP3 or WAV.";
-  }finally{amaraFreeAudioFile.disabled=!amaraFreeAvatar;}
-});
-amaraFreeStop?.addEventListener("click",()=>{
-  if(amaraFreeMicStream){amaraFreeMicStream.getTracks().forEach(t=>t.stop());amaraFreeMicStream=null;}
-  if(amaraFreeAvatar){amaraFreeAvatar.stopSpeaking();amaraFreeAvatar.dispose();amaraFreeAvatar=null;}
-  amaraFreeContainer.replaceChildren();
-  enableAmaraAudioControls(false);
-  amaraFreeStatus.textContent="Preview stopped. Tap Load Free 3D Amara to restart.";
-  amaraFreeStart.disabled=false;
-  amaraFreeStop.disabled=true;
-  amaraFreeMicStop.disabled=true;
-  if(amaraFreeAudioFile)amaraFreeAudioFile.value="";
-});
-</script></body>
+</body>
 </html>
