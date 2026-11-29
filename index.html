@@ -657,6 +657,46 @@ button,.btn{border-color:#9a7b4b!important}
 #owner .amara-neuro-visual, #owner .digital-brain-panel {background:radial-gradient(ellipse at 50% 40%,#17334a 0%,#090c12 65%,#030404)!important; border:1px solid #31577b!important; border-radius:16px!important;}
 #owner hr {border-color:#70572a!important; opacity:.45!important}
 
+
+/* TRUE FULL-BLEED OWNER ZONE: break out of the centered main container. */
+#owner.panel.active{
+ display:block!important; width:100vw!important; max-width:none!important;
+ position:relative!important; left:50%!important; right:50%!important;
+ margin-left:-50vw!important; margin-right:-50vw!important;
+ padding:28px clamp(16px,4vw,56px) 44px!important;
+ box-sizing:border-box!important; border:0!important; border-radius:0!important;
+ background:radial-gradient(ellipse at 50% 5%,#332716 0%,#11110e 38%,#050606 80%)!important;
+ box-shadow:none!important; overflow:visible!important;
+}
+#owner.panel.active:before,#owner.panel.active:after{border-radius:0!important}
+#owner.panel.active>.card{
+ width:100%!important; max-width:none!important; margin:0!important; padding:0!important;
+ border:0!important; border-radius:0!important; box-shadow:none!important;
+ background:transparent!important; background-image:none!important;
+}
+#owner.panel.active>.card>.owner-assistant-portrait:not([hidden]),
+#owner.panel.active>.card>.amara-owner-tools,
+#owner.panel.active>.card>#amaraGrowth,
+#owner.panel.active>.card>.card,
+#owner.panel.active>.card>[class*="card"],
+#owner.panel.active>.card>[class*="panel"]{
+ max-width:none!important; background:transparent!important; background-image:none!important;
+ border-color:transparent!important; box-shadow:none!important; border-radius:0!important;
+}
+#owner.panel.active>.card>.owner-assistant-portrait:not([hidden]){
+ border-bottom:1px solid #8d6b2c!important; padding:0 0 18px!important;
+}
+#owner.panel.active>.card>.amara-owner-tools{
+ border:0!important; border-bottom:1px solid #8d6b2c!important; padding:12px 0!important;
+}
+#owner.panel.active>.card>#amaraGrowth{
+ border:0!important; border-top:1px solid #8d6b2c!important; border-bottom:1px solid #8d6b2c!important;
+ padding:18px 0!important; margin:18px 0!important;
+}
+@media(max-width:700px){
+ #owner.panel.active{padding:20px 16px 34px!important}
+}
+
 </style>
 </head>
 <body>
