@@ -2788,3 +2788,28 @@ button,.btn{border-color:#9a7b4b!important}
 #owner #amaraGrowth .digital-brain{width:min(88vw,380px)!important;max-width:380px!important;min-width:250px!important;aspect-ratio:420/360!important;}
 @keyframes holoBrainSpin{0%,100%{transform:rotateY(-10deg) rotateX(5deg) translateY(0)}50%{transform:rotateY(12deg) rotateX(-3deg) translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){#owner #amaraGrowth .holoBrainRotate{animation:none!important}}
+
+/* Amara Owner Zone: compact controls + galaxy hologram brain with animated neural activity */
+#owner #amaraGrowth{padding:9px!important;margin:8px 0!important}
+#owner #amaraGrowth .amara-brain-owner-controls{padding:0!important;margin:0!important;border:0!important;background:transparent!important}
+#owner #amaraGrowth .amara-neuro-visual{position:relative!important;min-height:0!important;margin:4px 0!important;padding:4px!important;border-radius:16px!important;overflow:hidden!important;background:radial-gradient(ellipse at center,#162c51 0%,#080c18 56%,#020308 100%)!important}
+#owner #amaraGrowth .digital-brain{width:min(78vw,340px)!important;max-width:340px!important;aspect-ratio:420/360!important;min-width:220px!important;margin:0 auto!important;filter:drop-shadow(0 0 24px #39baff77)!important}
+#owner #amaraGrowth .brain-hologram-svg{filter:drop-shadow(0 0 18px #36bfff88)!important}
+#owner #amaraGrowth .holoBrainRotate{transform-origin:210px 180px;animation:galaxyBrainRotate 18s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-point{width:7px!important;height:7px!important;animation:galaxyCellDrift 3s ease-in-out infinite!important}
+#owner #amaraGrowth .brain-point:nth-of-type(odd){animation-delay:-1.4s!important}
+#owner #amaraGrowth .brain-point:nth-of-type(3n){animation-delay:-2.2s!important}
+#owner #amaraGrowth .brain-point.active{box-shadow:0 0 8px #fff,0 0 24px #65eaff!important}
+#owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(6,minmax(0,1fr))!important;margin:4px 0!important;gap:3px!important}
+#owner #amaraGrowth .brain-category-legend>div{padding:4px 2px!important;border-radius:7px!important}
+#owner #amaraGrowth .brain-category-legend b{font-size:.66rem!important}
+#owner #amaraGrowth label{display:inline-block!important;margin:5px 5px 3px 0!important}
+#owner #amaraGrowth select{width:100%!important;max-width:100%!important;padding:7px!important;margin:3px 0 5px!important}
+#owner #amaraGrowth textarea{min-height:48px!important;height:48px!important;padding:7px!important;margin:3px 0 5px!important}
+#owner #amaraGrowth #amaraGrowthSave{display:block!important;margin:3px 0 5px!important}
+#owner #amaraGrowth #amaraGrowthStatus{display:none!important}
+#owner #amaraGrowth h3,#owner #amaraGrowth #amaraGrowthEntries{display:none!important}
+#owner #amaraGrowth #amaraGrowthEntries{max-height:0!important;overflow:hidden!important}
+@keyframes galaxyBrainRotate{0%,100%{transform:rotateY(-13deg) rotateX(5deg) translateY(0) scale(1)}50%{transform:rotateY(13deg) rotateX(-4deg) translateY(-5px) scale(1.015)}}
+@keyframes galaxyCellDrift{0%,100%{opacity:.7;transform:translateZ(0) scale(.9)}50%{opacity:1;transform:translateZ(18px) scale(1.5)}}
+@media(max-width:560px){#owner #amaraGrowth .digital-brain{width:min(84vw,310px)!important;min-width:220px!important}#owner #amaraGrowth .brain-category-legend{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
