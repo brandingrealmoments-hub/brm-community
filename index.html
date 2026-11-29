@@ -148,7 +148,7 @@ label{color:#e3d2ae}
 #listeningRewardCard a,#welcomeCodeCard a{color:#e0c58b}
 #listeningRewardCard label input[type="checkbox"]{accent-color:#d7b56d}
 footer{border-color:#5b482c;color:#b9ad99}
-#communityChart{background:#17130f!important}
+#communityChart{background:#f7f4ec!important}
 @media(max-width:700px){nav{background:#0b0a09ed}}
 
 </style>
@@ -491,7 +491,7 @@ function drawCommunityChart() {
   const max = Math.max(4, Math.ceil(maxValue / 4) * 4);
 
   ctx.font = "12px Arial";
-  ctx.fillStyle = "#c2b7a6";
+  ctx.fillStyle = "#51432f";
 
   for (let i = 0; i <= 4; i++) {
     const y = top + height - (i / 4) * height;
@@ -539,7 +539,7 @@ function drawCommunityChart() {
     ctx.fillStyle = line.color;
     ctx.fillRect(x, y - 10, 12, 12);
 
-    ctx.fillStyle = "#18251f";
+    ctx.fillStyle = "#17130f";
     ctx.fillText(line.name, x + 19, y);
   });
 }
