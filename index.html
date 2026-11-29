@@ -1007,7 +1007,7 @@ body:has(#owner.panel.active) main{
   <div class="amara-simli-setup" id="amaraSimliSetup" aria-label="Amara Simli avatar setup">
   <h2>Amara · Real-time video avatar</h2>
   <p>Amara’s chat and device voice remain available. Simli video is being prepared securely and will activate after the Simli account API key and avatar Face ID are added to Supabase.</p>
-  <p class="setup-note" id="amaraSimliStatus" role="status" aria-live="polite">Simli video setup is pending provider credentials. No LiveAvatar connection remains in this website.</p>
+  <p class="setup-note" id="amaraSimliStatus" role="status" aria-live="polite">Simli video setup is pending provider credentials. The previous avatar provider was removed from this website.</p>
   <p><a href="https://www.simli.com/" target="_blank" rel="noopener">Open Simli to create or choose Amara’s avatar</a></p>
  </div>
 
@@ -3152,7 +3152,7 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
 </script>
 
 <script>
- // Amara's Simli setup status only. LiveAvatar browser SDK removed.
+ // Amara's Simli setup status only. The previous browser SDK was removed.
  const simliStatus=document.getElementById("amaraSimliStatus");
  if(simliStatus)simliStatus.textContent="Simli video is not active yet: secure API credentials and Amara's Simli Face ID are required. Amara's chat and device voice still work.";
 </script>
