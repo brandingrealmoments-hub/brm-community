@@ -1018,6 +1018,7 @@ function ownerHelperBindPresence(){
   input.addEventListener("input",()=>ownerHelperSetAttentive(input.value.trim().length>0));
   input.addEventListener("blur",()=>ownerHelperSetAttentive(false));
 }
+ownerHelperBindPresence();
 function ownerHelperChooseVoice(){
   if(!("speechSynthesis" in window))return null;
   const voices=window.speechSynthesis.getVoices()||[];
