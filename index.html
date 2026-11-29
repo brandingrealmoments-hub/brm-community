@@ -62,6 +62,58 @@ footer{border-color:#5b482c;color:#b9ad99}
 .footer-brand{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#e7d5ad;letter-spacing:.08em}
 .footer-brand img{width:48px;height:48px;object-fit:cover;border:1px solid #9b7842;border-radius:50%}
 @media(max-width:700px){.brand-emblem{width:48px;height:48px}.luxury-emblem{width:92px;height:92px}.community-emblem{width:108px;height:108px}}
+
+/* BRMMONEY COMMUNITY REFRESH — calm, welcoming, mobile-first layout */
+:root{--green:#173f32;--green2:#245744;--lime:#d7b56d;--paper:#f4f2eb;--ink:#202a25;--muted:#68756d;--line:#d8d5c9}
+body{background:#f4f2eb;color:#202a25;font-family:Inter,Arial,Helvetica,sans-serif}
+.notice{background:#173f32;color:#f5e8c8;border:0;padding:10px max(5vw,18px);font-size:11px;letter-spacing:.12em}
+header{max-width:1180px;margin:18px auto 14px;padding:0 22px}
+.brand{color:#173f32;letter-spacing:.08em;font-size:19px}
+.brand-emblem{width:54px;height:54px;border:2px solid #d7b56d;box-shadow:0 3px 12px #173f3220}
+.pill{background:#e7eee8;color:#173f32;border:1px solid #c8d7cc}
+nav{max-width:1180px;padding:0 22px 12px;gap:7px;position:sticky;top:0;z-index:10;background:#f4f2ebee;backdrop-filter:blur(12px)}
+nav button{color:#30483d;border:1px solid transparent;padding:10px 15px;font-size:14px}
+nav button.active{background:#173f32;color:#fff;border-color:#173f32;box-shadow:0 3px 10px #173f3220}
+main{max-width:1180px;padding:8px 22px 54px}
+.hero{background:linear-gradient(125deg,#173f32,#245744);border:0;border-radius:26px;box-shadow:0 16px 40px #173f3220}
+.hero>div{padding:clamp(25px,4vw,46px)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.04;font-weight:650;letter-spacing:-.035em}
+.hero p{color:#e1e9e2;line-height:1.7}
+.wallet{background:#102f26;border-left:1px solid #ffffff24}
+.balance{font-size:clamp(46px,6vw,64px);font-weight:700;letter-spacing:-.04em}
+.eyebrow{font-size:10px;letter-spacing:.2em}
+.card{background:#fff;border:1px solid #e4e1d7;border-radius:20px;box-shadow:0 8px 26px #18271e0b;padding:clamp(20px,3vw,28px);color:#202a25}
+.card p,.card .muted{color:#68756d}
+h1,h2,h3{color:#173f32;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px)}
+.grid{gap:18px;margin-top:20px}
+.steps div{border-color:#d8d5c9;color:#173f32}
+.steps small{color:#68756d}
+.activity{border-color:#e7e5dd}
+.btn{background:#d7b56d;color:#17271f;border-radius:12px;padding:13px 18px;box-shadow:none;transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn.secondary{background:#eaf0eb;color:#173f32;border:1px solid #cddbd1}
+input,select,textarea{background:#fff;color:#202a25;border:1px solid #cfd5ce;border-radius:11px;padding:13px}
+input:focus,select:focus,textarea:focus{outline:3px solid #d7b56d55;border-color:#9c7a3e}
+label{color:#294538;font-size:14px}
+.tag{background:#eaf0eb;color:#173f32;border:1px solid #cddbd1}
+#memberMessage{padding:14px 16px;border-radius:12px;background:#edf3ee;border:1px solid #cfddd1;color:#173f32;font-weight:650;min-height:48px}
+#memberStatus{padding:10px 13px;border-left:3px solid #d7b56d;background:#f8f6ef;border-radius:0 9px 9px 0;color:#44584c}
+#listeningRewardCard,#welcomeCodeCard{background:#f7f8f4!important;border-color:#e1e7df}
+#marketplaceOrderBreakdown{background:#f7f8f4!important}
+footer{max-width:1136px;color:#68756d;border-color:#d8d5c9}
+@media(max-width:700px){
+ header{margin:14px auto 8px;padding:0 16px}
+ nav{padding:0 16px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ nav button{white-space:nowrap;padding:10px 13px;font-size:13px}
+ main{padding:6px 16px 40px}
+ .hero{grid-template-columns:1fr}
+ .wallet{border-left:0;border-top:1px solid #ffffff24;min-height:190px}
+ .hero>div{padding:25px}
+ .grid{grid-template-columns:1fr}
+ .support-choice{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -224,7 +276,7 @@ footer{border-color:#5b482c;color:#b9ad99}
       <button class="btn" id="redeemWelcomeCodeButton" type="button">Redeem $5 welcome reward</button>
       <p id="welcomeRewardCodeMessage" class="muted" aria-live="polite">Sign in and enter the code when you are ready. No payment is required.</p>
     </div>
-    <p id="memberMessage" class="muted" aria-live="polite">
+    <p id="memberMessage" class="muted" role="status" aria-live="polite" aria-atomic="true">
       Your account will be protected by Supabase authentication.
     </p>
     <p id="memberStatus" class="muted">You are not signed in.</p>
@@ -954,7 +1006,7 @@ await checkReturnedCreditPurchase(user);
     if (checkoutStatus) checkoutStatus.textContent = "Sign in to purchase BRM credits.";
     if (checkoutReturnRequested) checkoutStatus.textContent = "Square returned you to BRMMONEY. Sign in to verify whether your payment was confirmed. Credits are added only after Square confirmation.";
     document.getElementById("ownerTab").hidden = true;
-    memberStatus.textContent = "You are not signed in.";
+    memberStatus.textContent = "Signed out · Sign in to view your wallet and transactions.";
     signOutButton.hidden = true;
   }
 }
@@ -977,13 +1029,16 @@ document.getElementById("memberSignUp")
   });
 
   if (error) {
-    memberMessage.textContent = error.message;
+    const detail = String(error.message || "").toLowerCase();
+    memberMessage.textContent = detail.includes("already registered") || detail.includes("already been registered")
+      ? "An account with this email may already exist. Please use Sign In or Forgot Password."
+      : "We couldn't create your account. " + error.message;
     return;
   }
 
   memberMessage.textContent = data.session
-    ? "Your account has been created and you are signed in!"
-    : "Account created! Check your email, then sign in to claim your welcome reward.";
+    ? "Success — your BRMMONEY account is ready and you are signed in."
+    : "Account created successfully! Check your inbox for the email confirmation link, then return here and sign in.";
 
   updateMemberStatus(data.user);
 
@@ -1006,11 +1061,14 @@ document.getElementById("memberSignIn").addEventListener("click", async () => {
   });
 
   if (error) {
-    memberMessage.textContent = error.message;
+    const detail = String(error.message || "").toLowerCase();
+    memberMessage.textContent = detail.includes("invalid login credentials")
+      ? "We couldn't sign you in. Check your email and password, then try again. If needed, use Forgot Password."
+      : "Sign-in didn't complete. " + error.message;
     return;
   }
 
-  memberMessage.textContent = "Welcome to BRMMONEY Community!";
+  memberMessage.textContent = "Welcome back! You are signed in successfully.";
   updateMemberStatus(data.user);
 
 });
@@ -1044,7 +1102,7 @@ document.getElementById("memberSignOut").addEventListener("click", async () => {
     return;
   }
 
-  memberMessage.textContent = "You have signed out.";
+  memberMessage.textContent = "You have signed out successfully. Your wallet is no longer open on this device.";
   updateMemberStatus(null);
 });
 
