@@ -815,6 +815,21 @@ body:has(#owner.panel.active) main{
 }
 @keyframes amaraLightShift{0%,100%{filter:brightness(1)}50%{filter:brightness(1.06) contrast(1.015)}}
 @media(prefers-reduced-motion:reduce){.owner-assistant-portrait:not([hidden]) .owner-helper-photo{animation:none!important}}
+
+/* Amara true live-avatar streaming card */
+.amara-live-video-card{width:min(100%,900px);margin:20px auto;padding:16px;border:1px solid #6b4f91;border-radius:18px;background:linear-gradient(145deg,rgba(16,12,25,.95),rgba(5,5,10,.96));box-shadow:0 18px 42px rgba(0,0,0,.45);color:#eee}
+.amara-live-video-card[hidden]{display:none!important}
+.amara-live-video-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#050408;border-radius:14px;overflow:hidden}
+#amaraLiveVideo{display:block;width:100%;height:100%;object-fit:contain;background:#050408}
+.amara-live-overlay{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;border-radius:999px;background:rgba(0,0,0,.65);padding:7px 11px;font-size:12px;letter-spacing:.08em}
+.amara-live-dot{width:9px;height:9px;border-radius:50%;background:#888;box-shadow:0 0 8px currentColor}
+.amara-live-video-card[data-connected="true"] .amara-live-dot{background:#f34a67;color:#f34a67;animation:amaraLiveBlink 1.3s ease-in-out infinite}
+.amara-live-controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.amara-live-controls button:disabled{opacity:.45;cursor:not-allowed}
+#amaraLiveStatus{text-align:center;margin:10px 0 0;font-size:13px}
+@keyframes amaraLiveBlink{50%{opacity:.35}}
+@media(max-width:700px){.amara-live-video-card{padding:10px;margin:12px auto}.amara-live-video-wrap{aspect-ratio:3/4}}
+
 </style>
 </head>
 <body>
@@ -998,7 +1013,12 @@ body:has(#owner.panel.active) main{
 </section>
 <section id="owner" class="panel">
   <div class="card">
-    <div class="owner-assistant-portrait" hidden role="group" aria-label="Amara, your AI learning companion">
+    <div class="amara-live-video-card" id="amaraLiveVideoCard" hidden aria-label="Amara live video avatar">
+  <div class="amara-live-video-wrap"><video id="amaraLiveVideo" autoplay playsinline></video><div class="amara-live-overlay"><span class="amara-live-dot"></span><span id="amaraLiveBadge">LIVE AVATAR</span></div></div>
+  <div class="amara-live-controls"><button type="button" class="btn" id="amaraStartLive">▶ Start Live Video Conversation</button><button type="button" class="btn secondary" id="amaraStopLive" disabled>■ End Call</button></div>
+  <p id="amaraLiveStatus" class="muted" aria-live="polite">Real-time avatar connection — sandbox preview.</p>
+</div>
+<div class="owner-assistant-portrait" hidden role="group" aria-label="Amara, your AI learning companion">
   <div class="amara-avatar-frame"><img class="owner-helper-photo" src="assets/owner-helper.jpg" alt="Amara, a friendly woman shown from the waist up" /><span class="amara-mouth" aria-hidden="true"></span></div>
   <div class="owner-assistant-caption"><strong>Amara · Your Learning Companion</strong><span class="owner-helper-greeting">Hello! I’m Amara. I’m here to listen, learn, and help you grow.</span><span class="owner-helper-status" id="ownerHelperStatus" aria-live="polite">Ready when you are.</span><span class="amara-presence-note">Voice is spoken by your device; portrait motion is visual only.</span></div>
   <div class="owner-helper-chat" id="ownerHelperChat">
@@ -3137,5 +3157,47 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
  });
 })();
 </script>
+
+<script type="module">
+// Amara LiveAvatar real-stream session: token is minted by owner-protected Supabase Edge Function.
+let amaraLiveSession=null;
+const liveCard=document.getElementById("amaraLiveVideoCard");
+const liveVideo=document.getElementById("amaraLiveVideo");
+const liveStatus=document.getElementById("amaraLiveStatus");
+const liveStart=document.getElementById("amaraStartLive");
+const liveStop=document.getElementById("amaraStopLive");
+async function amaraStartLiveCall(){
+  if(amaraLiveSession)return;
+  liveCard.hidden=false;liveStart.disabled=true;liveStatus.textContent="Requesting secure avatar session…";
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("amara-liveavatar-token");
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    if(!data?.session_token)throw new Error("No live session token returned by the server.");
+    liveStatus.textContent="Loading video avatar and microphone…";
+    const sdk=await import("https://esm.sh/@heygen/liveavatar-web-sdk@latest?bundle");
+    const session=new sdk.LiveAvatarSession(data.session_token,{autoKeepAlive:true});
+    amaraLiveSession=session;
+    await session.start();
+    session.attach(liveVideo);
+    liveCard.dataset.connected="true";liveStatus.textContent="Connected — Amara is live. Speak naturally; microphone is active.";
+    liveStop.disabled=false;
+  }catch(err){
+    console.error("Amara live avatar startup error",err);
+    const msg=err?.message||String(err);
+    liveStatus.textContent=msg.includes("LIVEAVATAR_API_KEY")||msg.includes("503")?"LiveAvatar account setup is waiting for its API key and context configuration.":"Could not start the live avatar: "+msg;
+    if(amaraLiveSession){try{await amaraLiveSession.stop()}catch{};amaraLiveSession=null}
+  }finally{liveStart.disabled=!!amaraLiveSession;}
+}
+async function amaraStopLiveCall(){
+  liveStop.disabled=true;liveStatus.textContent="Ending avatar session…";
+  try{if(amaraLiveSession)await amaraLiveSession.stop()}catch(e){console.warn("Amara session stop",e)}
+  amaraLiveSession=null;liveCard.dataset.connected="false";liveVideo.srcObject=null;
+  liveStatus.textContent="Call ended.";liveStart.disabled=false;
+}
+liveStart?.addEventListener("click",amaraStartLiveCall);
+liveStop?.addEventListener("click",amaraStopLiveCall);
+</script>
+
 </body>
 </html>
