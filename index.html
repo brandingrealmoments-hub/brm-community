@@ -859,7 +859,17 @@ body:has(#owner.panel.active) main{
   <div class="category-visual"><img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80" alt="Earn through participation" loading="lazy"><div class="category-visual-caption">Earn through participation</div>
   <div class="video-promo card"><div class="video-promo-copy"><span class="eyebrow">VIDEO SPOTLIGHT</span><h2>Earn BRM TOKEN</h2><p>Watch how community rewards, daily activities and challenges work</p></div><a class="video-promo-link" href="https://youtu.be/qhhP1UwRITQ?si=2SHlUgOiUncIKzjU" target="_blank" rel="noopener noreferrer" aria-label="Find Earn BRM TOKEN videos on YouTube"><span class="video-play" aria-hidden="true">▶</span><span>Explore videos</span></a></div></div>
 
-  <div class="card brm-video-card" style="margin:18px 0"><div class="eyebrow">WATCH · EARNING IDEAS</div><h2>Content Rewards for Beginners</h2><div style="position:relative;width:100%;padding-top:56.25%;overflow:hidden;border-radius:14px;background:#101814"><iframe src="https://www.youtube-nocookie.com/embed/imM8S2GYJcE?rel=0" title="Content Rewards tutorial for beginners" loading="lazy" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p class="muted">Third-party beginner tutorial. Earnings vary and are not guaranteed; this is informational, not a BRMMONEY reward promise.</p></div>
+  <div class="card" id="earnLeaderboard" style="margin:18px 0">
+<div class="eyebrow">MONTHLY COMMUNITY LEADERBOARD</div><h2>Climb the leaderboard</h2>
+<p class="muted">Your ranking is based on BRM TOKEN earned through approved rewards this month—not tokens purchased. Top 20 members are displayed.</p>
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4em">🥇</div><b>1st Place</b><h3>$10 BRM TOKEN</h3><small>100 tokens</small></div>
+<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4em">🥈</div><b>2nd Place</b><h3>$5 BRM TOKEN</h3><small>50 tokens</small></div>
+<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4em">🥉</div><b>3rd Place</b><h3>$1 BRM TOKEN</h3><small>10 tokens</small></div>
+</div>
+<p id="leaderboardStatus" class="muted" aria-live="polite">Loading monthly rankings…</p>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:8px;text-align:left">Rank</th><th style="padding:8px;text-align:left">Member</th><th style="padding:8px;text-align:right">Earned this month</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="3" style="padding:10px;text-align:center">Loading leaderboard…</td></tr></tbody></table></div>
+<p class="muted">Monthly winners are confirmed after the month closes. Rewards are issued after owner verification. Member labels are anonymous.</div>
 <div class="hero"><div><div class="eyebrow">COMMUNITY PARTICIPATION</div><h1>Earn BRM TOKEN<br>by being here.</h1><p>Free activities are planned so members can build reward credits through participation—no purchase required.</div><div class="wallet"><div class="eyebrow">REWARDS PROGRAM</div><h2>Free to participate</h2><p>Rewards will be issued only after activities are verified by the secure reward system.</p></div></div>
   <div class="grid">
     <div class="card"><h2>Daily check-in</h2><p>Visit once a day to claim a daily participation reward.</p><span class="tag">Planned · 5 BRM TOKEN</span></div>
@@ -3253,5 +3263,37 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
  if(simliStatus)simliStatus.textContent="Simli video is not active yet: secure API credentials and Amara's Simli Face ID are required. Amara's chat and device voice still work.";
 </script>
 
+<script>
+(function(){
+  async function loadEarnLeaderboard(){
+    const rows=document.getElementById('leaderboardRows');
+    const status=document.getElementById('leaderboardStatus');
+    if(!rows||!status)return;
+    if(!window.supabaseClient){status.textContent='Leaderboard connection is not available yet.';return;}
+    try{
+      const {data,error}=await window.supabaseClient.rpc('community_earnings_leaderboard');
+      if(error)throw error;
+      if(!data||!data.length){
+        rows.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center">No earned rewards recorded this month yet. Be the first to climb!</td></tr>';
+        status.textContent='Monthly leaderboard · Top 20';return;
+      }
+      rows.innerHTML='';
+      data.slice(0,20).forEach(item=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML='<td style="padding:9px;border-bottom:1px solid #333">'+item.rank+'</td><td style="padding:9px;border-bottom:1px solid #333"></td><td style="padding:9px;text-align:right;border-bottom:1px solid #333"></td>';
+        tr.children[1].textContent=item.member_label;
+        tr.children[2].textContent=Number(item.tokens_earned||0).toLocaleString()+' BRM TOKEN';
+        rows.appendChild(tr);
+      });
+      status.textContent='Live monthly standings · '+data.length+' member'+(data.length===1?'':'s')+' ranked';
+    }catch(e){
+      status.textContent='Leaderboard could not load right now.';
+      rows.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center">Unable to load rankings. Please refresh later.</td></tr>';
+    }
+  }
+  document.addEventListener('DOMContentLoaded',loadEarnLeaderboard);
+  window.loadEarnLeaderboard=loadEarnLeaderboard;
+})();
+</script>
 </body>
 </html>
