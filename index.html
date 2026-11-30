@@ -1636,6 +1636,38 @@ async function startBRMCheckout() {
     button.disabled = false;
   }
 }
+async function startBRMDonationCheckout() {
+  const status = document.getElementById("donationCheckoutStatus");
+  const button = document.getElementById("communityDonateButton");
+  if (button) button.disabled = true;
+  if (status) status.textContent = "Preparing secure Square checkout...";
+  try {
+    let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    let session = sessionData?.session;
+    if (!session) {
+      const refreshed = await supabaseClient.auth.refreshSession();
+      if (!refreshed.error) session = refreshed.data?.session || null;
+    }
+    if (!session) {
+      if (status) status.textContent = "Please sign in to continue.";
+      showTab("member");
+      return;
+    }
+    const { data, error } = await supabaseClient.functions.invoke("create-brm-donation", {
+      body: { amount_cents: 500 },
+      headers: { Authorization: "Bearer " + session.access_token }
+    });
+    if (error) throw error;
+    if (!data?.checkout_url || !data.checkout_url.startsWith("https://")) throw new Error(data?.error || "Square checkout link missing.");
+    if (status) status.textContent = "Opening Square checkout...";
+    window.location.assign(data.checkout_url);
+  } catch (error) {
+    if (status) status.textContent = error?.message || "Checkout could not be started.";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 async function startCreatorTipCheckout(amountCents) {
   const status = document.getElementById("creatorTipStatus");
   document.querySelectorAll(".creator-tip-button").forEach(b => b.disabled = true);
