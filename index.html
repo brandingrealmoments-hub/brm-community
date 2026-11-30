@@ -821,7 +821,13 @@ body:has(#owner.panel.active) main{
  .amara-simli-setup p{line-height:1.6}
  .amara-simli-setup .setup-note{border-left:3px solid #d7b56d;padding:10px 13px;background:#19170f;color:#e8d6ad}
  .amara-simli-setup a{color:#d7b56d;font-weight:700}
-\n/* BRMMONEY Earn Center + Member Support additions */\n#earn .hero,#membermoney .hero{margin-bottom:20px}#earn .tag,#membermoney .tag{display:inline-block;margin-top:8px}#earn .card p,#membermoney .card p{line-height:1.65}@media(max-width:700px){#earn .hero,#membermoney .hero{grid-template-columns:1fr}}\n</style>
+\n/* BRMMONEY Earn Center + Member Support additions */\n#earn .hero,#membermoney .hero{margin-bottom:20px}#earn .tag,#membermoney .tag{display:inline-block;margin-top:8px}#earn .card p,#membermoney .card p{line-height:1.65}@media(max-width:700px){#earn .hero,#membermoney .hero{grid-template-columns:1fr}}\n
+/* Category photo banners added for visual energy and richer category browsing */
+.category-visual{position:relative;overflow:hidden;border-radius:22px;margin:0 0 22px;border:1px solid #80663a;min-height:180px;max-height:310px;background:#17130e}
+.category-visual img{display:block;width:100%;height:clamp(180px,28vw,310px);object-fit:cover;filter:saturate(1.05)}
+.category-visual-caption{position:absolute;inset:auto 0 0;padding:28px 24px 18px;background:linear-gradient(transparent,rgba(7,7,5,.82));color:#f2e5c7;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(12px,2vw,17px)}
+@media(max-width:600px){.category-visual{margin-bottom:16px;border-radius:16px}.category-visual img{height:190px}}
+</style>
 </style></head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -833,6 +839,8 @@ body:has(#owner.panel.active) main{
 </nav>
 <main>
 <section id="support" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80" alt="Creator support · community growth" loading="lazy"><div class="category-visual-caption">Creator support · community growth</div></div>
+
   <div class="card" style="max-width:760px;margin:28px auto;text-align:center">
     <div class="eyebrow">WELCOME TO BRMMONEY COMMUNITY</div>
     <h1>Choose your welcome reward</h1>
@@ -846,6 +854,8 @@ body:has(#owner.panel.active) main{
   </div>
 </section>
 <section id="earn" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80" alt="Earn through participation" loading="lazy"><div class="category-visual-caption">Earn through participation</div></div>
+
   <div class="hero"><div><div class="eyebrow">COMMUNITY PARTICIPATION</div><h1>Earn BRM<br>by being here.</h1><p>Free activities are planned so members can build reward credits through participation—no purchase required.</div><div class="wallet"><div class="eyebrow">REWARDS PROGRAM</div><h2>Free to participate</h2><p>Rewards will be issued only after activities are verified by the secure reward system.</p></div></div>
   <div class="grid">
     <div class="card"><h2>Daily check-in</h2><p>Visit once a day to claim a daily participation reward.</p><span class="tag">Planned · 5 BRM</span></div>
@@ -858,12 +868,16 @@ body:has(#owner.panel.active) main{
   <div class="card" style="margin-top:18px"><h2>Earn responsibly</h2><p>Rewards are non-cash BRM credits. Activities will have daily caps, one-time claim controls, and server-side verification to prevent duplicate or fraudulent claims.</p><p class="muted">These activities are being prepared. Only the existing listening challenge and welcome rewards are currently active; other activities will not issue credits until connected.</p><button class="btn secondary" onclick="showTab('market')">Spend BRM in Marketplace →</button></div>
 </section>
 <section id="wallet" class="panel active">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=1200&q=80" alt="Your BRM wallet" loading="lazy"><div class="category-visual-caption">Your BRM wallet</div></div>
+
 <div class="hero"><div><div class="eyebrow">YOUR COMMUNITY. YOUR CREDITS.</div><img class="luxury-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><h1>A little credit.<br>A world of possibility.</h1><p>Buy BRM credits. Discover eligible products. Keep every transaction in one place.</p><button class="btn" onclick="showTab('market')">Buy BRM credits →</button></div>
 <div class="wallet"><div><div class="eyebrow">YOUR BRM WALLET</div><div class="balance" id="balance">0 <span>BRM</span></div><p id="dollar">$0.00 toward eligible products</p></div><p class="muted">Not transferable · No cash exchange, except as required by law</p></div></div>
 <div class="grid"><div class="card"><div class="eyebrow">ONE SIMPLE PACKAGE</div><h2>$5.00 USD = 50 BRM</h2><p class="muted">Redemption value: 1 BRM = $0.10 USD. Credits are issued only after a successful payment is confirmed.</p><div class="steps"><div>01 / Purchase<small>Secure Square-hosted checkout.</small></div><div>02 / Confirm<small>Verified payment, issued once.</small></div><div>03 / Redeem<small>Eligible marketplace products only.</small></div></div></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Latest activity</h2><button class="btn secondary" onclick="showTab('transactions')">View all</button></div><p class="muted">Your recent wallet activity will appear here after you sign in.</p></div></div>
 </section>
-<section id="market" class="panel"><div class="card"><div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Shop with BRM.</h1><p class="muted">Live approved products from your Square catalog. BRM credits are reserved during checkout and deducted only after Square confirms payment.</p>
+<section id="market" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80" alt="Marketplace · discover products" loading="lazy"><div class="category-visual-caption">Marketplace · discover products</div></div>
+<div class="card"><div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Shop with BRM.</h1><p class="muted">Live approved products from your Square catalog. BRM credits are reserved during checkout and deducted only after Square confirms payment.</p>
 <button class="btn secondary" id="loadMarketplaceButton" type="button">Load approved products</button>
 <p id="marketplaceStatus" class="muted" aria-live="polite">Sign in to view approved products.</p>
 <div id="marketplaceProducts"></div></div>
@@ -892,6 +906,8 @@ body:has(#owner.panel.active) main{
 </div>
 <div class="card" style="margin-top:20px"><h2>One simple package</h2><p>$5.00 USD = 50 BRM</p><button class="btn" id="marketBuyCreditsButton" onclick="startBRMCheckout()">Buy 50 BRM for $5.00</button><p id="checkoutStatus" class="muted" aria-live="polite">Sign in to purchase BRM credits.</p></div></section>
 <section id="transactions" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80" alt="Your transaction activity" loading="lazy"><div class="category-visual-caption">Your transaction activity</div></div>
+
   <div class="card">
     <div class="eyebrow">WALLET RECORD</div>
     <h1>Transactions</h1>
@@ -905,6 +921,8 @@ body:has(#owner.panel.active) main{
   </div>
 </section>
 <section id="membermoney" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80" alt="Member support · perks" loading="lazy"><div class="category-visual-caption">Member support · perks</div></div>
+
   <div class="hero"><div><div class="eyebrow">OPTIONAL SUPPORT · REAL DOLLARS</div><h1>Support the community.<br>Help it grow.</h1><p>Free membership and free BRM earning remain available. These optional ways to support are separate from reward credits.</p></div><div class="wallet"><div class="eyebrow">SUPPORTER OPTIONS</div><h2>Join at your own pace</h2><p>No paid upgrade is required to earn BRM or participate in basic community activities.</p></div></div>
   <div class="grid">
     <div class="card"><h2>Supporter Membership</h2><p>Optional monthly support with supporter badge, profile themes, and exclusive extras. Pricing and recurring checkout will be added after payment setup.</p><span class="tag">Coming soon · $3.99 / $7.99 proposed</span></div>
@@ -917,6 +935,8 @@ body:has(#owner.panel.active) main{
   <div class="card" style="margin-top:18px"><h2>Current support payment</h2><p>Community currently has an existing $5 contribution checkout with a 25 BRM thank-you reward, subject to Square payment confirmation. This is not a tax-deductible charitable donation.</p><button class="btn" type="button" onclick="showTab('community')">Go to Community contribution →</button></div>
 </section>
 <section id="community" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80" alt="Community events and connections" loading="lazy"><div class="category-visual-caption">Community events and connections</div></div>
+
   <div class="card">
     <div class="eyebrow">BRMMONEY COMMUNITY NETWORK</div>
     <h1>Community activity</h1>
@@ -969,6 +989,8 @@ body:has(#owner.panel.active) main{
   </div>
 </section>
 <section id="member" class="panel">
+  <div class="category-visual"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80" alt="Welcome to the community" loading="lazy"><div class="category-visual-caption">Welcome to the community</div></div>
+
   <div class="card">
     <div class="eyebrow">BRMMONEY COMMUNITY</div>
     <h1>Member Sign In</h1>
