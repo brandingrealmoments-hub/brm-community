@@ -846,6 +846,11 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 /* FORCE MEMBER WELCOME IMAGE VISIBLE */
 #member .category-visual{display:block!important;visibility:visible!important;opacity:1!important;min-height:190px!important;height:auto!important;max-height:none!important;background:#000!important;}
 #member .category-visual img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;max-height:420px!important;min-height:190px!important;object-fit:contain!important;background:#000!important;filter:none!important;}
+
+/* MEMBER WELCOME IMAGE FINAL DISPLAY FIX */
+#member .member-welcome-visual{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important;padding:18px!important;background:#050505!important;}
+#member .member-welcome-visual img{width:min(100%,480px)!important;height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center center!important;margin:0 auto!important;display:block!important;}
+#member .member-welcome-visual .category-visual-caption{position:static!important;inset:auto!important;width:100%!important;text-align:center!important;background:none!important;padding:12px 8px 4px!important;}
 </style>
 </style></head>
 <body>
@@ -1032,7 +1037,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
   </div>
 </section>
 <section id="member" class="panel active">
-  <div class="category-visual"><img src="assets/community-welcome-small.webp?v=2" alt="Welcome to the community" loading="eager" width="480" height="480"><div class="category-visual-caption">Welcome to the community</div>
+  <div class="category-visual member-welcome-visual"><img src="assets/branding-real-moments-emblem.webp?v=3" alt="Branding Real Moments keys emblem" loading="eager"><div class="category-visual-caption">Welcome to the community</div>
   <div class="video-promo card"><div class="video-promo-copy"><span class="eyebrow">VIDEO SPOTLIGHT</span><h2>Member Sign In</h2><p>Explore community onboarding and member welcome inspiration</p></div><a class="video-promo-link" href="https://youtu.be/qhhP1UwRITQ?si=2SHlUgOiUncIKzjU" target="_blank" rel="noopener noreferrer" aria-label="Find Member Sign In videos on YouTube"><span class="video-play" aria-hidden="true">▶</span><span>Explore videos</span></a></div></div>
 
   <div class="card">
