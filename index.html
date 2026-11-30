@@ -821,13 +821,13 @@ body:has(#owner.panel.active) main{
  .amara-simli-setup p{line-height:1.6}
  .amara-simli-setup .setup-note{border-left:3px solid #d7b56d;padding:10px 13px;background:#19170f;color:#e8d6ad}
  .amara-simli-setup a{color:#d7b56d;font-weight:700}
-</style>
+\n/* BRMMONEY Earn Center + Member Support additions */\n#earn .hero,#membermoney .hero{margin-bottom:20px}#earn .tag,#membermoney .tag{display:inline-block;margin-top:8px}#earn .card p,#membermoney .card p{line-height:1.65}@media(max-width:700px){#earn .hero,#membermoney .hero{grid-template-columns:1fr}}\n</style>
 </style></head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
 <nav aria-label="Main navigation">
-<button class="active" data-tab="wallet">My wallet</button><button data-tab="market">Marketplace</button><button data-tab="transactions">Transactions</button><button data-tab="community">Community</button>
+<button class="active" data-tab="wallet">My wallet</button><button data-tab="earn">Earn BRM</button><button data-tab="membermoney">Member Support</button><button data-tab="market">Marketplace</button><button data-tab="transactions">Transactions</button><button data-tab="community">Community</button>
 <button data-tab="member">Member Sign In</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
@@ -844,6 +844,18 @@ body:has(#owner.panel.active) main{
     </div>
     <p class="muted" style="margin-top:20px">Listening rewards require proof submitted to BRMMONEY and manual approval. YouTube playback cannot be verified automatically.</p>
   </div>
+</section>
+<section id="earn" class="panel">
+  <div class="hero"><div><div class="eyebrow">COMMUNITY PARTICIPATION</div><h1>Earn BRM<br>by being here.</h1><p>Free activities are planned so members can build reward credits through participation—no purchase required.</div><div class="wallet"><div class="eyebrow">REWARDS PROGRAM</div><h2>Free to participate</h2><p>Rewards will be issued only after activities are verified by the secure reward system.</p></div></div>
+  <div class="grid">
+    <div class="card"><h2>Daily check-in</h2><p>Visit once a day to claim a daily participation reward.</p><span class="tag">Planned · 5 BRM</span></div>
+    <div class="card"><h2>Community quiz</h2><p>Complete a quiz and answer correctly to earn credits.</p><span class="tag">Planned · 10 BRM</span></div>
+    <div class="card"><h2>Featured playlist</h2><p>Join music activities with a listening challenge and submit proof.</p><span class="tag">Listening challenge available</span></div>
+    <div class="card"><h2>Community challenges</h2><p>Complete special activities and milestones for bonus rewards.</p><span class="tag">Planned · 25–100 BRM</span></div>
+    <div class="card"><h2>Referrals</h2><p>Invite a new member; referral rewards are planned for a qualifying purchase.</p><span class="tag">Planned · 100 BRM</span></div>
+    <div class="card"><h2>Shopping bonuses</h2><p>Earn additional rewards on eligible purchases when bonus campaigns are active.</p><span class="tag">Planned</span></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2>Earn responsibly</h2><p>Rewards are non-cash BRM credits. Activities will have daily caps, one-time claim controls, and server-side verification to prevent duplicate or fraudulent claims.</p><p class="muted">These activities are being prepared. Only the existing listening challenge and welcome rewards are currently active; other activities will not issue credits until connected.</p><button class="btn secondary" onclick="showTab('market')">Spend BRM in Marketplace →</button></div>
 </section>
 <section id="wallet" class="panel active">
 <div class="hero"><div><div class="eyebrow">YOUR COMMUNITY. YOUR CREDITS.</div><img class="luxury-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><h1>A little credit.<br>A world of possibility.</h1><p>Buy BRM credits. Discover eligible products. Keep every transaction in one place.</p><button class="btn" onclick="showTab('market')">Buy BRM credits →</button></div>
@@ -891,6 +903,18 @@ body:has(#owner.panel.active) main{
 
     <p id="transactionStatus" class="muted"></p>
   </div>
+</section>
+<section id="membermoney" class="panel">
+  <div class="hero"><div><div class="eyebrow">OPTIONAL SUPPORT · REAL DOLLARS</div><h1>Support the community.<br>Help it grow.</h1><p>Free membership and free BRM earning remain available. These optional ways to support are separate from reward credits.</p></div><div class="wallet"><div class="eyebrow">SUPPORTER OPTIONS</div><h2>Join at your own pace</h2><p>No paid upgrade is required to earn BRM or participate in basic community activities.</p></div></div>
+  <div class="grid">
+    <div class="card"><h2>Supporter Membership</h2><p>Optional monthly support with supporter badge, profile themes, and exclusive extras. Pricing and recurring checkout will be added after payment setup.</p><span class="tag">Coming soon · $3.99 / $7.99 proposed</span></div>
+    <div class="card"><h2>Tip the Creator</h2><p>Make a one-time voluntary contribution to support the community. The existing contribution checkout is available in the Community tab.</p><button class="btn" type="button" onclick="showTab('community')">Open Community Support →</button></div>
+    <div class="card"><h2>Digital Shop</h2><p>Downloadable guides, printable collections, wallpapers, templates, and other creator-made products.</p><span class="tag">Coming soon · Product setup required</span></div>
+    <div class="card"><h2>Workshops & Events</h2><p>Optional paid virtual events, classes, workshops, and special experiences.</p><span class="tag">Coming soon · Event checkout required</span></div>
+    <div class="card"><h2>Member Deals & Affiliate Offers</h2><p>Partner products with disclosed tracked links. Commissions may be earned if a partner program is approved.</p><span class="tag">Coming soon · Partner setup required</span></div>
+    <div class="card"><h2>Featured & Sponsored Challenges</h2><p>Brands can pay to sponsor clearly labeled campaigns and community challenges. Sponsorship budgets and reward costs will be tracked.</p><span class="tag">Planned business revenue</span></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2>Current support payment</h2><p>Community currently has an existing $5 contribution checkout with a 25 BRM thank-you reward, subject to Square payment confirmation. This is not a tax-deductible charitable donation.</p><button class="btn" type="button" onclick="showTab('community')">Go to Community contribution →</button></div>
 </section>
 <section id="community" class="panel">
   <div class="card">
