@@ -847,6 +847,39 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 .luxury-emblem{width:min(190px,38vw)!important;height:auto!important;aspect-ratio:5/4!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:0 0 24px rgba(201,166,106,.16)!important;margin-bottom:18px!important}
 .footer-brand img{width:56px!important;height:56px!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important}
 @media(max-width:700px){.brand-emblem{width:58px!important;height:58px!important}.luxury-emblem{width:min(168px,48vw)!important;height:auto!important}}
+
+/* BRMMONEY FIRST-PAGE PREMIUM CLEANUP */
+/* Remove the redundant wallet image caption while keeping the hero and spotlight */
+#wallet .category-visual-caption{display:none!important}
+#wallet .category-visual{border-radius:24px;overflow:hidden;border:1px solid #6b5432;box-shadow:0 18px 42px #0008;margin-bottom:22px;background:#100d08}
+#wallet .category-visual>img{display:block;width:100%;height:clamp(190px,30vw,340px);object-fit:cover;object-position:center 45%;filter:saturate(.82) contrast(1.05)}
+#wallet .video-promo{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:clamp(18px,3vw,28px);border-radius:20px;margin-top:0;background:linear-gradient(135deg,#201810,#100e0b)!important;border-color:#6c5432!important}
+#wallet .video-promo h2{margin:5px 0 8px;font-size:clamp(21px,3vw,29px)}
+#wallet .video-promo p{margin:0;max-width:42ch}
+#wallet .video-promo-link{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;padding:12px 17px;border-radius:999px;background:linear-gradient(135deg,#e8d3a1,#b88c4e);color:#17120a!important;font-weight:800;text-decoration:none;border:1px solid #c6a15d;box-shadow:0 8px 22px #b88c4e28}
+#wallet .hero{border-radius:26px;overflow:hidden;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);align-items:stretch;background:linear-gradient(135deg,#21190f,#0c0b09)!important;border:1px solid #80663a!important;box-shadow:0 20px 52px #0008!important}
+#wallet .hero>div{padding:clamp(22px,4vw,42px)}
+#wallet .luxury-emblem{width:clamp(86px,11vw,126px);height:auto;max-height:112px;object-fit:contain;display:block;margin:0 0 18px;filter:drop-shadow(0 0 12px #c6a15d30)}
+#wallet .hero h1{font-size:clamp(32px,4.7vw,50px);letter-spacing:-.035em;line-height:1.06;margin:15px 0}
+#wallet .hero p{max-width:45ch;line-height:1.65}
+#wallet .hero .btn{font-size:15px;padding:14px 20px}
+#wallet .hero .wallet{border-left:1px solid #6c5432!important;background:radial-gradient(ellipse at 20% 0%,#342514,#17120c 72%)!important;min-height:235px;display:flex;justify-content:center;gap:18px;padding:clamp(22px,4vw,38px)!important}
+#wallet .hero .balance{font-size:clamp(44px,6vw,64px);line-height:1;margin-top:18px}
+#wallet .grid{margin-top:22px;gap:18px}
+#wallet .grid>.card{border-radius:20px}
+nav{gap:6px}
+nav button{padding:10px 13px;font-size:13px;letter-spacing:.01em}
+@media(max-width:700px){
+ #wallet .video-promo{flex-direction:column;align-items:flex-start;gap:16px}
+ #wallet .video-promo-link{align-self:flex-start}
+ #wallet .hero{grid-template-columns:1fr}
+ #wallet .hero .wallet{border-left:0!important;border-top:1px solid #6c5432!important;min-height:190px}
+ #wallet .hero>div{padding:24px}
+ #wallet .luxury-emblem{width:96px;margin-bottom:12px}
+ #wallet .hero h1{font-size:36px}
+ nav{gap:5px}
+ nav button{padding:9px 11px;font-size:12px}
+}
 </style>
 </style></head>
 <body>
