@@ -883,7 +883,12 @@ body:has(#owner.panel.active) main{
 <section id="market" class="panel">
   <div class="category-visual"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80" alt="Marketplace · discover products" loading="lazy"><div class="category-visual-caption">Marketplace · discover products</div>
   <div class="video-promo card"><div class="video-promo-copy"><span class="eyebrow">VIDEO SPOTLIGHT</span><h2>Marketplace</h2><p>Explore product showcases and shopping inspiration</p></div><a class="video-promo-link" href="https://youtu.be/qhhP1UwRITQ?si=2SHlUgOiUncIKzjU" target="_blank" rel="noopener noreferrer" aria-label="Find Marketplace videos on YouTube"><span class="video-play" aria-hidden="true">▶</span><span>Explore videos</span></a></div></div>
-<div class="card brm-video-card" style="margin:18px 0"><div class="eyebrow">WATCH · SHOPPING VIDEO</div><h2>Shopping & product inspiration</h2><div class="brm-video-frame" style="position:relative;width:100%;padding-top:56.25%;overflow:hidden;border-radius:14px;background:#101814"><iframe src="https://www.youtube-nocookie.com/embed/93z9DqfE_ek?rel=0" title="YouTube Creators — YouTube Shopping affiliate program" loading="lazy" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div><p class="muted">Official YouTube Creators overview of product tagging and shopping video features.</p></div>
+<div class="card brm-video-card" style="margin:18px 0" id="tipCreatorCard">
+  <div class="eyebrow">OPTIONAL SUPPORT · SQUARE CHECKOUT</div><h2>Tip the Creator</h2>
+  <p>Choose a one-time tip to support the creator. After Square confirms your payment, BRM thank-you credits are added to your wallet. Tips are separate from Marketplace prices and BRM credit purchases.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px">
+<div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$2.00</div><div class="muted">25 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="200" style="width:100%;margin-top:8px">Tip $2.00</button></div><div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$4.00</div><div class="muted">50 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="400" style="width:100%;margin-top:8px">Tip $4.00</button></div><div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$6.00</div><div class="muted">75 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="600" style="width:100%;margin-top:8px">Tip $6.00</button></div><div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$8.00</div><div class="muted">100 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="800" style="width:100%;margin-top:8px">Tip $8.00</button></div><div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$10.00</div><div class="muted">125 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="1000" style="width:100%;margin-top:8px">Tip $10.00</button></div><div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$15.00</div><div class="muted">188 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="1500" style="width:100%;margin-top:8px">Tip $15.00</button></div><div class="card" style="padding:12px;text-align:center"><div style="font-weight:800;font-size:1.2em">$20.00</div><div class="muted">250 BRM</div><button class="btn creator-tip-button" type="button" data-tip-cents="2000" style="width:100%;margin-top:8px">Tip $20.00</button></div>
+  </div><p class="muted" id="creatorTipStatus" aria-live="polite">Sign in to tip. Payments are processed by Square and sent to the connected Square account.</p></div>
 <div class="card"><div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Shop with BRM.</h1><p class="muted">Live approved products from your Square catalog. BRM credits are reserved during checkout and deducted only after Square confirms payment.</p>
 <button class="btn secondary" id="loadMarketplaceButton" type="button">Load approved products</button>
 <p id="marketplaceStatus" class="muted" aria-live="polite">Sign in to view approved products.</p>
@@ -1631,10 +1636,9 @@ async function startBRMCheckout() {
     button.disabled = false;
   }
 }
-async function startBRMDonationCheckout() {
-  const button = document.getElementById("communityDonateButton");
-  const status = document.getElementById("donationCheckoutStatus");
-  button.disabled = true;
+async function startCreatorTipCheckout(amountCents) {
+  const status = document.getElementById("creatorTipStatus");
+  document.querySelectorAll(".creator-tip-button").forEach(b => b.disabled = true);
   try {
     let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
     if (sessionError) throw sessionError;
@@ -1644,28 +1648,31 @@ async function startBRMDonationCheckout() {
       if (!refreshed.error) session = refreshed.data?.session || null;
     }
     if (!session) {
-      status.textContent = "Please sign in first. No donation checkout has been created.";
-      button.disabled = false;
+      status.textContent = "Please sign in first. No tip checkout has been created.";
       showTab("member");
       return;
     }
-    status.textContent = "Creating your secure $5 Square donation checkout...";
+    const tipDollars = (amountCents / 100).toFixed(2);
+    status.textContent = "Creating secure Square checkout for $" + tipDollars + "...";
     const { data, error } = await supabaseClient.functions.invoke("create-brm-donation", {
-      body: {},
+      body: { amount_cents: amountCents },
       headers: { Authorization: "Bearer " + session.access_token }
     });
     if (error) throw error;
     if (!data?.checkout_url || typeof data.checkout_url !== "string" || !data.checkout_url.startsWith("https://")) {
-      throw new Error(data?.error || "Donation checkout link was not returned.");
+      throw new Error(data?.error || "Tip checkout link was not returned.");
     }
-    status.textContent = "Opening secure Square donation checkout...";
+    status.textContent = "Opening Square checkout. The tip is paid directly to the connected Square account.";
     window.location.assign(data.checkout_url);
   } catch (error) {
-    status.textContent = error?.message || "Donation checkout could not be started. No payment was taken.";
-    button.disabled = false;
+    status.textContent = error?.message || "Tip checkout could not be started. No payment was taken.";
+  } finally {
+    document.querySelectorAll(".creator-tip-button").forEach(b => b.disabled = false);
   }
 }
-
+document.querySelectorAll(".creator-tip-button").forEach(button => {
+  button.addEventListener("click", () => startCreatorTipCheckout(Number(button.dataset.tipCents)));
+});
 document.getElementById("communityDonateButton").addEventListener("click", startBRMDonationCheckout);
 if (new URLSearchParams(window.location.search).get("donation") === "success") {
   document.getElementById("donationCheckoutStatus").textContent =
