@@ -827,6 +827,20 @@ body:has(#owner.panel.active) main{
 .category-visual img{display:block;width:100%;height:clamp(180px,28vw,310px);object-fit:cover;filter:saturate(1.05)}
 .category-visual-caption{position:absolute;inset:auto 0 0;padding:28px 24px 18px;background:linear-gradient(transparent,rgba(7,7,5,.82));color:#f2e5c7;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(12px,2vw,17px)}
 @media(max-width:600px){.category-visual{margin-bottom:16px;border-radius:16px}.category-visual img{height:190px}}
+
+/* LUXURY COMMUNITY BACKDROP — rich layered bronze, champagne, and obsidian */
+body{background-color:#100c08!important;background-image:radial-gradient(ellipse at 12% 4%,rgba(180,127,46,.20),transparent 36%),radial-gradient(ellipse at 90% 22%,rgba(105,69,27,.24),transparent 40%),radial-gradient(ellipse at 48% 100%,rgba(71,48,22,.32),transparent 50%),linear-gradient(145deg,#090806 0%,#1b140c 34%,#100d09 68%,#080807 100%)!important;background-attachment:fixed!important;}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.20;background-image:repeating-linear-gradient(135deg,transparent 0px,transparent 38px,rgba(202,164,98,.08) 39px,transparent 40px),radial-gradient(circle at center,transparent 0%,rgba(0,0,0,.34) 100%);}
+.notice{background:linear-gradient(90deg,#090807,#24190d 48%,#090807)!important;border-bottom:1px solid #9d7742!important;box-shadow:0 3px 22px #0008;}
+header,.brand,.pill,nav,main,footer{position:relative;z-index:1;}
+header{background:linear-gradient(125deg,rgba(24,18,11,.78),rgba(12,10,8,.38),rgba(30,21,12,.7));border:1px solid rgba(199,161,94,.20);border-radius:22px;padding-top:14px!important;padding-bottom:14px!important;box-shadow:0 16px 40px #0005,inset 0 1px rgba(244,219,168,.06);}
+nav{background:linear-gradient(90deg,rgba(10,9,7,.96),rgba(31,23,13,.95),rgba(10,9,7,.96))!important;border:1px solid rgba(190,150,81,.25);border-radius:18px;box-shadow:0 12px 28px #0008,inset 0 1px rgba(239,218,177,.05);}
+nav button{transition:background .2s ease,border-color .2s ease,transform .2s ease;border:1px solid transparent!important;}
+nav button:not(.active):hover{background:linear-gradient(135deg,rgba(181,131,57,.16),rgba(77,54,26,.2));border-color:rgba(195,157,91,.26)!important;}
+.panel{background:transparent!important;}
+.panel .card,.hero,.category-visual,.video-promo{box-shadow:0 18px 42px rgba(0,0,0,.35),inset 0 1px rgba(246,220,170,.04);}
+footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgba(12,10,8,.72));border-top:1px solid rgba(196,155,85,.28)!important;border-radius:16px;}
+@media(max-width:700px){header{background:linear-gradient(135deg,rgba(25,18,11,.9),rgba(10,9,7,.82));}nav{border-radius:0 0 16px 16px;}}
 </style>
 </style></head>
 <body>
