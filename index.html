@@ -3269,7 +3269,7 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
     const rows=document.getElementById('leaderboardRows');
     const status=document.getElementById('leaderboardStatus');
     if(!rows||!status)return;
-    if(!window.supabaseClient){status.textContent='Leaderboard connection is not available yet.';return;}
+    if(typeof supabaseClient === 'undefined'){status.textContent='Leaderboard connection is not available yet.';return;}
     try{
       const {data,error}=await window.supabaseClient.rpc('community_earnings_leaderboard');
       if(error)throw error;
