@@ -2109,23 +2109,7 @@ if (new URLSearchParams(window.location.search).get("donation") === "success") {
     "Thank you for supporting the community. Your 25 BRM TOKEN reward will be added after Square confirms the payment.";
 }
 
-let marketplaceMemberSignedIn = false;
-function showTab(id){
-  if(id==="market"&&!marketplaceMemberSignedIn){
-    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='member'));
-    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='member'));
-    const msg=document.getElementById('memberMessage');
-    if(msg)msg.textContent="Please sign in to your community account to open the Marketplace.";
-    window.scrollTo({top:0,behavior:'smooth'});
-    return;
-  }
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-  if(id==='market')loadMarketplaceProducts();
-  if(id==='community')loadCommunityStats();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='market')loadMarketplaceProducts();if(id==='community')loadCommunityStats();window.scrollTo({top:0,behavior:'smooth'})}
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='market')loadMarketplaceProducts();if(id==='community')loadCommunityStats();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
 // Owner-only BRM TOKEN helper: voice input/output and per-opening greeting.
@@ -2440,7 +2424,7 @@ async function checkReturnedCreditPurchase(user) {
 }
 
 async 214463function updateMemberStatus(user) {
-  marketplaceMemberSignedIn = Boolean(user);ferral(user);
+  loadMyReferralCode(user);
   const signOutButton = document.getElementById("memberSignOut");
   const balanceDisplay = document.getElementById("balance");
   const dollarDisplay = document.getElementById("dollar");
