@@ -1143,6 +1143,14 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
       <button class="btn" id="memberForgotPassword">Forgot Password?</button>
       <button class="btn" id="memberSignOut" hidden>Sign Out</button>
     </div>
+    <div class="card" id="referralCard" hidden style="margin-top:14px;background:#071321;color:#fff;border:1px solid #25cfff">
+      <h3 style="color:#fff">Invite friends · Earn 10 BRM TOKEN</h3>
+      <p style="color:#eaf7ff">Share your personal link. Your friend must create an account and complete a qualifying confirmed purchase. Your reward is issued once.</p>
+      <p><b>Your referral code:</b> <span id="referralCodeDisplay">Loading…</span></p>
+      <p style="overflow-wrap:anywhere"><b>Your referral link:</b> <span id="referralLinkDisplay">Loading…</span></p>
+      <button class="btn" id="copyReferralLinkButton" type="button">Copy referral link</button>
+      <p id="referralStatus" class="muted" aria-live="polite"></p>
+    </div>
 <div id="passwordResetForm" hidden>
   <label for="newMemberPassword">New password</label>
   <input
@@ -1337,6 +1345,78 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
+
+const referralCard = document.getElementById("referralCard");
+const referralCodeDisplay = document.getElementById("referralCodeDisplay");
+const referralLinkDisplay = document.getElementById("referralLinkDisplay");
+const referralStatus = document.getElementById("referralStatus");
+let myReferralCode = null;
+let referralCodeLoadingFor = null;
+let pendingReferralCode = "";
+try {
+  const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
+  if (referralFromUrl && /^[A-F0-9]{6,12}$/i.test(referralFromUrl)) {
+    sessionStorage.setItem("brm_pending_referral", referralFromUrl.toUpperCase());
+  }
+  pendingReferralCode = sessionStorage.getItem("brm_pending_referral") || "";
+} catch {}
+
+async function loadMyReferralCode(user) {
+  if (!user) {
+    referralCard.hidden = true;
+    myReferralCode = null;
+    referralCodeLoadingFor = null;
+    return;
+  }
+  referralCard.hidden = false;
+  if (referralCodeLoadingFor === user.id && myReferralCode) return;
+  referralCodeLoadingFor = user.id;
+  referralStatus.textContent = "Loading your personal referral link…";
+  const { data, error } = await supabaseClient.functions.invoke("brm-referral", {
+    body: { action: "get_code" }
+  });
+  if (error || !data?.success || !data.code) {
+    referralStatus.textContent = "Your referral link could not load yet. Try again after refreshing.";
+    referralCodeLoadingFor = null;
+    return;
+  }
+  myReferralCode = data.code;
+  referralCodeDisplay.textContent = data.code;
+  const link = new URL(window.location.href);
+  link.search = "?ref=" + encodeURIComponent(data.code);
+  link.hash = "";
+  referralLinkDisplay.textContent = link.toString();
+  referralStatus.textContent = "Your referral link is ready to share.";
+}
+
+async function applyPendingReferral(user) {
+  if (!user || !pendingReferralCode) return;
+  const { data, error } = await supabaseClient.functions.invoke("brm-referral", {
+    body: { action: "attribute", code: pendingReferralCode }
+  });
+  if (!error && data?.success) {
+    try { sessionStorage.removeItem("brm_pending_referral"); } catch {}
+    pendingReferralCode = "";
+    if (data.already_attributed) referralStatus.textContent = "This account already has its referral source locked.";
+    else referralStatus.textContent = "Referral successfully applied to your account. Complete a qualifying purchase to trigger your friend's reward.";
+  } else {
+    if (referralStatus) referralStatus.textContent = data?.error || error?.message || "Referral code could not be applied.";
+  }
+}
+
+document.getElementById("copyReferralLinkButton").addEventListener("click", async () => {
+  if (!myReferralCode) { referralStatus.textContent = "Your referral link is not ready yet."; return; }
+  const link = new URL(window.location.href);
+  link.search = "?ref=" + encodeURIComponent(myReferralCode);
+  link.hash = "";
+  try {
+    await navigator.clipboard.writeText(link.toString());
+    referralStatus.textContent = "Referral link copied! Share it with a friend.";
+  } catch {
+    referralStatus.textContent = "Copy is unavailable on this browser. Select and copy the link above.";
+  }
+});
+
 const canvas = document.getElementById("communityChart");
 const ctx = canvas.getContext("2d");
 
@@ -2145,6 +2225,8 @@ async function checkReturnedCreditPurchase(user) {
 }
 
 async function updateMemberStatus(user) {
+  loadMyReferralCode(user);
+  applyPendingReferral(user);
   const signOutButton = document.getElementById("memberSignOut");
   const balanceDisplay = document.getElementById("balance");
   const dollarDisplay = document.getElementById("dollar");
