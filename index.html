@@ -3702,5 +3702,41 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
   },true);
 })();
 </script>
+
+<!-- Member sign-in recovery: bypass a broken legacy click handler and keep login responsive. -->
+<script>
+(function(){
+  document.addEventListener('click', async function(event){
+    const button = event.target.closest('#memberSignIn');
+    if(!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const emailEl = document.getElementById('memberEmail');
+    const passwordEl = document.getElementById('memberPassword');
+    const messageEl = document.getElementById('memberMessage');
+    if(!emailEl || !passwordEl || !messageEl) return;
+    const email = emailEl.value.trim();
+    const password = passwordEl.value;
+    if(!email || !password){ messageEl.textContent = 'Enter your email and password.'; return; }
+    if(!window.supabaseClient){ messageEl.textContent = 'Sign-in service is still loading. Refresh and try again.'; return; }
+    button.disabled = true;
+    messageEl.textContent = 'Signing in...';
+    try {
+      const {data,error} = await window.supabaseClient.auth.signInWithPassword({email,password});
+      if(error){
+        const detail = String(error.message || '').toLowerCase();
+        messageEl.textContent = detail.includes('invalid login credentials')
+          ? 'We couldn\'t sign you in. Check your email and password, then try again. If needed, use Forgot Password.'
+          : 'Sign-in didn\'t complete. ' + error.message;
+        return;
+      }
+      messageEl.textContent = 'Welcome back! You are signed in successfully.';
+      if(typeof updateMemberStatus === 'function') await updateMemberStatus(data.user);
+    } catch(err) {
+      messageEl.textContent = err && err.message ? err.message : 'Sign-in failed. Refresh and try again.';
+    } finally { button.disabled = false; }
+  }, true);
+})();
+</script>
 </body>
 </html>
