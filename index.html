@@ -3720,14 +3720,30 @@ window.handleBrmMemberSignIn = async function(event) {
   const email = emailEl.value.trim();
   const password = passwordEl.value;
   if (!email || !password) { messageEl.textContent = 'Enter your email and password.'; return; }
-  if (!window.brmSupabaseClient || !window.brmSupabaseClient.auth) {
-    messageEl.textContent = 'Sign-in service did not load. Reload the page and try again.';
+  // Resolve the client from either the explicit window reference or the
+  // original top-level Supabase client. This also repairs sessions where the
+  // app initialized Supabase but the window alias was unavailable.
+  let authClient = window.brmSupabaseClient;
+  if (!authClient && typeof supabaseClient !== 'undefined') authClient = supabaseClient;
+  if (!authClient && window.supabase && typeof window.supabase.createClient === 'function') {
+    try {
+      authClient = window.supabase.createClient(
+        "https://xsmmjtbzplxswzaxufqx.supabase.co",
+        "sb_publishable_MJCc4EAAIHkiIzjk2xn1Ng_naRtEoI4"
+      );
+      window.brmSupabaseClient = authClient;
+    } catch (clientError) {
+      console.error('BRMMONEY Supabase client initialization failed:', clientError);
+    }
+  }
+  if (!authClient || !authClient.auth || typeof authClient.auth.signInWithPassword !== 'function') {
+    messageEl.textContent = 'The sign-in connection is unavailable. Refresh the page; if this continues, check the browser connection and try again.';
     return;
   }
   button.disabled = true;
   messageEl.textContent = 'Signing in...';
   try {
-    const result = await window.brmSupabaseClient.auth.signInWithPassword({email, password});
+    const result = await authClient.auth.signInWithPassword({email, password});
     if (result.error) {
       const msg = String(result.error.message || '');
       messageEl.textContent = msg.toLowerCase().includes('invalid login credentials')
