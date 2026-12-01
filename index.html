@@ -1108,28 +1108,16 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #member .member-welcome-spotlight .video-promo-link{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:48px!important;padding:12px 16px!important;background:#087da7!important;color:#fff!important;border-radius:10px!important;font-size:15px!important;font-weight:900!important;text-decoration:none!important;white-space:normal!important;}
 @media(max-width:600px){#member .member-welcome-panel{padding:12px!important;}#member .member-welcome-emblem{max-height:170px!important;}#member .member-welcome-spotlight{flex-direction:column!important;align-items:stretch!important;text-align:center!important;}#member .member-welcome-spotlight .video-promo-link{width:100%!important;box-sizing:border-box!important;}}
 </style>
-<style id="member-cards-compact">
-#member #referralCard,#member #listeningRewardCard,#member #welcomeCodeCard{padding:12px!important;margin:10px 0!important;border-radius:12px!important;}
-#member #referralCard h3,#member #listeningRewardCard h2,#member #welcomeCodeCard h2{font-size:clamp(16px,2vw,20px)!important;margin:5px 0 8px!important;}
-#member #referralCard p,#member #listeningRewardCard p,#member #welcomeCodeCard p{font-size:13px!important;line-height:1.4!important;margin:7px 0!important;}
-#member #listeningRewardCard label,#member #welcomeCodeCard label{font-size:13px!important;margin:6px 0 3px!important;}
-#member #listeningRewardCard textarea,#member #welcomeCodeCard input{padding:8px!important;min-height:unset!important;}
-#member #listeningRewardCard button,#member #welcomeCodeCard button,#member #referralCard button{padding:8px 12px!important;font-size:13px!important;margin:5px 0!important;}
-#member #listeningRewardCard{margin-top:10px!important;}
-#member #welcomeCodeCard{margin-top:10px!important;}
-</style>
-<style id="member-cards-micro-compact">
-#member #referralCard,#member #listeningRewardCard,#member #welcomeCodeCard{padding:7px 9px!important;margin:6px 0!important;border-radius:9px!important;box-shadow:none!important;}
-#member #referralCard h3,#member #listeningRewardCard h2,#member #welcomeCodeCard h2{font-size:15px!important;line-height:1.2!important;margin:2px 0 5px!important;}
-#member #referralCard p,#member #listeningRewardCard p,#member #welcomeCodeCard p{font-size:11px!important;line-height:1.25!important;margin:4px 0!important;}
-#member #listeningRewardCard label,#member #welcomeCodeCard label{font-size:11px!important;line-height:1.2!important;margin:4px 0 2px!important;}
-#member #listeningRewardCard textarea{min-height:48px!important;height:48px!important;padding:5px!important;font-size:12px!important;}
-#member #welcomeCodeCard input{height:34px!important;min-height:34px!important;padding:5px!important;font-size:12px!important;}
-#member #listeningRewardCard button,#member #welcomeCodeCard button,#member #referralCard button{padding:5px 8px!important;font-size:11px!important;min-height:30px!important;margin:3px 0!important;}
-#member #listeningRewardCard a,#member #referralCard a{font-size:11px!important;}
-#member #referralCard{max-width:640px!important;}
-#member #listeningRewardCard,#member #welcomeCodeCard{max-width:720px!important;}
-#member #listeningRewardCard .muted,#member #welcomeCodeCard .muted{opacity:.9!important;}
+<style id="member-collapsed-sections">
+#member #referralCard,#member #listeningRewardCard,#member #welcomeCodeCard{padding:10px 14px!important;margin:8px 0!important;border-radius:12px!important;box-shadow:none!important;}
+#member .member-compact-details>summary{cursor:pointer;list-style:none;font-weight:700;font-size:inherit;line-height:1.4;padding:2px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#member .member-compact-details>summary::-webkit-details-marker{display:none;}
+#member .member-compact-details>summary:after{content:"＋";font-size:1.2em;flex-shrink:0;}
+#member .member-compact-details[open]>summary:after{content:"－";}
+#member .member-compact-details:not([open])>*:not(summary){display:none!important;}
+#member .member-compact-details p{margin:10px 0!important;line-height:1.5!important;font-size:inherit!important;}
+#member .member-compact-details textarea{padding:10px!important;}
+#member .member-compact-details button{padding:9px 14px!important;font-size:inherit!important;}
 </style>
 </head>
 <body>
@@ -1482,13 +1470,14 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
       <button class="btn" id="memberForgotPassword">Forgot Password?</button>
       <button class="btn" id="memberSignOut" hidden>Sign Out</button>
     </div>
-    <div class="card" id="referralCard" hidden style="margin-top:14px;background:#071321;color:#fff;border:1px solid #25cfff">
-      <h3 style="color:#fff">Invite friends · Earn 10 BRM TOKEN</h3>
+    <div class="card member-compact-card" id="referralCard" hidden style="margin-top:14px;background:#071321;color:#fff;border:1px solid #25cfff">
+      <details class="member-compact-details"><summary>Invite friends · Earn 10 BRM TOKEN</summary>
       <p style="color:#eaf7ff">Share your personal link. Your friend must create an account and complete a verified $5 BRM credit purchase. Your 10 BRM TOKEN reward is issued once.</p>
       <p><b>Your referral code:</b> <span id="referralCodeDisplay">Loading…</span></p>
       <p style="overflow-wrap:anywhere"><b>Your referral link:</b> <span id="referralLinkDisplay">Loading…</span></p>
       <button class="btn" id="copyReferralLinkButton" type="button">Copy referral link</button>
       <p id="referralStatus" class="muted" aria-live="polite"></p>
+      </details>
     </div>
 <div id="passwordResetForm" hidden>
   <label for="newMemberPassword">New password</label>
@@ -1501,8 +1490,8 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
   >
   <button class="btn" id="saveNewPassword">Save New Password</button>
 </div>
-    <div class="card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4">
-<h2>Listening challenge · Randomized proof</h2>
+    <div class="card member-compact-card" id="listeningRewardCard" style="margin-top:18px;background:#f7f9f4">
+<details class="member-compact-details"><summary>Listening challenge · Randomized proof</summary>
 <p class="muted">Sign in, start a fresh challenge, then listen to both full tracks. BRMMONEY randomly selects two timestamp-based questions. Challenges expire after 45 minutes, are tied to your account, and can only be submitted once. Answers are manually reviewed; no automatic BRM TOKEN is issued.</p>
 <p><a href="https://youtu.be/qhhP1UwRITQ?si=QTmnBRdE0z_f_sVI" target="_blank" rel="noopener noreferrer">▶ Listen to song 1</a></p>
 <p><a href="https://youtu.be/p1dfhOD7b74?si=UO593UG5qZfmEJpQ" target="_blank" rel="noopener noreferrer">▶ Listen to song 2</a></p>
@@ -1515,14 +1504,16 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 <textarea id="listeningAnswerTwo" rows="3" maxlength="1000" placeholder="Answer the randomized question..." disabled></textarea>
 <button class="btn" id="submitListeningProofButton" type="button" disabled>Submit answers for review</button>
 <p id="listeningProofMessage" class="muted" aria-live="polite">One proof submission per account. Screenshots and checkboxes are not accepted.</p>
+</details>
 </div>
-    <div class="card" id="welcomeCodeCard" style="margin-top:18px;background:#f7f9f4">
-      <h2>Optional $5 welcome reward</h2>
+    <div class="card member-compact-card" id="welcomeCodeCard" style="margin-top:18px;background:#f7f9f4">
+      <details class="member-compact-details"><summary>Optional $5 welcome reward</summary>
       <p class="muted">After creating your free account and confirming your email, sign in and enter the six-digit code provided by BRMMONEY. A valid code adds 50 BRM TOKEN once per member account.</p>
       <label for="welcomeRewardCode">Six-digit reward code</label>
       <input id="welcomeRewardCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6 digits">
       <button class="btn" id="redeemWelcomeCodeButton" type="button">Redeem $5 welcome reward</button>
       <p id="welcomeRewardCodeMessage" class="muted" aria-live="polite">Sign in and enter the code when you are ready. No payment is required.</p>
+      </details>
     </div>
     <p id="memberMessage" class="muted" role="status" aria-live="polite" aria-atomic="true">
       Your account will be protected by Supabase authentication.
