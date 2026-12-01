@@ -948,6 +948,22 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #community .community-stat-card:after{border-color:rgba(60,230,255,.22)!important;box-shadow:0 0 0 24px rgba(0,225,255,.05),0 0 0 50px rgba(0,225,255,.025)!important}
 #community .community-stat-card:hover{border-color:#8af7ff!important;box-shadow:0 0 14px rgba(0,225,255,.32),0 0 28px rgba(0,175,255,.18)!important}
 </style>
+
+<style id="community-donation-stats-compact">
+/* Compact donation and stat panels to free space for future Community sections. */
+#community .community-donation-feature{padding:14px!important;margin:12px 0!important;min-height:0!important}
+#community .community-donation-feature .eyebrow{font-size:10px!important;letter-spacing:.1em!important;margin-bottom:4px!important}
+#community .community-donation-feature h2{font-size:clamp(17px,2.4vw,21px)!important;margin:5px 0!important}
+#community .community-donation-feature p{font-size:11px!important;line-height:1.45!important;margin:5px 0!important}
+#community .community-donation-feature button,#community .community-donation-feature .btn{padding:8px 12px!important;font-size:12px!important;min-height:0!important}
+#community .community-donation-feature #donationCheckoutStatus{font-size:10px!important;margin-top:5px!important}
+#community .community-stat-grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))!important;gap:9px!important;margin:10px 0!important}
+#community .community-stat-card{padding:11px!important;min-height:0!important}
+#community .community-stat-card h3{font-size:10px!important;letter-spacing:.045em!important;margin:0!important}
+#community .community-stat-card h2{font-size:clamp(18px,2.5vw,24px)!important;margin:5px 0 0!important;line-height:1.15!important}
+#community .community-stat-card p{font-size:9px!important;line-height:1.35!important;margin:4px 0 0!important}
+@media(max-width:600px){#community .community-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#community .community-stat-card{padding:9px!important}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
