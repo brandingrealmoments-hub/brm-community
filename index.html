@@ -1094,14 +1094,14 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 
   <!-- Pet photo spotlight is placed at the bottom of the leaderboard page -->
   <div class="card" id="petPhotoRewardCard" style="margin:18px 0;border:2px solid #25cfff;background:linear-gradient(135deg,#071b31,#102e4c);padding:20px">
-  <div class="eyebrow">48-HOUR PET PHOTO SPOTLIGHT</div>
+  <div class="eyebrow">48-HOUR PET PHOTO CONTEST</div>
   <h2 style="color:#fff">Share your pet with the community</h2>
-  <p class="muted">AI checks every upload to confirm it clearly shows a real pet. Non-pet or unclear photos are rejected before checkout. Pay $5.00 through secure Square checkout and receive 10 BRM TOKEN ($1.00 value) after your payment is confirmed. Your approved pet photo appears only in the Community page for 48 hours, then it expires. You can submit another after your 48-hour posting window ends.</p>
-  <ul><li>Pet photos only — JPG, PNG, or WebP.</li><li>Maximum photo size: 8 MB.</li><li>One active pet photo per member at a time.</li><li>Your photo is not displayed in the leaderboard or Marketplace.</li></ul>
+  <p class="muted">AI checks every upload to confirm it clearly shows a real pet. Non-pet or unclear photos are rejected before checkout. Pay $5.00 through secure Square checkout and receive 10 BRM TOKEN ($1.00 value) after payment is confirmed. Ten paid entries from ten different members share one 48-hour clock, starting with the first confirmed payment. Members can like photos, and the photo with the most likes wins 100 BRM TOKEN ($10 value). Photos appear only in the Community page during the contest.</p>
+  <ul><li>Pet photos only — JPG, PNG, or WebP.</li><li>Maximum photo size: 8 MB.</li><li>10 paid slots total — one photo per member per contest.</li><li>Only paid entries fill the public slots; unpaid checkouts do not appear.</li><li>Like photos during the shared 48-hour contest.</li><li>Most likes wins 100 BRM TOKEN ($10 value).</li><li>Your photo is not displayed in the leaderboard or Marketplace.</li></ul>
   <label for="petPhotoFile">Choose your pet photo</label>
   <input id="petPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin:10px 0 16px">
   <button class="btn" id="petPhotoSubmitButton" type="button">Upload photo & continue to $5 checkout</button>
-  <p id="petPhotoCheckoutStatus" class="muted" role="status" aria-live="polite">Sign in to participate. AI pet verification happens before checkout. Your 10-token reward is added only after Square confirms payment.</p>
+  <p id="petPhotoCheckoutStatus" class="muted" role="status" aria-live="polite">Sign in to participate. AI pet verification happens before checkout. Your 10-token entry reward is added only after Square confirms payment.</p>
 </div>
 </section>
 <section id="wallet" class="panel">
@@ -1253,7 +1253,8 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
     <div class="card" id="communityPetPhotoGallery" style="margin:22px 0">
   <div class="eyebrow">COMMUNITY PET SPOTLIGHT</div>
   <h2>Pets in our community</h2>
-  <p class="muted">Member pet photos appear here only and automatically leave the gallery after their 48-hour spotlight ends.</p>
+  <p class="muted">Ten paid entries from ten different members share one 48-hour contest clock. The clock starts with the first confirmed $5 payment. Members can like each photo; the photo with the most likes wins 100 BRM TOKEN ($10 value).</p>
+  <div id="petPhotoContestStatus" class="card" style="margin:14px 0;padding:16px" aria-live="polite">Loading contest status…</div>
   <div id="communityPetPhotoGrid" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
     <p class="muted">Open the Community page to load current pet photos.</p>
   </div>
@@ -2281,26 +2282,73 @@ if (new URLSearchParams(window.location.search).get("donation") === "success") {
 async function loadPetPhotoGallery() {
   const grid = document.getElementById("communityPetPhotoGrid");
   const status = document.getElementById("communityPetPhotoStatus");
+  const contestBox = document.getElementById("petPhotoContestStatus");
   if (!grid) return;
   grid.replaceChildren();
   status.textContent = "Loading current pet photos…";
   try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const member = sessionData?.session?.user || null;
+    if (member) await supabaseClient.rpc("settle_brm_pet_photo_contest").catch(() => {});
+    const { data: contests, error: contestError } = await supabaseClient.from("brm_pet_photo_contests")
+      .select("id,status,starts_at,ends_at,winner_post_id,prize_awarded")
+      .order("created_at", { ascending: false }).limit(1);
+    if (contestError) throw contestError;
+    const contest = contests?.[0] || null;
     const { data, error } = await supabaseClient.from("brm_pet_photo_posts")
-      .select("id,storage_path,expires_at,paid_at")
+      .select("id,storage_path,expires_at,paid_at,contest_id")
       .eq("status", "active").gt("expires_at", new Date().toISOString())
-      .order("paid_at", { ascending: false }).limit(60);
+      .order("paid_at", { ascending: true }).limit(10);
     if (error) throw error;
+    const paidCount = data?.length || 0;
+    if (contestBox) {
+      const endAt = contest?.ends_at ? new Date(contest.ends_at) : null;
+      const left = endAt ? Math.max(0, endAt.getTime() - Date.now()) : 0;
+      const clock = left ? Math.floor(left / 3600000) + "h " + Math.floor((left % 3600000) / 60000) + "m remaining" : "";
+      let headline = contest?.status === "active" && left > 0
+        ? "Contest is live · " + clock
+        : contest?.status === "completed" ? "The latest 48-hour contest has ended." : "Waiting for the first paid entry.";
+      if (contest?.status === "completed" && contest.prize_awarded) headline += " The winner was selected from the highest like count.";
+      contestBox.innerHTML = "";
+      const title = document.createElement("strong");
+      title.textContent = headline;
+      const slots = document.createElement("p");
+      slots.textContent = paidCount + " of 10 paid photo slots filled";
+      const track = document.createElement("div");
+      track.style.cssText = "height:10px;background:#51452f;border-radius:20px;overflow:hidden";
+      const fill = document.createElement("div");
+      fill.style.cssText = "height:100%;width:" + (paidCount * 10) + "%;background:#d7b56d";
+      track.appendChild(fill);
+      const prize = document.createElement("p");
+      prize.textContent = "Grand prize: 100 BRM TOKEN ($10 value) for the most-liked photo.";
+      contestBox.append(title, slots, track, prize);
+      if (contest?.status === "active" && left > 0) {
+        const expiry = document.createElement("small");
+        expiry.className = "muted";
+        expiry.textContent = "Shared contest ends " + endAt.toLocaleString();
+        contestBox.appendChild(expiry);
+      }
+    }
     if (!data?.length) {
       const empty = document.createElement("p");
       empty.className = "muted";
-      empty.textContent = "No active pet photos right now. Members can add a new spotlight from Climb the Leaderboards.";
+      empty.textContent = "No paid pet photos yet. The ten slots fill only after members complete the $5 Square payment.";
       grid.appendChild(empty);
-      status.textContent = "";
+      status.textContent = "0 of 10 paid slots filled.";
       return;
     }
     for (const post of data) {
       const { data: signed, error: imageError } = await supabaseClient.storage.from("pet-photos").createSignedUrl(post.storage_path, 3600);
       if (imageError || !signed?.signedUrl) continue;
+      const { count: likeCount, error: likeCountError } = await supabaseClient.from("brm_pet_photo_likes")
+        .select("id", { count: "exact", head: true }).eq("post_id", post.id);
+      if (likeCountError) throw likeCountError;
+      let liked = false;
+      if (member) {
+        const { data: myLike } = await supabaseClient.from("brm_pet_photo_likes")
+          .select("id").eq("post_id", post.id).eq("user_id", member.id).maybeSingle();
+        liked = !!myLike;
+      }
       const card = document.createElement("article");
       card.className = "card";
       const img = document.createElement("img");
@@ -2310,15 +2358,43 @@ async function loadPetPhotoGallery() {
       img.style.cssText = "width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px";
       const caption = document.createElement("p");
       caption.textContent = "Community pet spotlight";
+      const votes = document.createElement("p");
+      votes.className = "muted";
+      votes.textContent = (likeCount || 0) + " likes";
+      const likeButton = document.createElement("button");
+      likeButton.type = "button";
+      likeButton.className = "btn";
+      likeButton.textContent = liked ? "♥ Liked" : "♡ Like this photo";
+      likeButton.disabled = !member;
+      if (!member) likeButton.title = "Sign in to like a pet photo";
+      likeButton.addEventListener("click", async () => {
+        likeButton.disabled = true;
+        try {
+          if (liked) {
+            const { error: unlikeError } = await supabaseClient.from("brm_pet_photo_likes")
+              .delete().eq("post_id", post.id).eq("user_id", member.id);
+            if (unlikeError) throw unlikeError;
+          } else {
+            const { error: addLikeError } = await supabaseClient.from("brm_pet_photo_likes")
+              .insert({ post_id: post.id, user_id: member.id });
+            if (addLikeError && addLikeError.code !== "23505") throw addLikeError;
+          }
+          await loadPetPhotoGallery();
+        } catch (e) {
+          likeButton.disabled = false;
+          status.textContent = e?.message || "Your like could not be saved.";
+        }
+      });
       const expiry = document.createElement("small");
       expiry.className = "muted";
-      expiry.textContent = "Spotlight ends " + new Date(post.expires_at).toLocaleString();
-      card.append(img, caption, expiry);
+      expiry.textContent = "Contest ends " + new Date(post.expires_at).toLocaleString();
+      card.append(img, caption, votes, likeButton, expiry);
       grid.appendChild(card);
     }
-    status.textContent = grid.children.length + " active pet photo(s).";
+    status.textContent = paidCount + " of 10 paid photo slots filled. Sign in to like photos.";
   } catch (error) {
-    status.textContent = "Pet photos could not be loaded. Please sign in and try again.";
+    status.textContent = "Pet contest could not be loaded. Please refresh and try again.";
+    if (contestBox) contestBox.textContent = error?.message || "Contest status is temporarily unavailable.";
   }
 }
 
