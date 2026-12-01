@@ -896,7 +896,16 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #member .member-welcome-visual img{width:min(100%,480px)!important;height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center center!important;margin:0 auto!important;display:block!important;}
 #member .member-welcome-visual .category-visual-caption{position:static!important;inset:auto!important;width:100%!important;text-align:center!important;background:none!important;padding:12px 8px 4px!important;}
 </style>
-</style></head>
+</style><style id="community-welcome-design">
+#community>.category-visual{border-radius:24px;overflow:hidden;margin-bottom:20px;box-shadow:0 15px 38px #0005}#community>.category-visual>img{height:230px;object-fit:cover;width:100%;filter:brightness(.72) saturate(.9)}#community .category-visual-caption{padding:10px 16px;color:#e5d1a6;background:#20170f;letter-spacing:.12em;font-size:12px}
+#community>.card{background:radial-gradient(circle at 100% 0,#3a2b1a,#211910 42%,#15120e)!important;border:1px solid #80663a!important;border-radius:24px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 42px #0005}
+#community .community-donation-feature{position:relative;overflow:hidden;background:linear-gradient(120deg,#3a2b1a,#211910 60%,#18231a)!important;border:1px solid #a17b43!important;border-radius:22px!important;padding:clamp(18px,3vw,28px)!important;box-shadow:0 12px 30px #0005!important}#community .community-donation-feature:after{content:"";position:absolute;right:-45px;top:-55px;width:210px;height:210px;border-radius:50%;border:1px solid #d8bd8240;box-shadow:0 0 0 24px #d8bd8210,0 0 0 50px #d8bd8208;pointer-events:none}#community .community-donation-feature h2{color:#f2e3c3}#community .community-donation-feature p{color:#d4c5ad;max-width:780px}
+#community .community-stat-grid{gap:16px;margin-top:22px}#community .community-stat-card{position:relative;overflow:hidden;min-height:140px;border-radius:20px!important;padding:24px!important;background:linear-gradient(145deg,#251d14,#14110d)!important;border:1px solid #624d31!important;box-shadow:0 10px 25px #0004!important;transition:transform .18s ease,border-color .18s ease}#community .community-stat-card:after{content:"";position:absolute;right:-28px;bottom:-35px;width:105px;height:105px;border-radius:50%;border:1px solid #d8bd8228;box-shadow:0 0 0 18px #d8bd8209;pointer-events:none}#community .community-stat-card:hover{transform:translateY(-3px);border-color:#a78650!important}#community .community-stat-card h3{font-size:14px;letter-spacing:.07em;color:#d9c69f}#community .community-stat-card h2{font-size:clamp(27px,4vw,36px);color:#f5ead7;margin:12px 0 0}#community .community-stat-card p{font-size:12px;color:#bfb19a}
+#community #communityChart{background:linear-gradient(145deg,#211a13,#11100d)!important;border:1pxpx solid #5d4930;box-shadow:0 10px 28px #0004}#community #chartStatus{padding:12px 15px;border:1px solid #5b4930;border-radius:12px;background:#1a150f;color:#c9b99e}#community h2[style*="margin-top:30px"]{margin-top:32px!important;color:#ead7ad}
+@media(max-width:700px){#community>.category-visual>img{height:170px}#community .community-stat-card{min-height:120px}}
+</style>
+
+</head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
@@ -1040,7 +1049,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
     <h1>Community activity</h1>
     <p class="muted">Track the growth and activity of the BRMMONEY community.</p>
 
-    <div class="card" style="margin:22px 0">
+    <div class="card community-donation-feature" style="margin:22px 0">
       <div class="eyebrow">SUPPORT BRMMONEY COMMUNITY</div>
       <h2>Make a community donation</h2>
       <p class="muted">Support the community with a $5 contribution. After Square confirms your payment, 25 BRM TOKEN (a $2.50 redemption value) will be added to your wallet. This is a voluntary community contribution with a BRM TOKEN thank-you reward, not a tax-deductible charitable donation.</p>
@@ -1048,24 +1057,24 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
       <p class="muted" id="donationCheckoutStatus" aria-live="polite">Sign in before starting a secure Square donation checkout.</p>
     </div>
 
-    <div class="grid">
-      <div class="card">
+    <div class="grid community-stat-grid">
+      <div class="card community-stat-card">
         <h3>New Members</h3>
         <h2 id="chartMembers">0</h2>
       </div>
-      <div class="card">
+      <div class="card community-stat-card">
         <h3>Total Credits Earned</h3>
         <h2 id="chartCredits">0 BRM TOKEN</h2>
       </div>
-      <div class="card">
+      <div class="card community-stat-card">
         <h3>Referrals</h3>
         <h2 id="chartReferrals">0</h2>
       </div>
-      <div class="card">
+      <div class="card community-stat-card">
         <h3>Completed Activities</h3>
         <h2 id="chartActivities">0</h2>
       </div>
-      <div class="card">
+      <div class="card community-stat-card">
         <h3>Community Donations</h3>
         <h2 id="chartDonations">0</h2>
         <p class="muted">Confirmed donations · Last 7 days · No prices shown</p>
