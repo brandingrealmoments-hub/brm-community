@@ -1215,6 +1215,32 @@ nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{
 #communityPetPhotoGrid article .btn:disabled{opacity:.65;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){#communityPetPhotoGrid article .btn{transition:none}}
 </style>
+<style id="community-growth-chart-mobile-compact">
+/* Final override: make the growth chart fit mobile without horizontal scrolling. */
+#community #communityChart{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:850/380!important;
+  box-sizing:border-box!important;
+}
+#community > .card > div[style*="overflow-x:auto"]{
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:hidden!important;
+  padding:2px 0 5px!important;
+}
+@media(max-width:600px){
+  #community > .card{padding:10px!important}
+  #community h2[style*="margin-top:30px"]{font-size:1rem!important;margin:9px 0 4px!important}
+  #community #communityChart{aspect-ratio:850/380!important;border-width:1px!important;border-radius:9px!important}
+  #community #chartStatus{font-size:.7rem!important;padding:7px 8px!important;margin:5px 0!important}
+}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
