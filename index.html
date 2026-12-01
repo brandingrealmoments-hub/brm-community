@@ -922,6 +922,15 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #community h2[style*="margin-top:30px"]{font-size:clamp(22px,3.4vw,30px)!important;font-weight:800!important;letter-spacing:.02em}
 #community p.muted{color:#c9eefa}
 </style>
+<style id="community-chart-click-details">
+#community #communityChart{cursor:pointer}
+#community #communityChartDetails{margin-top:12px;padding:15px;border:1px solid rgba(71,236,255,.7);border-radius:15px;background:linear-gradient(145deg,#081728,#0b101b);color:#e5fbff;box-shadow:0 0 14px rgba(0,220,255,.25)}
+#community #communityChartDetails .chart-detail-head{font-weight:800;font-size:16px;color:#7ff5ff;text-shadow:0 0 8px rgba(0,225,255,.35)}
+#community #communityChartDetails .chart-detail-summary{margin:12px 0;padding:10px;border-radius:10px;background:rgba(0,215,255,.12);font-weight:700;color:#fff}
+#community #communityChartDetails .chart-detail-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+#community #communityChartDetails .chart-detail-day{display:flex;justify-content:space-between;gap:8px;padding:9px;border-radius:9px;background:rgba(0,170,255,.1);color:#d8f9ff;font-size:13px}
+#community #communityChartDetails .chart-detail-day strong{color:#fff}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1497,10 +1506,65 @@ function drawCommunityChart() {
   chartLines.forEach((line,index)=>{
     const x=90+(index%3)*245, y=326+Math.floor(index/3)*26;
     ctx.save(); ctx.shadowColor=line.color; ctx.shadowBlur=9; ctx.fillStyle=line.color;
-    ctx.beginPath(); ctx.arc(x+4,y,5,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="#e4fbff"; ctx.fillText(line.name,x+16,y); ctx.restore();
+    ctx.beginPath(); ctx.arc(x+4,y,selectedChartLine===index?7:5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=selectedChartLine===index?"#ffffff":"#e4fbff";
+    ctx.font=selectedChartLine===index?"bold 15px Arial":"bold 14px Arial";
+    ctx.fillText(line.name,x+16,y); ctx.restore();
   });
 }
+let selectedChartLine = -1;
+const chartDetails = document.createElement("div");
+chartDetails.id = "communityChartDetails";
+chartDetails.setAttribute("aria-live","polite");
+chartDetails.innerHTML = '<div class="chart-detail-head">Select a glowing data line or legend to inspect it</div><div class="chart-detail-content">Current totals and the seven daily values will appear here.</div>';
+canvas.insertAdjacentElement("afterend", chartDetails);
+canvas.style.cursor = "pointer";
+canvas.setAttribute("aria-label","Interactive community chart. Click a line or legend to view details.");
+function selectCommunityLine(index) {
+  selectedChartLine = index;
+  const line = chartLines[index];
+  const todayValue = line.values[line.values.length-1] || 0;
+  const total = line.values.reduce((sum,value)=>sum+value,0);
+  const dayLabels = Array.from({length:7},(_,i)=>{
+    const day=new Date();day.setUTCHours(0,0,0,0);day.setUTCDate(day.getUTCDate()-(6-i));
+    return day.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
+  });
+  const content = chartDetails.querySelector(".chart-detail-content");
+  content.innerHTML = "";
+  const summary=document.createElement("div"); summary.className="chart-detail-summary";
+  summary.textContent="Today: "+todayValue.toLocaleString()+" · 7-day total: "+total.toLocaleString();
+  content.appendChild(summary);
+  const list=document.createElement("div");list.className="chart-detail-days";
+  line.values.forEach((v,i)=>{
+    const row=document.createElement("div");row.className="chart-detail-day";
+    const date=document.createElement("span");date.textContent=dayLabels[i];
+    const value=document.createElement("strong");value.textContent=v.toLocaleString();
+    row.append(date,value);list.appendChild(row);
+  });
+  content.appendChild(list);
+  chartDetails.querySelector(".chart-detail-head").textContent=line.name+" · Current details";
+  drawCommunityChart();
+}
+canvas.addEventListener("click",function(event){
+  const rect=canvas.getBoundingClientRect();
+  const px=(event.clientX-rect.left)*canvas.width/rect.width;
+  const py=(event.clientY-rect.top)*canvas.height/rect.height;
+  // Legend hit areas first; clickable line hit areas use nearest point/segment.
+  for(let i=0;i<chartLines.length;i++){
+    const lx=90+(i%3)*245,ly=326+Math.floor(i/3)*26;
+    if(px>=lx-12&&px<=lx+210&&Math.abs(py-ly)<=14){selectCommunityLine(i);return;}
+  }
+  const left=78,top=42,width=720,height=238;
+  const maxValue=Math.max(0,...chartLines.flatMap(line=>line.values));
+  const max=Math.max(4,Math.ceil(maxValue/4)*4);
+  let bestIndex=-1,bestDistance=Infinity;
+  chartLines.forEach((line,i)=>line.values.forEach((value,j)=>{
+    const x=left+(j/6)*width,y=top+height-(value/max)*height;
+    const distance=Math.hypot(px-x,py-y);
+    if(distance<bestDistance){bestDistance=distance;bestIndex=i;}
+  }));
+  if(bestDistance<42&&bestIndex>=0)selectCommunityLine(bestIndex);
+});
 drawCommunityChart();
 
 async function loadCommunityStats() {
