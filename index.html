@@ -1352,6 +1352,39 @@ nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{
 <div class="grid"><div class="card"><div class="eyebrow">ONE SIMPLE PACKAGE</div><h2>$5.00 USD = 50 BRM TOKEN</h2><p class="muted">Redemption value: 1 BRM TOKEN = $0.10 USD. Credits are issued only after a successful payment is confirmed.</p><div class="steps"><div>01 / Purchase<small>Secure Square-hosted checkout.</small></div><div>02 / Confirm<small>Verified payment, issued once.</small></div><div>03 / Redeem<small>Eligible marketplace products only.</small></div></div></div>
 <div class="card"><h2>Transaction History</h2><p class="muted">Your personal BRM TOKEN credit and spending history.</p><div id="transactionList"><p class="muted">Sign in to load your transactions.</p></div><p id="transactionStatus" class="muted"></p></div></div>
 </section>
+<style id="brm-marketplace-compact-layout">
+/* Compact marketplace: leave room for future sections */
+#market{padding:10px!important;gap:9px!important}
+#market>.card.marketplace-paradise-card{padding:13px!important;margin:0 0 8px!important}
+#market .marketplace-paradise-card h1{font-size:clamp(23px,4vw,36px)!important;line-height:1.12!important;margin:6px 0!important}
+#market .marketplace-paradise-card>p.muted{font-size:13px!important;line-height:1.45!important;margin:6px 0!important}
+#market #loadMarketplaceButton{padding:9px 13px!important;font-size:12px!important}
+#market #marketplaceStatus{font-size:11px!important;margin:5px 0!important}
+#market .pet-winner-mini{max-width:340px!important;margin:7px 0!important;padding:8px!important}
+#market .pet-winner-mini strong{font-size:11px!important}
+#market .pet-winner-mini img{max-height:115px!important}
+#market .market-product-showcase{margin:9px 0!important;border-radius:13px!important}
+#market .market-showcase-heading{font-size:11px!important;padding:7px 9px!important}
+#market .market-showcase-empty{font-size:12px!important;padding:10px!important}
+#market #tipCreatorCard{margin:9px 0!important;padding:12px!important;gap:7px!important}
+#market #tipCreatorCard h2{font-size:18px!important;line-height:1.15!important;margin:5px 0!important}
+#market #tipCreatorCard>p{font-size:12px!important;line-height:1.4!important;margin:5px 0!important}
+#market #tipCreatorCard .grid{gap:7px!important;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))!important}
+#market #tipCreatorCard .grid>.card{padding:8px!important;border-radius:10px!important}
+#market #tipCreatorCard .grid>.card>div:first-child{font-size:16px!important}
+#market #tipCreatorCard .creator-tip-button{font-size:11px!important;padding:7px 8px!important;margin-top:5px!important}
+#market #brmTokenPackages{margin-top:9px!important;padding:12px!important}
+#market #brmTokenPackages h2{font-size:18px!important;margin:5px 0!important}
+#market #brmTokenPackages>p{font-size:12px!important;line-height:1.4!important;margin:5px 0!important}
+#market #brmTokenPackages .brm-package-happy-art{max-height:95px!important;overflow:hidden!important;margin:5px 0!important}
+#market #brmTokenPackages .brm-package-happy-art svg{max-height:95px!important}
+#market #brmTokenPackages .brm-package-grid{gap:8px!important}
+#market #brmTokenPackages .brm-package-grid>.card{padding:9px!important}
+#market #brmTokenPackages .brm-package-grid h3{font-size:16px!important;margin:4px 0!important}
+#market #brmTokenPackages .brm-package-grid p{font-size:11px!important;line-height:1.35!important;margin:4px 0!important}
+#market #brmTokenPackages .brm-package-grid .btn{font-size:11px!important;padding:7px 9px!important}
+@media(max-width:560px){#market{padding:7px!important}#market #tipCreatorCard .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#market #brmTokenPackages .brm-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
 <section id="market" class="panel">
 <div class="card marketplace-paradise-card"><style>
 .marketplace-paradise-card{background-image:linear-gradient(110deg,rgba(3,18,36,.88),rgba(4,29,52,.68),rgba(3,18,36,.82)),url('https://images.unsplash.com/photo-1744153470889-7c660893f3d5?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000')!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;border:1px solid #57d7ff!important;box-shadow:0 0 25px #20b9ff24!important}
