@@ -929,7 +929,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
   <div class="card" style="margin:18px 0;text-align:center;border:2px solid #ffe66b;background:#0b1e35;padding:20px">
     <h2 style="color:#ffe66b;margin-top:0">How to earn and climb the leaderboard</h2>
     <button class="btn" type="button" id="viewEarnWaysButton" aria-expanded="false" aria-controls="allEarnWaysPanel" onclick="const p=document.getElementById('allEarnWaysPanel');const open=p.hidden;p.hidden=!open;this.setAttribute('aria-expanded',String(open));this.textContent=open?'Hide earning methods':'🎯 View all ways to earn BRM TOKEN';" style="display:block;width:100%;font-size:1.1em;padding:16px;background:#ffe66b;color:#09223c;border:2px solid #fff;font-weight:900">🎯 View all ways to earn BRM TOKEN</button>
-    <div id="allEarnWaysPanel" hidden style="text-align:left;margin-top:16px;background:#fff6c7;color:#162638;padding:16px;border-radius:14px">
+    <div id="allEarnWaysPanel" hidden style="text-align:left;margin-top:16px;background:#0a1525;color:#ffffff;padding:18px;border-radius:14px;border:2px solid #25cfff;box-shadow:0 0 18px rgba(37,207,255,.22)">
       <h2>All ways to earn and climb the leaderboard</h2>
       <ul>
         <li><b>Welcome reward code:</b> confirm your email and enter a valid six-digit code — 50 BRM TOKEN, one time.</li>
@@ -941,7 +941,12 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
         <li><b>Shopping bonuses:</b> planned — bonus BRM TOKEN for eligible promotional purchases when campaigns are active.</li>
       </ul>
       <p style="font-weight:700">Only approved rewards count toward monthly leaderboard rankings. Planned activities are not yet available to claim.</p>
-    </div>
+    <style>
+#allEarnWaysPanel{background:#071321!important;color:#f7fbff!important}
+#allEarnWaysPanel h2{color:#fff!important;text-shadow:0 1px 2px #000}
+#allEarnWaysPanel li,#allEarnWaysPanel p{color:#f2f7ff!important;line-height:1.65}
+#allEarnWaysPanel b{color:#ffe66b!important}
+</style></div>
   </div>
   <div class="card" id="earnLeaderboard" style="margin:18px 0">
 <div class="eyebrow">MONTHLY COMMUNITY LEADERBOARD</div><h2>Climb the leaderboard</h2>
