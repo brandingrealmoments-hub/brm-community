@@ -1155,6 +1155,17 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #membermoney #tipCreatorCard .btn{padding:7px 9px!important;font-size:.75rem!important}
 @media(max-width:520px){#membermoney>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}#membermoney>.grid>.card{padding:8px!important}#membermoney .hero{grid-template-columns:1fr!important}}
 </style>
+
+<style id="marketplace-nav-spotlight">
+/* Give Marketplace a clear, high-intent shopping CTA without obscuring navigation. */
+nav button[data-tab="market"]{position:relative!important;isolation:isolate!important;background:linear-gradient(120deg,#f4d58d,#c08b3e,#f0d18a)!important;color:#211707!important;border:1px solid #e5c477!important;font-weight:900!important;letter-spacing:.025em!important;box-shadow:0 4px 14px #b9853038,0 0 0 1px #e5c47755!important;transform:translateY(-1px);animation:marketplaceCtaPulse 2.8s ease-in-out infinite}
+nav button[data-tab="market"]::before{content:"🛍 ";}
+nav button[data-tab="market"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#fff8d766 45%,transparent 70%);transform:translateX(-120%);animation:marketplaceCtaShine 4.2s ease-in-out infinite;pointer-events:none}
+nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{filter:brightness(1.12)!important;transform:translateY(-2px) scale(1.04)!important;box-shadow:0 7px 22px #b9853066,0 0 0 2px #e5c47777!important;outline:none}
+@keyframes marketplaceCtaPulse{0%,100%{box-shadow:0 4px 14px #b9853038,0 0 0 1px #e5c47755}50%{box-shadow:0 6px 20px #b985305c,0 0 0 2px #e5c47777}}
+@keyframes marketplaceCtaShine{0%,20%,100%{transform:translateX(-120%)}48%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){nav button[data-tab="market"],nav button[data-tab="market"]::after{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
