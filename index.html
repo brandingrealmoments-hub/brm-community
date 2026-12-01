@@ -905,6 +905,18 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 @media(max-width:700px){#community>.category-visual>img{height:170px}#community .community-stat-card{min-height:120px}}
 </style>
 
+<style id="community-growth-hologram">
+#community #communityChart{
+  background:radial-gradient(ellipse at 50% 40%,rgba(0,225,255,.15),rgba(6,13,27,.96) 70%) !important;
+  border:1px solid rgba(75,245,255,.7);
+  border-radius:18px !important;
+  box-shadow:0 0 8px rgba(0,238,255,.55),0 0 24px rgba(0,175,255,.28),inset 0 0 22px rgba(0,195,255,.12);
+}
+#community h2[style*="margin-top:30px"]{color:#8af7ff;text-shadow:0 0 8px rgba(0,224,255,.6)}
+#community #chartStatus{color:#b8faff;text-shadow:0 0 5px rgba(0,225,255,.4)}
+@keyframes communityHoloPulse{0%,100%{box-shadow:0 0 8px rgba(0,238,255,.5),0 0 22px rgba(0,175,255,.25),inset 0 0 20px rgba(0,195,255,.1)}50%{box-shadow:0 0 14px rgba(0,238,255,.8),0 0 34px rgba(0,175,255,.45),inset 0 0 28px rgba(0,195,255,.2)}}
+#community #communityChart{animation:communityHoloPulse 4s ease-in-out infinite}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1049,6 +1061,19 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
     <h1>Community activity</h1>
     <p class="muted">Track the growth and activity of the BRMMONEY community.</p>
 
+    <h2 style="margin-top:30px">Community growth chart</h2>
+    <p class="muted">Live community activity from Supabase · Rolling 7-day totals.</p>
+
+    <div style="width:100%;overflow-x:auto">
+      <canvas id="communityChart" width="850" height="380"
+        style="width:100%;min-width:550px;background:#f7f9f4;border-radius:14px">
+      </canvas>
+    </div>
+
+    <p class="muted" id="chartStatus">
+      Sign in to load live community activity.
+    </p>
+
     <div class="card community-donation-feature" style="margin:22px 0">
       <div class="eyebrow">SUPPORT BRMMONEY COMMUNITY</div>
       <h2>Make a community donation</h2>
@@ -1081,18 +1106,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
       </div>
     </div>
 
-    <h2 style="margin-top:30px">Community growth chart</h2>
-    <p class="muted">Live community activity from Supabase · Rolling 7-day totals.</p>
 
-    <div style="width:100%;overflow-x:auto">
-      <canvas id="communityChart" width="850" height="380"
-        style="width:100%;min-width:550px;background:#f7f9f4;border-radius:14px">
-      </canvas>
-    </div>
-
-    <p class="muted" id="chartStatus">
-      Sign in to load live community activity.
-    </p>
   </div>
 </section>
 <section id="member" class="panel active">
