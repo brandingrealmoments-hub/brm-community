@@ -822,7 +822,7 @@ body:has(#owner.panel.active) main{
  .amara-simli-setup .setup-note{border-left:3px solid #d7b56d;padding:10px 13px;background:#19170f;color:#e8d6ad}
  .amara-simli-setup a{color:#d7b56d;font-weight:700}
 \n/* TOP TEN GAME-STYLE LEADERBOARD */
-#earn #earnLeaderboard{position:relative;overflow:hidden;border:1px solid #26caff!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0%,#173f72 0%,#08182d 42%,#030710 100%)!important;color:#eaf9ff!important;box-shadow:0 0 32px rgba(0,175,255,.2),inset 0 0 28px rgba(20,133,255,.08)!important;padding:22px!important}
+#earn #earnLeaderboard{position:relative;overflow:hidden;border:1px solid #26caff!important;border-radius:22px!important;background-image:linear-gradient(105deg,rgba(3,13,25,.92) 0%,rgba(3,17,32,.78) 48%,rgba(3,14,25,.55) 100%),url('https://images.unsplash.com/photo-1637848723446-8c9bd3bcc625?auto=format&fit=crop&w=1600&q=85')!important;background-position:center 42%!important;background-size:cover!important;background-repeat:no-repeat!important;color:#eaf9ff!important;box-shadow:0 0 32px rgba(0,175,255,.2),inset 0 0 28px rgba(20,133,255,.08)!important;padding:22px!important}
 #earn #earnLeaderboard:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,transparent 40%,rgba(33,196,255,.07),transparent 70%);z-index:0}
 #earn #earn #earnLeaderboard>*{position:relative;z-index:1}
 #earn #earnLeaderboard h2{color:#fff!important;text-shadow:0 0 15px rgba(61,201,255,.5)}
@@ -1237,13 +1237,13 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 
   <!-- Pet photo spotlight is placed at the bottom of the leaderboard page -->
   <div class="card" id="petPhotoRewardCard" style="margin:18px 0;border:2px solid #25cfff;background:linear-gradient(135deg,#071b31,#102e4c);padding:20px">
-  <div class="eyebrow">48-HOUR PET PHOTO CONTEST</div>
+  <div class="eyebrow">8-HOUR PET PHOTO CONTEST</div>
   <h2 style="color:#fff">Share your pet with the community</h2>
-  <p class="muted">AI checks every upload to confirm it clearly shows a real pet. Non-pet or unclear photos are rejected before checkout. Pay $5.00 through secure Square checkout and receive 10 BRM TOKEN ($1.00 value) after payment is confirmed. Ten paid entries from ten different members share one 48-hour clock, starting with the first confirmed payment. Members can like photos, and the photo with the most likes wins 100 BRM TOKEN ($10 value). Photos appear only in the Community page during the contest.</p>
-  <ul><li>Pet photos only — JPG, PNG, or WebP.</li><li>Maximum photo size: 8 MB.</li><li>10 paid slots total — one photo per member per contest.</li><li>Only paid entries fill the public slots; unpaid checkouts do not appear.</li><li>Like photos during the shared 48-hour contest.</li><li>Most likes wins 100 BRM TOKEN ($10 value).</li><li>Your photo is not displayed in the leaderboard or Marketplace.</li></ul>
+  <p class="muted">AI checks every upload to confirm it clearly shows a real pet. Non-pet or unclear photos are rejected before checkout. Pay $5.00 through secure Square checkout and receive 10 BRM TOKEN ($1.00 value) after payment is confirmed. Ten paid entries from ten different members share one 8-hour clock, starting with the first confirmed payment. Members can like photos, and the photo with the most likes wins 100 BRM TOKEN ($10 value). Photos appear only in the Community page during the contest.</p>
+  <ul><li>Pet photos only — JPG, PNG, or WebP.</li><li>Maximum photo size: 8 MB.</li><li>10 paid slots total — one photo per member per contest.</li><li>Only paid entries fill the public slots; unpaid checkouts do not appear.</li><li>Like photos during the shared 8-hour contest.</li><li>Most likes wins 100 BRM TOKEN ($10 value).</li><li>Your photo is not displayed in the leaderboard or Marketplace.</li></ul>
   <label for="petPhotoFile">Choose your pet photo</label>
   <input id="petPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin:10px 0 16px">
-  <button class="btn" id="petPhotoSubmitButton" type="button">Upload photo & continue to $5 checkout</button>
+  <button class="btn" id="petPhotoSubmitButton" type="button">Upload photo &amp; continue to $5 checkout</button>
   <p id="petPhotoCheckoutStatus" class="muted" role="status" aria-live="polite">Sign in to participate. AI pet verification happens before checkout. Your 10-token entry reward is added only after Square confirms payment.</p>
 </div>
 </section>
@@ -2457,7 +2457,7 @@ async function loadPetPhotoGallery() {
       const clock = left ? Math.floor(left / 3600000) + "h " + Math.floor((left % 3600000) / 60000) + "m remaining" : "";
       let headline = contest?.status === "active" && left > 0
         ? "Contest is live · " + clock
-        : contest?.status === "completed" ? "The latest 48-hour contest has ended." : "Waiting for the first paid entry.";
+        : contest?.status === "completed" ? "The latest 8-hour contest has ended." : "Waiting for the first paid entry.";
       if (contest?.status === "completed" && contest.prize_awarded) headline += " The winner was selected from the highest like count.";
       contestBox.innerHTML = "";
       const title = document.createElement("strong");
