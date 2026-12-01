@@ -931,6 +931,23 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #community #communityChartDetails .chart-detail-day{display:flex;justify-content:space-between;gap:8px;padding:9px;border-radius:9px;background:rgba(0,170,255,.1);color:#d8f9ff;font-size:13px}
 #community #communityChartDetails .chart-detail-day strong{color:#fff}
 </style>
+<style id="community-chart-matching-panels">
+/* Match the community donation and stat panels to the holographic growth chart. */
+#community .community-donation-feature,
+#community .community-stat-card{
+ background:radial-gradient(ellipse at 15% 0%,rgba(0,225,255,.15),rgba(6,13,27,.97) 72%)!important;
+ border:1px solid rgba(75,245,255,.55)!important;
+ box-shadow:0 0 9px rgba(0,225,255,.2),0 0 22px rgba(0,175,255,.12),inset 0 0 18px rgba(0,195,255,.06)!important;
+}
+#community .community-donation-feature h2,
+#community .community-stat-card h3{color:#9af7ff!important;text-shadow:0 0 8px rgba(0,225,255,.25)}
+#community .community-donation-feature p,
+#community .community-stat-card p{color:#c8f6ff!important}
+#community .community-stat-card h2{color:#fff!important;text-shadow:0 0 10px rgba(0,225,255,.45)}
+#community .community-donation-feature:after,
+#community .community-stat-card:after{border-color:rgba(60,230,255,.22)!important;box-shadow:0 0 0 24px rgba(0,225,255,.05),0 0 0 50px rgba(0,225,255,.025)!important}
+#community .community-stat-card:hover{border-color:#8af7ff!important;box-shadow:0 0 14px rgba(0,225,255,.32),0 0 28px rgba(0,175,255,.18)!important}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
