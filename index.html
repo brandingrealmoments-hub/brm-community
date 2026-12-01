@@ -1020,6 +1020,16 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #chartStatus { font-size:.78rem !important; margin:6px 0 !important; }
 @media(max-width:520px){ #community > .card { padding:10px !important; } #communityChart { height:190px !important; max-height:190px !important; min-width:320px !important; } }
 </style>
+
+<style id="community-chart-legibility-fix">
+/* Readable chart: preserve full drawing dimensions, clear axes and visible grid */
+#community > .card > div[style*="overflow-x:auto"] { overflow-x:auto !important; padding:5px 0 10px !important; }
+#community #communityChart { width:850px !important; min-width:850px !important; height:380px !important; max-height:none !important; display:block; border:2px solid #55dcff !important; border-radius:12px !important; }
+#community #communityChartDetails { font-size:1rem !important; line-height:1.5 !important; }
+#community #communityChartDetails .chart-detail-head { font-size:1.05rem !important; font-weight:800 !important; }
+#community #communityChartDetails .chart-detail-content { font-size:.95rem !important; }
+@media(max-width:520px){ #community #communityChart { width:850px !important; min-width:850px !important; height:380px !important; } }
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1659,11 +1669,11 @@ const chartLines = [
 
 function drawCommunityChart() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const left = 78, top = 42, width = 720, height = 238;
+  const left = 92, top = 46, width = 700, height = 228;
   const maxValue = Math.max(0, ...chartLines.flatMap(line => line.values));
   const max = Math.max(4, Math.ceil(maxValue / 4) * 4);
-  ctx.font = "bold 14px Arial";
-  ctx.fillStyle = "#c8faff";
+  ctx.font = "bold 18px Arial";
+  ctx.fillStyle = "#e8fbff";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
 
@@ -1674,7 +1684,7 @@ function drawCommunityChart() {
     ctx.strokeStyle = i === 0 ? "rgba(56,235,255,.65)" : "rgba(64,190,255,.26)";
     ctx.lineWidth = i === 0 ? 1.5 : 1; ctx.stroke();
     ctx.fillStyle = "#b9f6ff";
-    ctx.fillText(Math.round(max * i / 4).toLocaleString(), left - 14, y);
+    ctx.fillText(Math.round(max * i / 4).toLocaleString(), left - 18, y);
   }
   for (let i = 0; i <= 6; i++) {
     const x = left + (i / 6) * width;
@@ -1688,7 +1698,7 @@ function drawCommunityChart() {
     return day.toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"});
   });
   ctx.textAlign = "center"; ctx.textBaseline = "top";
-  ctx.font = "bold 14px Arial"; ctx.fillStyle = "#d6fbff";
+  ctx.font = "bold 16px Arial"; ctx.fillStyle = "#e8fbff";
   axisDays.forEach((label,index) => ctx.fillText(label,left+(index/6)*width,top+height+13));
 
   chartLines.forEach(line => {
@@ -1710,7 +1720,7 @@ function drawCommunityChart() {
   });
 
   // Larger, high-contrast legend for all series.
-  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 14px Arial";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 15px Arial";
   chartLines.forEach((line,index)=>{
     const x=90+(index%3)*245, y=326+Math.floor(index/3)*26;
     ctx.save(); ctx.shadowColor=line.color; ctx.shadowBlur=9; ctx.fillStyle=line.color;
