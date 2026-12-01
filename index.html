@@ -2330,10 +2330,18 @@ async function loadPetPhotoGallery() {
       }
     }
     if (!data?.length) {
-      const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent = "No paid pet photos yet. The ten slots fill only after members complete the $5 Square payment.";
-      grid.appendChild(empty);
+      for (let n = 1; n <= 10; n++) {
+        const slot = document.createElement("article");
+        slot.className = "card";
+        slot.style.cssText = "min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px dashed #9a835b";
+        const number = document.createElement("strong");
+        number.textContent = "PHOTO SLOT " + n;
+        const note = document.createElement("small");
+        note.className = "muted";
+        note.textContent = "Opens after a member pays $5";
+        slot.append(number, note);
+        grid.appendChild(slot);
+      }
       status.textContent = "0 of 10 paid slots filled.";
       return;
     }
@@ -2390,6 +2398,18 @@ async function loadPetPhotoGallery() {
       expiry.textContent = "Contest ends " + new Date(post.expires_at).toLocaleString();
       card.append(img, caption, votes, likeButton, expiry);
       grid.appendChild(card);
+    }
+    for (let n = paidCount + 1; n <= 10; n++) {
+      const slot = document.createElement("article");
+      slot.className = "card";
+      slot.style.cssText = "min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px dashed #9a835b";
+      const number = document.createElement("strong");
+      number.textContent = "PHOTO SLOT " + n;
+      const note = document.createElement("small");
+      note.className = "muted";
+      note.textContent = "Opens after a member pays $5";
+      slot.append(number, note);
+      grid.appendChild(slot);
     }
     status.textContent = paidCount + " of 10 paid photo slots filled. Sign in to like photos.";
   } catch (error) {
