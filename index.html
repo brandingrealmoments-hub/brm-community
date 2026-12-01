@@ -3684,5 +3684,23 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
   window.loadEarnLeaderboard=loadEarnLeaderboard;
 })();
 </script>
+
+<!-- Navigation recovery: ensure all primary navigation buttons respond even if a later script fails. -->
+<script>
+(function(){
+  document.addEventListener('click',function(event){
+    const button=event.target.closest('nav button[data-tab]');
+    if(!button)return;
+    const target=button.getAttribute('data-tab');
+    const panel=document.getElementById(target);
+    if(!panel||!panel.classList.contains('panel'))return;
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id===target);});
+    document.querySelectorAll('nav button[data-tab]').forEach(function(b){b.classList.toggle('active',b===button);});
+    if(target==='market'&&typeof loadMarketplaceProducts==='function')loadMarketplaceProducts();
+    if(target==='community'&&typeof loadCommunityStats==='function')loadCommunityStats();
+    window.scrollTo({top:0,behavior:'smooth'});
+  },true);
+})();
+</script>
 </body>
 </html>
