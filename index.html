@@ -895,6 +895,18 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #member .member-welcome-visual{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important;padding:18px!important;background:#050505!important;}
 #member .member-welcome-visual img{width:min(100%,480px)!important;height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center center!important;margin:0 auto!important;display:block!important;}
 #member .member-welcome-visual .category-visual-caption{position:static!important;inset:auto!important;width:100%!important;text-align:center!important;background:none!important;padding:12px 8px 4px!important;}
+
+/* PET PHOTO CONTEST: match the Climb Leaderboard panel theme */
+#earn #petPhotoRewardCard{position:relative!important;overflow:hidden!important;border:1px solid #26caff!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0%,#173f72 0%,#08182d 42%,#030710 100%)!important;color:#eaf9ff!important;box-shadow:0 0 32px rgba(0,175,255,.2),inset 0 0 28px rgba(20,133,255,.08)!important;padding:22px!important}
+#earn #petPhotoRewardCard:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,transparent 40%,rgba(33,196,255,.07),transparent 70%);z-index:0}
+#earn #petPhotoRewardCard>*{position:relative;z-index:1}
+#earn #petPhotoRewardCard h2{color:#fff!important;text-shadow:0 0 15px rgba(61,201,255,.5)!important}
+#earn #petPhotoRewardCard .muted{color:#b7eaff!important}
+#earn #petPhotoRewardCard ul{border:1px solid rgba(56,206,255,.42);border-radius:16px;background:rgba(1,9,22,.72);padding:14px 14px 14px 32px;box-shadow:inset 0 0 24px rgba(0,163,255,.09)}
+#earn #petPhotoRewardCard input{background:rgba(1,9,22,.8)!important;color:#eaf9ff!important;border:1px solid rgba(56,206,255,.42)!important;border-radius:10px!important;padding:10px!important}
+#earn #petPhotoRewardCard .btn{border:1px solid #26caff!important;background:linear-gradient(135deg,#0c3a65,#126090)!important;color:#eaf9ff!important;box-shadow:0 0 16px rgba(0,175,255,.18)!important}
+@media(max-width:600px){#earn #petPhotoRewardCard{padding:14px!important}#earn #petPhotoRewardCard ul{padding:10px 10px 10px 26px}}
+
 </style>
 </style><style id="community-welcome-design">
 #community>.category-visual{border-radius:24px;overflow:hidden;margin-bottom:20px;box-shadow:0 15px 38px #0005}#community>.category-visual>img{height:230px;object-fit:cover;width:100%;filter:brightness(.72) saturate(.9)}#community .category-visual-caption{padding:10px 16px;color:#e5d1a6;background:#20170f;letter-spacing:.12em;font-size:12px}
