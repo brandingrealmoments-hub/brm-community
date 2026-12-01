@@ -821,7 +821,30 @@ body:has(#owner.panel.active) main{
  .amara-simli-setup p{line-height:1.6}
  .amara-simli-setup .setup-note{border-left:3px solid #d7b56d;padding:10px 13px;background:#19170f;color:#e8d6ad}
  .amara-simli-setup a{color:#d7b56d;font-weight:700}
-\n/* BRMMONEY Earn Center + Member Support additions */\n#earn .hero,#membermoney .hero{margin-bottom:20px}#earn .tag,#membermoney .tag{display:inline-block;margin-top:8px}#earn .card p,#membermoney .card p{line-height:1.65}@media(max-width:700px){#earn .hero,#membermoney .hero{grid-template-columns:1fr}}\n
+\n/* TOP TEN GAME-STYLE LEADERBOARD */
+#earn #earnLeaderboard{position:relative;overflow:hidden;border:1px solid #26caff!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0%,#173f72 0%,#08182d 42%,#030710 100%)!important;color:#eaf9ff!important;box-shadow:0 0 32px rgba(0,175,255,.2),inset 0 0 28px rgba(20,133,255,.08)!important;padding:22px!important}
+#earn #earnLeaderboard:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,transparent 40%,rgba(33,196,255,.07),transparent 70%);z-index:0}
+#earn #earnLeaderboard>*{position:relative;z-index:1}
+#earn #earnLeaderboard h2{color:#fff!important;text-shadow:0 0 15px rgba(61,201,255,.5)}
+#earn #earnLeaderboard .muted{color:#b7eaff!important}
+#earn #earnLeaderboard .leaderboard-arena{margin:16px 0;padding:14px;border:1px solid rgba(56,206,255,.42);border-radius:16px;background:rgba(1,9,22,.72);box-shadow:inset 0 0 24px rgba(0,163,255,.09)}
+#earn #earnLeaderboard .arena-heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#6fe5ff;font-size:12px;font-weight:900;letter-spacing:.18em;margin-bottom:12px}
+#earn #earnLeaderboard .arena-table th{font-size:11px;letter-spacing:.13em;color:#8adfff;padding:11px 8px;text-align:left;border-bottom:1px solid rgba(47,202,255,.35)}
+#earn #earnLeaderboard .arena-table td{padding:10px 8px;border-bottom:1px solid rgba(61,152,255,.15);color:#e7f7ff}
+#earn #earnLeaderboard .arena-table tr:nth-child(odd){background:rgba(30,103,180,.1)}
+#earn #earnLeaderboard .arena-table tr.rank-1{background:linear-gradient(90deg,rgba(255,204,57,.18),transparent);box-shadow:inset 3px 0 #ffd75c}
+#earn #earnLeaderboard .arena-table tr.rank-2{box-shadow:inset 3px 0 #c4e3f3}
+#earn #earnLeaderboard .arena-table tr.rank-3{box-shadow:inset 3px 0 #d99862}
+#earn #earnLeaderboard .rank-badge{display:inline-block;min-width:44px;padding:5px 9px;text-align:center;border-radius:9px;background:rgba(25,122,183,.2);border:1px solid rgba(76,210,255,.3);font-weight:900}
+#earn #earnLeaderboard tr.rank-1 .rank-badge{background:#553e08;border-color:#ffd75c;color:#ffe994}
+#earn #earnLeaderboard tr.rank-2 .rank-badge{background:#294150;border-color:#c5e7f4;color:#e8f8ff}
+#earn #earnLeaderboard tr.rank-3 .rank-badge{background:#4b2919;border-color:#d99862;color:#ffc494}
+#earn #earnLeaderboard .challenger-name{font-weight:800}
+#earn #earnLeaderboard .earned-total{text-align:right;font-weight:900;color:#7ff0ff!important;white-space:nowrap}
+#earn #earnLeaderboard .arena-slot:not(.occupied) .challenger-name{color:#7295aa;font-weight:600;font-style:italic}
+@media(max-width:600px){#earn #earnLeaderboard{padding:14px!important}#earn #earnLeaderboard .leaderboard-arena{padding:8px}#earn #earnLeaderboard .arena-table th,#earn #earnLeaderboard .arena-table td{padding:8px 5px;font-size:12px}}
+
+/* BRMMONEY Earn Center + Member Support additions */\n#earn .hero,#membermoney .hero{margin-bottom:20px}#earn .tag,#membermoney .tag{display:inline-block;margin-top:8px}#earn .card p,#membermoney .card p{line-height:1.65}@media(max-width:700px){#earn .hero,#membermoney .hero{grid-template-columns:1fr}}\n
 /* Category photo banners added for visual energy and richer category browsing */
 .category-visual{position:relative;overflow:hidden;border-radius:22px;margin:0 0 22px;border:1px solid #80663a;min-height:180px;max-height:310px;background:#17130e}
 .category-visual img{display:block;width:100%;height:clamp(180px,28vw,310px);object-fit:cover;filter:saturate(1.05)}
@@ -905,14 +928,14 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 
   <div class="card" id="earnLeaderboard" style="margin:18px 0">
 <div class="eyebrow">MONTHLY COMMUNITY LEADERBOARD</div><h2>Climb the leaderboard</h2>
-<p class="muted">Your ranking is based on BRM TOKEN earned through approved rewards this month—not tokens purchased. Top 20 members are displayed.</p>
+<p class="muted">Compete all month for the highest BRM TOKEN earned through approved rewards—not purchased credits. The live arena shows the Top 10 challengers, ranked from #1 through #10.</p>
 <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
 <div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4em">🥇</div><b>1st Place</b><h3>$10 BRM TOKEN</h3><small>100 tokens</small></div>
 <div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4em">🥈</div><b>2nd Place</b><h3>$5 BRM TOKEN</h3><small>50 tokens</small></div>
 <div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4em">🥉</div><b>3rd Place</b><h3>$1 BRM TOKEN</h3><small>10 tokens</small></div>
 </div>
 <p id="leaderboardStatus" class="muted" aria-live="polite">Loading monthly rankings…</p>
-<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="padding:8px;text-align:left">Rank</th><th style="padding:8px;text-align:left">Member</th><th style="padding:8px;text-align:right">Earned this month</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="3" style="padding:10px;text-align:center">Loading leaderboard…</td></tr></tbody></table></div>
+<div class="leaderboard-arena"><div class="arena-heading"><span>🏁 LIVE COMPETITION</span><span>TOP 10</span></div><div style="overflow-x:auto"><table class="arena-table" style="width:100%;border-collapse:collapse"><thead><tr><th>RANK</th><th>CHALLENGER</th><th>BRM EARNED</th></tr></thead><tbody id="leaderboardRows"><tr class="arena-slot rank-1"><td><span class="rank-badge">🥇</span></td><td class="challenger-name">Awaiting challenger</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-2"><td><span class="rank-badge">🥈</span></td><td class="challenger-name">Awaiting challenger</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-3"><td><span class="rank-badge">🥉</span></td><td class="challenger-name">Awaiting challenger</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-4"><td><span class="rank-badge">#4</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-5"><td><span class="rank-badge">#5</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-6"><td><span class="rank-badge">#6</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-7"><td><span class="rank-badge">#7</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-8"><td><span class="rank-badge">#8</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-9"><td><span class="rank-badge">#9</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr><tr class="arena-slot rank-10"><td><span class="rank-badge">#10</span></td><td class="challenger-name">Open slot</td><td class="earned-total">—</td></tr></tbody></table></div></div>
 <p class="muted">Monthly prizes are automatically credited after the month closes. Monthly prize credits do not count toward the next leaderboard. Member labels are anonymous.</div>
 <div class="hero"><div><div class="eyebrow">COMMUNITY PARTICIPATION</div><h1>Earn BRM TOKEN<br>by being here.</h1><p>Free activities are planned so members can build reward credits through participation—no purchase required.</div><div class="wallet"><div class="eyebrow">REWARDS PROGRAM</div><h2>Free to participate</h2><p>Rewards will be issued only after activities are verified by the secure reward system.</p></div></div>
   <div class="grid">
@@ -3337,19 +3360,16 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
     try{
       const {data,error}=await window.supabaseClient.rpc('community_earnings_leaderboard');
       if(error)throw error;
-      if(!data||!data.length){
-        rows.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center">No earned rewards recorded this month yet. Be the first to climb!</td></tr>';
-        status.textContent='Monthly leaderboard · Top 20';return;
-      }
-      rows.innerHTML='';
-      data.slice(0,20).forEach(item=>{
-        const tr=document.createElement('tr');
-        tr.innerHTML='<td style="padding:9px;border-bottom:1px solid #333">'+item.rank+'</td><td style="padding:9px;border-bottom:1px solid #333"></td><td style="padding:9px;text-align:right;border-bottom:1px solid #333"></td>';
-        tr.children[1].textContent=item.member_label;
+      const slots=Array.from(rows.querySelectorAll('tr.arena-slot'));
+      slots.forEach((tr,i)=>{tr.classList.remove('occupied');tr.children[1].textContent=i<3?'Awaiting challenger':'Open slot';tr.children[2].textContent='—';});
+      if(!data||!data.length){status.textContent='Monthly arena · 0 challengers ranked · 10 spots open';return;}
+      data.slice(0,10).forEach((item,i)=>{
+        const tr=slots[i];if(!tr)return;
+        tr.classList.add('occupied');
+        tr.children[1].textContent=item.member_label||'Community member';
         tr.children[2].textContent=Number(item.tokens_earned||0).toLocaleString()+' BRM TOKEN';
-        rows.appendChild(tr);
       });
-      status.textContent='Live monthly standings · '+data.length+' member'+(data.length===1?'':'s')+' ranked';
+      status.textContent='Live arena · Top 10 · '+Math.min(data.length,10)+' challenger'+(Math.min(data.length,10)===1?'':'s')+' ranked';
     }catch(e){
       status.textContent='Leaderboard could not load right now.';
       rows.innerHTML='<tr><td colspan="3" style="padding:12px;text-align:center">Unable to load rankings. Please refresh later.</td></tr>';
