@@ -901,7 +901,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
 <nav aria-label="Main navigation">
-<button class="active" data-tab="member">Member Sign In</button><button data-tab="community">Community</button><button data-tab="wallet">My wallet</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="membermoney">Member Support</button><button data-tab="market">Marketplace</button><button data-tab="transactions">Transactions</button>
+<button class="active" data-tab="member">Member Sign In</button><button data-tab="community">Community</button><button data-tab="wallet">My wallet</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="membermoney">Member Support</button><button data-tab="market">Marketplace</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
 <main>
@@ -977,7 +977,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 <div class="hero"><div><div class="eyebrow">YOUR COMMUNITY. YOUR CREDITS.</div><img class="luxury-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><h1>A little credit.<br>A world of possibility.</h1><p>Buy BRM TOKEN credits. Discover eligible products. Keep every transaction in one place.</p><button class="btn" onclick="showTab('market')">Buy BRM TOKEN credits →</button></div>
 <div class="wallet"><div><div class="eyebrow">YOUR BRM TOKEN WALLET</div><div class="balance" id="balance">0 <span>BRM TOKEN</span></div><p id="dollar">$0.00 toward eligible products</p></div><p class="muted">Not transferable · No cash exchange, except as required by law</p></div></div>
 <div class="grid"><div class="card"><div class="eyebrow">ONE SIMPLE PACKAGE</div><h2>$5.00 USD = 50 BRM TOKEN</h2><p class="muted">Redemption value: 1 BRM TOKEN = $0.10 USD. Credits are issued only after a successful payment is confirmed.</p><div class="steps"><div>01 / Purchase<small>Secure Square-hosted checkout.</small></div><div>02 / Confirm<small>Verified payment, issued once.</small></div><div>03 / Redeem<small>Eligible marketplace products only.</small></div></div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Latest activity</h2><button class="btn secondary" onclick="showTab('transactions')">View all</button></div><p class="muted">Your recent wallet activity will appear here after you sign in.</p></div></div>
+<div class="card"><h2>Transaction History</h2><p class="muted">Your personal BRM TOKEN credit and spending history.</p><div id="transactionList"><p class="muted">Sign in to load your transactions.</p></div><p id="transactionStatus" class="muted"></p></div></div>
 </section>
 <section id="market" class="panel">
   <div class="category-visual"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80" alt="Marketplace · discover products" loading="lazy"><div class="category-visual-caption">Marketplace · discover products</div>
@@ -1016,22 +1016,6 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 <p id="marketplaceCheckoutMessage" class="muted" aria-live="polite">Run the no-charge checkout check first. The marketplace owner setting must also be open before a Square payment link can be created. BRM TOKEN credits are only deducted after Square confirms payment.</p>
 </div>
 <div class="card" style="margin-top:20px"><h2>One simple package</h2><p>$5.00 USD = 50 BRM TOKEN</p><button class="btn" id="marketBuyCreditsButton" onclick="startBRMCheckout()">Buy 50 BRM TOKEN for $5.00</button><p id="checkoutStatus" class="muted" aria-live="polite">Sign in to purchase BRM TOKEN credits.</p></div></section>
-<section id="transactions" class="panel">
-  <div class="category-visual"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80" alt="Your transaction activity" loading="lazy"><div class="category-visual-caption">Your transaction activity</div>
-  <div class="video-promo card"><div class="video-promo-copy"><span class="eyebrow">VIDEO SPOTLIGHT</span><h2>Transactions</h2><p>Understand how rewards and spending history are organized</p></div><a class="video-promo-link" href="https://youtu.be/qhhP1UwRITQ?si=2SHlUgOiUncIKzjU" target="_blank" rel="noopener noreferrer" aria-label="Find Transactions videos on YouTube"><span class="video-play" aria-hidden="true">▶</span><span>Explore videos</span></a></div></div>
-
-  <div class="card">
-    <div class="eyebrow">WALLET RECORD</div>
-    <h1>Transactions</h1>
-    <p class="muted">Your personal BRMMONEY credit history.</p>
-
-    <div id="transactionList">
-      <p class="muted">Sign in to load your transactions.</p>
-    </div>
-
-    <p id="transactionStatus" class="muted"></p>
-  </div>
-</section>
 <section id="membermoney" class="panel">
   <div class="category-visual"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80" alt="Member support · perks" loading="lazy"><div class="category-visual-caption">Member support · perks</div>
   
