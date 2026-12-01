@@ -1186,7 +1186,7 @@ nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{
 #tipCreatorCard .grid>.card .muted{color:#175a35!important;}
 #tipCreatorCard #creatorTipStatus{color:#e8fff0!important;}
 </style>
-</head>
+<style id="brm-token-packages-style">#brmTokenPackages{background:linear-gradient(135deg,#101c16,#1b3827)!important;border:2px solid #4bb879!important;color:#f1fff5!important;box-shadow:0 8px 25px rgba(13,120,58,.2)!important;}#brmTokenPackages>p{color:#d6f3df!important;}#brmTokenPackages .brm-package{background:linear-gradient(155deg,#eaf8ef,#c9ecd5)!important;border:1px solid #78c893!important;color:#104b2b!important;box-shadow:0 4px 13px rgba(0,0,0,.15)!important;}#brmTokenPackages .brm-package h3{font-size:28px!important;color:#075b35!important;margin:8px 0;}#brmTokenPackages .brm-package strong{font-size:16px;color:#084b2c;}#brmTokenPackages .brm-package .eyebrow{color:#25834b!important;}#brmTokenPackages .brm-package .muted{color:#326847!important;}#brmTokenPackages .brm-package-buy{width:100%;margin-top:10px!important;background:#0b7a42!important;color:#fff!important;font-weight:900!important;}#brmTokenPackages .brm-package-featured{border:3px solid #d4af37!important;box-shadow:0 0 20px rgba(212,175,55,.3)!important;transform:translateY(-2px);}#brmTokenPackages #checkoutStatus{color:#e3ffec!important;}@media(max-width:520px){#brmTokenPackages .brm-package-featured{transform:none;}}</style></head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
@@ -1376,7 +1376,7 @@ nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{
 <button class="btn" id="startMarketplaceCheckoutButton" type="button" disabled>Continue to secure Square checkout</button>
 <p id="marketplaceCheckoutMessage" class="muted" aria-live="polite">Run the no-charge checkout check first. The marketplace owner setting must also be open before a Square payment link can be created. BRM TOKEN credits are only deducted after Square confirms payment.</p>
 </div>
-<div class="card" style="margin-top:20px"><h2>One simple package</h2><p>$5.00 USD = 50 BRM TOKEN</p><button class="btn" id="marketBuyCreditsButton" onclick="startBRMCheckout()">Buy 50 BRM TOKEN for $5.00</button><p id="checkoutStatus" class="muted" aria-live="polite">Sign in to purchase BRM TOKEN credits.</p></div></section>
+<div class="card" id="brmTokenPackages" style="margin-top:20px"><div class="eyebrow">BRM TOKEN CREDIT PACKAGES</div><h2>Choose your package</h2><p>Buy BRM TOKEN for your wallet. Bigger packages include bonus tokens. Purchased tokens are for shopping and are not counted toward reward-based monthly leaderboard competition.</p><div class="grid brm-package-grid" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:18px"><div class="card brm-package" style="padding:16px;text-align:center"><span class="eyebrow">STARTER</span><h3>$5</h3><strong>50 BRM TOKEN</strong><p class="muted">Simple starter package</p><button class="btn brm-package-buy" type="button" onclick="startBRMCheckout('starter')">Buy Starter</button></div><div class="card brm-package" style="padding:16px;text-align:center"><span class="eyebrow">PLUS</span><h3>$10</h3><strong>110 BRM TOKEN</strong><p class="muted">10 bonus tokens</p><button class="btn brm-package-buy" type="button" onclick="startBRMCheckout('plus')">Buy Plus</button></div><div class="card brm-package brm-package-featured" style="padding:16px;text-align:center"><span class="eyebrow">BEST VALUE</span><h3>$20</h3><strong>240 BRM TOKEN</strong><p class="muted">40 bonus tokens</p><button class="btn brm-package-buy" type="button" onclick="startBRMCheckout('boost')">Buy Best Value</button></div><div class="card brm-package" style="padding:16px;text-align:center"><span class="eyebrow">MEGA</span><h3>$50</h3><strong>650 BRM TOKEN</strong><p class="muted">150 bonus tokens</p><button class="btn brm-package-buy" type="button" onclick="startBRMCheckout('mega')">Buy Mega</button></div></div><p id="checkoutStatus" class="muted" aria-live="polite">Sign in to purchase BRM TOKEN credits. Checkout opens securely through Square.</p></div></section>
 <section id="sponsors" class="panel">
   <div class="card">
     <span class="eyebrow">BRMMONEY BUSINESS PARTNERS</span>
@@ -2380,43 +2380,21 @@ document.getElementById("startMarketplaceCheckoutButton").addEventListener("clic
   }
 });
 
-async function startBRMCheckout() {
-  const button = document.getElementById("marketBuyCreditsButton");
-  const status = document.getElementById("checkoutStatus");
-  button.disabled = true;
-  status.textContent = "Checking your member sign-in...";
-  try {
-    let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-    if (sessionError) throw sessionError;
-    let session = sessionData?.session;
-
-    // Recover a valid session if the tab's initial auth state is still settling.
-    if (!session) {
-      const refreshed = await supabaseClient.auth.refreshSession();
-      if (!refreshed.error) session = refreshed.data?.session || null;
-    }
-    if (!session) {
-      status.textContent = "Please sign in first to continue to secure Square checkout.";
-      button.disabled = false;
-      showTab("member");
-      return;
-    }
-    status.textContent = "Creating your secure $5.00 Square checkout...";
-    const { data, error } = await supabaseClient.functions.invoke("create-brm-checkout", {
-      body: {},
-      headers: { Authorization: "Bearer " + session.access_token }
-    });
-    if (error) throw error;
-    if (!data?.checkout_url || typeof data.checkout_url !== "string" || !data.checkout_url.startsWith("https://")) {
-      throw new Error(data?.error || "Checkout link was not returned. Please try again.");
-    }
-    status.textContent = "Opening secure Square checkout...";
-    window.location.assign(data.checkout_url);
-  } catch (error) {
-    status.textContent = error?.message || "Could not start checkout. Please try again.";
-    button.disabled = false;
-  }
+async function startBRMCheckout(packageKey = "starter") {
+  const packages = {starter:{label:"Starter",amount:"$5.00",credits:50},plus:{label:"Plus",amount:"$10.00",credits:110},boost:{label:"Best Value",amount:"$20.00",credits:240},mega:{label:"Mega",amount:"$50.00",credits:650}};
+  const selected=packages[packageKey], buttons=document.querySelectorAll(".brm-package-buy"),status=document.getElementById("checkoutStatus");
+  buttons.forEach(b=>b.disabled=true);status.textContent="Checking your member sign-in...";
+  try{
+    let {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;let session=sessionData?.session;
+    if(!session){const refreshed=await supabaseClient.auth.refreshSession();if(!refreshed.error)session=refreshed.data?.session||null;}
+    if(!session){status.textContent="Please sign in first to continue to secure Square checkout.";buttons.forEach(b=>b.disabled=false);showTab("member");return;}
+    status.textContent="Preparing "+selected.label+" package ("+selected.amount+" for "+selected.credits+" BRM TOKEN)...";
+    const {data,error}=await supabaseClient.functions.invoke("create-brm-checkout",{body:{package_key:packageKey},headers:{Authorization:"Bearer "+session.access_token}});if(error)throw error;
+    if(!data?.checkout_url||typeof data.checkout_url!=="string"||!data.checkout_url.startsWith("https://"))throw new Error(data?.error||"Checkout link was not returned. Please try again.");
+    status.textContent="Opening secure Square checkout...";window.location.assign(data.checkout_url);
+  }catch(error){status.textContent=error?.message||"Could not start checkout. Please try again.";buttons.forEach(b=>b.disabled=false);}
 }
+
 async function startBRMDonationCheckout() {
   const status = document.getElementById("donationCheckoutStatus");
   const button = document.getElementById("communityDonateButton");
