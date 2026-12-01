@@ -1065,6 +1065,26 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #community .community-donation-feature{background-position:center!important;}
 #community #communityPetPhotoGallery .eyebrow,#community #communityPetPhotoGallery h2,#community #communityPetPhotoGallery>p{ text-shadow:0 2px 8px #000; }
 </style>
+
+<style id="compact-welcome-and-spotlight">
+/* Make the community welcome and sign-in area compact, leaving space for future sections. */
+#member .category-visual{min-height:120px!important;max-height:155px!important;margin-bottom:8px!important;border-radius:14px!important;}
+#member .category-visual img{height:clamp(115px,20vw,155px)!important;}
+#member .category-visual-caption{padding:12px 14px 9px!important;font-size:clamp(10px,1.5vw,13px)!important;}
+#member .video-promo{margin:8px 0!important;padding:10px 12px!important;gap:8px!important;border-radius:13px!important;}
+#member .video-promo h2{font-size:1.02rem!important;margin:3px 0 4px!important;}
+#member .video-promo p{font-size:.78rem!important;line-height:1.25!important;margin:3px 0!important;}
+#member .video-promo-link{padding:7px 10px!important;font-size:.76rem!important;}
+#member .card:not(.category-visual):not(.video-promo){padding:clamp(12px,2vw,18px)!important;}
+#member h1{font-size:clamp(21px,3vw,28px)!important;margin:8px 0!important;}
+#member p{font-size:.88rem!important;line-height:1.4!important;}
+#communityPetPhotoGallery{position:relative!important;isolation:isolate!important;overflow:hidden!important;}
+#communityPetPhotoGallery .pet-spotlight-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;opacity:.38!important;z-index:-1!important;pointer-events:none!important;}
+#communityPetPhotoGallery>*:not(.pet-spotlight-bg){position:relative!important;z-index:1!important;}
+#communityPetPhotoGallery{background:rgba(5,12,18,.5)!important;}
+@media(max-width:600px){#member .category-visual{min-height:100px!important;max-height:120px!important;}#member .category-visual img{height:115px!important;}#member .video-promo{display:block!important;}#member .video-promo-link{display:inline-flex!important;margin-top:6px!important;}}
+</style>
+
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1335,6 +1355,8 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
     </div>
 
     <div class="card" id="communityPetPhotoGallery" style="margin:22px 0">
+  <img class="pet-spotlight-bg" src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1600&q=85" alt="" aria-hidden="true" loading="lazy">
+  
   <div class="eyebrow">COMMUNITY PET SPOTLIGHT</div>
   <h2>Pets in our community</h2>
   <p class="muted">Ten paid entries from ten different members share one 48-hour contest clock. The clock starts with the first confirmed $5 payment. Members can like each photo; the photo with the most likes wins 100 BRM TOKEN ($10 value).</p>
