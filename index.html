@@ -1069,16 +1069,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 @keyframes leaderboardConfettiDrift{0%{background-position:0 0,25px 35px,70px 12px,18px 80px,105px 52px}100%{background-position:180px 360px,-225px 420px,320px -260px,-280px 240px,410px 390px}}
 @media(prefers-reduced-motion:reduce){#earnLeaderboard::before{animation:none}}
 </style>
-  <div class="card" id="petPhotoRewardCard" style="margin:18px 0;border:2px solid #25cfff;background:linear-gradient(135deg,#071b31,#102e4c);padding:20px">
-  <div class="eyebrow">48-HOUR PET PHOTO SPOTLIGHT</div>
-  <h2 style="color:#fff">Share your pet with the community</h2>
-  <p class="muted">AI checks every upload to confirm it clearly shows a real pet. Non-pet or unclear photos are rejected before checkout. Pay $5.00 through secure Square checkout and receive 10 BRM TOKEN ($1.00 value) after your payment is confirmed. Your approved pet photo appears only in the Community page for 48 hours, then it expires. You can submit another after your 48-hour posting window ends.</p>
-  <ul><li>Pet photos only — JPG, PNG, or WebP.</li><li>Maximum photo size: 8 MB.</li><li>One active pet photo per member at a time.</li><li>Your photo is not displayed in the leaderboard or Marketplace.</li></ul>
-  <label for="petPhotoFile">Choose your pet photo</label>
-  <input id="petPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin:10px 0 16px">
-  <button class="btn" id="petPhotoSubmitButton" type="button">Upload photo & continue to $5 checkout</button>
-  <p id="petPhotoCheckoutStatus" class="muted" role="status" aria-live="polite">Sign in to participate. AI pet verification happens before checkout. Your 10-token reward is added only after Square confirms payment.</p>
-</div>
+  
 <div class="card" id="earnLeaderboard" style="margin:18px 0">
 <div class="eyebrow">MONTHLY COMMUNITY LEADERBOARD</div><h2>Climb the leaderboard</h2>
 <p class="muted">Compete all month for the highest BRM TOKEN earned through approved rewards—not purchased credits. The live arena shows the Top 10 challengers, ranked from #1 through #10.</p>
@@ -1100,6 +1091,18 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
     <div class="card"><h2>Shopping bonuses</h2><p>Earn additional rewards on eligible purchases when bonus campaigns are active.</p></div>
   </div>
   <div class="card" style="margin-top:18px"><h2>Earn responsibly</h2><p>Rewards are non-cash BRM TOKEN credits. Activities will have daily caps, one-time claim controls, and server-side verification to prevent duplicate or fraudulent claims.</p><p class="muted">These activities are being prepared. Only the existing listening challenge and welcome rewards are currently active; other activities will not issue credits until connected.</p></div>
+
+  <!-- Pet photo spotlight is placed at the bottom of the leaderboard page -->
+  <div class="card" id="petPhotoRewardCard" style="margin:18px 0;border:2px solid #25cfff;background:linear-gradient(135deg,#071b31,#102e4c);padding:20px">
+  <div class="eyebrow">48-HOUR PET PHOTO SPOTLIGHT</div>
+  <h2 style="color:#fff">Share your pet with the community</h2>
+  <p class="muted">AI checks every upload to confirm it clearly shows a real pet. Non-pet or unclear photos are rejected before checkout. Pay $5.00 through secure Square checkout and receive 10 BRM TOKEN ($1.00 value) after your payment is confirmed. Your approved pet photo appears only in the Community page for 48 hours, then it expires. You can submit another after your 48-hour posting window ends.</p>
+  <ul><li>Pet photos only — JPG, PNG, or WebP.</li><li>Maximum photo size: 8 MB.</li><li>One active pet photo per member at a time.</li><li>Your photo is not displayed in the leaderboard or Marketplace.</li></ul>
+  <label for="petPhotoFile">Choose your pet photo</label>
+  <input id="petPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin:10px 0 16px">
+  <button class="btn" id="petPhotoSubmitButton" type="button">Upload photo & continue to $5 checkout</button>
+  <p id="petPhotoCheckoutStatus" class="muted" role="status" aria-live="polite">Sign in to participate. AI pet verification happens before checkout. Your 10-token reward is added only after Square confirms payment.</p>
+</div>
 </section>
 <section id="wallet" class="panel">
   <div class="category-visual"><img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=1200&q=80" alt="Your BRM TOKEN wallet" loading="lazy"><div class="category-visual-caption">Your BRM TOKEN wallet</div>
