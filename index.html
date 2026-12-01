@@ -4258,8 +4258,9 @@ window.handleBrmMemberSignIn = async function(event) {
 #earn #petPhotoRewardCard p{color:#000!important;text-shadow:none!important}
 
 <style id="earn-activity-cards-black-background">
-/* Black backgrounds for the six participation reward cards */
-.hero + .grid .card{background:#000!important;color:#fff!important;border-color:#333!important}
-.hero + .grid .card h2,.hero + .grid .card p{color:#fff!important}
-.hero + .grid .card .tag{background:#111!important;color:#fff!important;border-color:#444!important}
+/* Force the six Earn participation cards to solid black */
+.grid:has(> .card > h2:is(:where(*))) { }
+body:has(.hero .eyebrow) .hero + .grid > .card{background:#000!important;background-image:none!important;color:#fff!important;border-color:#333!important;}
+body:has(.hero .eyebrow) .hero + .grid > .card h2,body:has(.hero .eyebrow) .hero + .grid > .card p,body:has(.hero .eyebrow) .hero + .grid > .card span{color:#fff!important;}
+body:has(.hero .eyebrow) .hero + .grid > .card .tag{background:#111!important;color:#fff!important;border-color:#444!important;}
 </style>
