@@ -1145,7 +1145,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
     </div>
     <div class="card" id="referralCard" hidden style="margin-top:14px;background:#071321;color:#fff;border:1px solid #25cfff">
       <h3 style="color:#fff">Invite friends · Earn 10 BRM TOKEN</h3>
-      <p style="color:#eaf7ff">Share your personal link. Your friend must create an account and complete a qualifying confirmed purchase. Your reward is issued once.</p>
+      <p style="color:#eaf7ff">Share your personal link. Your friend must create an account and complete a verified $5 BRM credit purchase. Your 10 BRM TOKEN reward is issued once.</p>
       <p><b>Your referral code:</b> <span id="referralCodeDisplay">Loading…</span></p>
       <p style="overflow-wrap:anywhere"><b>Your referral link:</b> <span id="referralLinkDisplay">Loading…</span></p>
       <button class="btn" id="copyReferralLinkButton" type="button">Copy referral link</button>
@@ -2301,10 +2301,13 @@ document.getElementById("memberSignUp")
 
   memberMessage.textContent = "Creating your account...";
 
+  const signupRedirect = new URL(window.location.href);
+  signupRedirect.search = pendingReferralCode ? "?ref=" + encodeURIComponent(pendingReferralCode) : "";
+  signupRedirect.hash = "";
   const { data, error } = await supabaseClient.auth.signUp({
     email,
     password,
-    options: {}
+    options: { emailRedirectTo: signupRedirect.toString() }
   });
 
   if (error) {
