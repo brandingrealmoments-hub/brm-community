@@ -2289,7 +2289,7 @@ async function loadPetPhotoGallery() {
   try {
     const { data: sessionData } = await supabaseClient.auth.getSession();
     const member = sessionData?.session?.user || null;
-    if (member) await supabaseClient.rpc("settle_brm_pet_photo_contest").catch(() => {});
+    if (member) { try { await supabaseClient.rpc("settle_brm_pet_photo_contest"); } catch (settleError) { console.warn("Contest auto-settlement check skipped:", settleError); } }
     const { data: contests, error: contestError } = await supabaseClient.from("brm_pet_photo_contests")
       .select("id,status,starts_at,ends_at,winner_post_id,prize_awarded")
       .order("created_at", { ascending: false }).limit(1);
