@@ -986,7 +986,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
 <nav aria-label="Main navigation">
-<button class="active" data-tab="member">Member Sign In</button><button data-tab="community">Community</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="market">Marketplace</button><button data-tab="wallet">My wallet</button><button data-tab="membermoney">Member Support</button>
+<button class="active" data-tab="member">Member Sign In</button><button data-tab="community">Community</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="market">Marketplace</button><button data-tab="sponsors">Sponsors</button><button data-tab="wallet">My wallet</button><button data-tab="membermoney">Member Support</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
 <main>
@@ -1157,6 +1157,41 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 <p id="marketplaceCheckoutMessage" class="muted" aria-live="polite">Run the no-charge checkout check first. The marketplace owner setting must also be open before a Square payment link can be created. BRM TOKEN credits are only deducted after Square confirms payment.</p>
 </div>
 <div class="card" style="margin-top:20px"><h2>One simple package</h2><p>$5.00 USD = 50 BRM TOKEN</p><button class="btn" id="marketBuyCreditsButton" onclick="startBRMCheckout()">Buy 50 BRM TOKEN for $5.00</button><p id="checkoutStatus" class="muted" aria-live="polite">Sign in to purchase BRM TOKEN credits.</p></div></section>
+<section id="sponsors" class="panel">
+  <div class="card">
+    <span class="eyebrow">BRMMONEY BUSINESS PARTNERS</span>
+    <h2>Sponsored Marketplace</h2>
+    <p>Discover businesses supporting our community. Sponsored placements are reviewed before they appear here.</p>
+    <div id="sponsorListings" class="grid" style="margin-top:16px"><p class="muted">Loading approved sponsors…</p></div>
+    <p id="sponsorListingsStatus" class="muted" role="status" aria-live="polite"></p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <span class="eyebrow">GROW WITH OUR COMMUNITY</span>
+      <h2>Become a Sponsor</h2>
+      <p>Apply for a clearly labeled business placement. Applications are free to submit. We will contact you to confirm availability, placement dates, and payment before a listing is activated.</p>
+      <div class="activity"><span>Basic listing</span><strong>$10 / month</strong></div>
+      <div class="activity"><span>Featured listing</span><strong>$25 / month</strong></div>
+      <div class="activity"><span>Top placement</span><strong>$50 / month</strong></div>
+      <p class="muted">Introductory suggested rates. No charge is taken when you apply.</p>
+    </div>
+    <div class="card">
+      <h2>Sponsor Application</h2>
+      <form id="sponsorApplicationForm">
+        <label for="sponsorBusinessName">Business name</label><input id="sponsorBusinessName" maxlength="100" required placeholder="Your business name">
+        <label for="sponsorContactName">Contact name</label><input id="sponsorContactName" maxlength="100" required placeholder="Your name">
+        <label for="sponsorContactEmail">Contact email</label><input id="sponsorContactEmail" type="email" maxlength="254" required placeholder="you@example.com">
+        <label for="sponsorWebsite">Business website (optional)</label><input id="sponsorWebsite" type="url" maxlength="500" placeholder="https://example.com">
+        <label for="sponsorPackage">Preferred placement</label>
+        <select id="sponsorPackage" required><option value="basic">Basic listing · $10/month</option><option value="featured">Featured listing · $25/month</option><option value="top">Top placement · $50/month</option></select>
+        <label for="sponsorDescription">Tell us about your business and offer</label><textarea id="sponsorDescription" rows="4" maxlength="1000" required placeholder="Describe your business, products or services (20–1000 characters)."></textarea>
+        <button class="btn" id="sponsorSubmitButton" type="submit">Submit sponsor application</button>
+      </form>
+      <p id="sponsorApplicationStatus" class="muted" role="status" aria-live="polite">Sign in to submit an application. Applications are reviewed before publication.</p>
+      <div id="mySponsorApplications" class="muted"></div>
+    </div>
+  </div>
+</section>
 <section id="membermoney" class="panel">
   <div class="category-visual"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80" alt="Member support · perks" loading="lazy"><div class="category-visual-caption">Member support · perks</div>
   
@@ -1773,6 +1808,112 @@ const marketplaceProducts = document.getElementById("marketplaceProducts");
 const marketplaceStatus = document.getElementById("marketplaceStatus");
 const marketplaceAddressCard = document.getElementById("marketplaceAddressCard");
 const marketplaceCheckoutMessage = document.getElementById("marketplaceCheckoutMessage");
+
+// BRMMONEY Sponsored Marketplace — applications and public approved listings.
+const sponsorForm = document.getElementById("sponsorApplicationForm");
+const sponsorApplicationStatus = document.getElementById("sponsorApplicationStatus");
+const sponsorListings = document.getElementById("sponsorListings");
+const sponsorListingsStatus = document.getElementById("sponsorListingsStatus");
+const sponsorPackageNames = { basic: "Basic listing", featured: "Featured listing", top: "Top placement" };
+
+async function loadSponsorListings() {
+  if (!sponsorListings) return;
+  sponsorListings.replaceChildren();
+  const { data, error } = await supabaseClient
+    .from("brm_sponsor_applications")
+    .select("business_name,website_url,package,description,ends_at")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+  if (error) {
+    sponsorListingsStatus.textContent = "Sponsor listings are temporarily unavailable.";
+    return;
+  }
+  if (!data || !data.length) {
+    sponsorListings.innerHTML = '<p class="muted">No sponsors are featured yet. Be the first business to apply.</p>';
+    sponsorListingsStatus.textContent = "";
+    return;
+  }
+  data.forEach((sponsor) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const label = document.createElement("span");
+    label.className = "tag";
+    label.textContent = "Sponsored · " + (sponsorPackageNames[sponsor.package] || "Community partner");
+    const heading = document.createElement("h3");
+    heading.textContent = sponsor.business_name;
+    const description = document.createElement("p");
+    description.textContent = sponsor.description;
+    card.append(label, heading, description);
+    if (sponsor.website_url) {
+      const link = document.createElement("a");
+      link.href = sponsor.website_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer sponsored";
+      link.textContent = "Visit business website";
+      card.appendChild(link);
+    }
+    sponsorListings.appendChild(card);
+  });
+  sponsorListingsStatus.textContent = data.length + " approved sponsored listing(s).";
+}
+
+async function loadMySponsorApplications() {
+  const target = document.getElementById("mySponsorApplications");
+  if (!target) return;
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  if (!sessionData?.session) { target.textContent = "Sign in to view your application status."; return; }
+  const { data, error } = await supabaseClient.from("brm_sponsor_applications")
+    .select("business_name,package,status,created_at")
+    .eq("applicant_user_id", sessionData.session.user.id)
+    .order("created_at", { ascending: false }).limit(5);
+  if (error) { target.textContent = "Your application status could not be loaded."; return; }
+  target.replaceChildren();
+  if (!data?.length) { target.textContent = "You have not submitted a sponsor application yet."; return; }
+  const heading = document.createElement("h3");
+  heading.textContent = "Your applications";
+  target.appendChild(heading);
+  data.forEach((item) => {
+    const line = document.createElement("p");
+    line.textContent = item.business_name + " · " + (sponsorPackageNames[item.package] || item.package) + " · " + item.status.toUpperCase();
+    target.appendChild(line);
+  });
+}
+
+sponsorForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.getElementById("sponsorSubmitButton");
+  button.disabled = true;
+  sponsorApplicationStatus.textContent = "Submitting your application securely…";
+  try {
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError || !sessionData?.session) throw new Error("Please sign in to submit a sponsor application.");
+    const website = document.getElementById("sponsorWebsite").value.trim();
+    if (website && !/^https:\/\//i.test(website)) throw new Error("Please enter a secure website address beginning with https://.");
+    const description = document.getElementById("sponsorDescription").value.trim();
+    if (description.length < 20) throw new Error("Please describe your business in at least 20 characters.");
+    const application = {
+      applicant_user_id: sessionData.session.user.id,
+      business_name: document.getElementById("sponsorBusinessName").value.trim(),
+      contact_name: document.getElementById("sponsorContactName").value.trim(),
+      contact_email: document.getElementById("sponsorContactEmail").value.trim(),
+      website_url: website || null,
+      package: document.getElementById("sponsorPackage").value,
+      description
+    };
+    const { error } = await supabaseClient.from("brm_sponsor_applications").insert(application);
+    if (error) throw error;
+    sponsorForm.reset();
+    sponsorApplicationStatus.textContent = "Application received! It is pending review. We will confirm the placement and payment arrangements before publishing it. No payment has been taken.";
+    await loadMySponsorApplications();
+  } catch (error) {
+    sponsorApplicationStatus.textContent = error?.message || "Your application could not be submitted. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+loadSponsorListings();
+loadMySponsorApplications();
 
 async function loadMarketplaceProducts() {
   const button = document.getElementById("loadMarketplaceButton");
