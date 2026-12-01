@@ -1202,6 +1202,19 @@ nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{
 @media(prefers-reduced-motion:reduce){#communityPetPhotoGrid article.card button.btn{transition:none!important}}
 </style>
 
+<style id="pet-spotlight-animal-like-buttons">
+#communityPetPhotoGrid article .btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 16px!important;border-radius:999px!important;border:2px solid #d5b45e!important;color:#382414!important;background:linear-gradient(135deg,#fff3c9,#e8c16f 55%,#fff0bd)!important;font-weight:850!important;box-shadow:0 5px 14px #0003,inset 0 1px 0 #fff9!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+#communityPetPhotoGrid article .btn:before{content:"🐾";font-size:20px}
+#communityPetPhotoGrid article:nth-child(2n) .btn:before{content:"🐶"}
+#communityPetPhotoGrid article:nth-child(3n) .btn:before{content:"🐱"}
+#communityPetPhotoGrid article:nth-child(4n) .btn:before{content:"🐰"}
+#communityPetPhotoGrid article:nth-child(5n) .btn:before{content:"🐼"}
+#communityPetPhotoGrid article:nth-child(6n) .btn:before{content:"🦴"}
+#communityPetPhotoGrid article:nth-child(7n) .btn:before{content:"🐯"}
+#communityPetPhotoGrid article .btn:hover:not(:disabled){transform:translateY(-2px) scale(1.025);filter:saturate(1.15);box-shadow:0 8px 18px #0004!important}
+#communityPetPhotoGrid article .btn:disabled{opacity:.65;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){#communityPetPhotoGrid article .btn{transition:none}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
