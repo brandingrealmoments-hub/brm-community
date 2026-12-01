@@ -1119,6 +1119,11 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #member .member-compact-details textarea{padding:10px!important;}
 #member .member-compact-details button{padding:9px 14px!important;font-size:inherit!important;}
 </style>
+<style id="signin-success-toast-style">
+#memberSignIn{position:relative!important;}
+#memberSignInToast{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);z-index:9999;white-space:nowrap;background:#123f32;color:#fff;padding:10px 16px;border-radius:999px;border:1px solid #9be15a;box-shadow:0 5px 22px rgba(0,0,0,.38);font-weight:800;pointer-events:none;opacity:0;transition:opacity .15s ease;}
+#memberSignInToast.show{opacity:1;}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -4236,6 +4241,10 @@ window.handleBrmMemberSignIn = async function(event) {
     }
     messageEl.textContent = 'Signed in! Loading your wallet...';
     if (typeof updateMemberStatus === 'function') await updateMemberStatus(result.data.user);
+    let signInToast = document.getElementById('memberSignInToast');
+    if (!signInToast) { signInToast = document.createElement('span'); signInToast.id = 'memberSignInToast'; signInToast.setAttribute('role','status'); signInToast.textContent = '✓ Signed in!'; button.appendChild(signInToast); }
+    signInToast.classList.add('show');
+    window.setTimeout(() => signInToast && signInToast.classList.remove('show'), 1200);
   } catch (error) {
     messageEl.textContent = 'Sign-in error: ' + (error?.message || 'Please try again.');
   } finally {
