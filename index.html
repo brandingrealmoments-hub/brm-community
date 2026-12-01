@@ -917,6 +917,11 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 @keyframes communityHoloPulse{0%,100%{box-shadow:0 0 8px rgba(0,238,255,.5),0 0 22px rgba(0,175,255,.25),inset 0 0 20px rgba(0,195,255,.1)}50%{box-shadow:0 0 14px rgba(0,238,255,.8),0 0 34px rgba(0,175,255,.45),inset 0 0 28px rgba(0,195,255,.2)}}
 #community #communityChart{animation:communityHoloPulse 4s ease-in-out infinite}
 </style>
+<style id="community-chart-readable-holo">
+#community #communityChart{width:100%!important;min-width:550px;background:radial-gradient(ellipse at center,rgba(0,225,255,.15),#07111e 78%)!important}
+#community h2[style*="margin-top:30px"]{font-size:clamp(22px,3.4vw,30px)!important;font-weight:800!important;letter-spacing:.02em}
+#community p.muted{color:#c9eefa}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1437,68 +1442,65 @@ const chartLines = [
 
 function drawCommunityChart() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const left = 55;
-  const top = 30;
-  const width = 750;
-  const height = 230;
+  const left = 78, top = 42, width = 720, height = 238;
   const maxValue = Math.max(0, ...chartLines.flatMap(line => line.values));
   const max = Math.max(4, Math.ceil(maxValue / 4) * 4);
+  ctx.font = "bold 14px Arial";
+  ctx.fillStyle = "#c8faff";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
 
-  ctx.font = "12px Arial";
-  ctx.fillStyle = "#51432f";
-
+  // Bright, readable horizontal and vertical holo grid.
   for (let i = 0; i <= 4; i++) {
     const y = top + height - (i / 4) * height;
-    ctx.strokeStyle = "#4b3e2c";
-    ctx.beginPath();
-    ctx.moveTo(left, y);
-    ctx.lineTo(left + width, y);
-    ctx.stroke();
-    ctx.fillText(String(i * 20), 20, y + 4);
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + width, y);
+    ctx.strokeStyle = i === 0 ? "rgba(56,235,255,.65)" : "rgba(64,190,255,.26)";
+    ctx.lineWidth = i === 0 ? 1.5 : 1; ctx.stroke();
+    ctx.fillStyle = "#b9f6ff";
+    ctx.fillText(Math.round(max * i / 4).toLocaleString(), left - 14, y);
+  }
+  for (let i = 0; i <= 6; i++) {
+    const x = left + (i / 6) * width;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + height);
+    ctx.strokeStyle = "rgba(64,190,255,.2)"; ctx.lineWidth = 1; ctx.stroke();
   }
 
-  const axisDays = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date();
-    day.setUTCHours(0, 0, 0, 0);
-    day.setUTCDate(day.getUTCDate() - (6 - index));
-    return day.toLocaleDateString(undefined, { month: "numeric", day: "numeric", timeZone: "UTC" });
+  const axisDays = Array.from({length:7}, (_,index) => {
+    const day = new Date(); day.setUTCHours(0,0,0,0);
+    day.setUTCDate(day.getUTCDate()-(6-index));
+    return day.toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"});
   });
-  ctx.textAlign = "center";
-  axisDays.forEach((label, index) => {
-    const x = left + (index / 6) * width;
-    ctx.fillText(label, x, top + height + 18);
-  });
-  ctx.textAlign = "left";
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.font = "bold 14px Arial"; ctx.fillStyle = "#d6fbff";
+  axisDays.forEach((label,index) => ctx.fillText(label,left+(index/6)*width,top+height+13));
 
   chartLines.forEach(line => {
-    ctx.strokeStyle = line.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-
-    line.values.forEach((value, index) => {
-      const x = left + (index / 6) * width;
-      const y = top + height - (value / max) * height;
-
-      if (index === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-
-    ctx.stroke();
+    const points = line.values.map((value,index)=>({
+      x:left+(index/6)*width,
+      y:top+height-(value/max)*height
+    }));
+    ctx.save();
+    ctx.shadowColor = line.color; ctx.shadowBlur = 12;
+    ctx.strokeStyle = line.color; ctx.lineWidth = 3.5; ctx.lineJoin = "round";
+    ctx.beginPath(); points.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)); ctx.stroke();
+    // Live blinking endpoint: pulse and halo for every series.
+    const end = points[points.length-1];
+    const phase = (Date.now()/420 + chartLines.indexOf(line)) % 2;
+    const radius = 4 + (phase < 1 ? phase : 2-phase)*4;
+    ctx.fillStyle = line.color; ctx.beginPath(); ctx.arc(end.x,end.y,radius+3,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0; ctx.globalAlpha = .95; ctx.beginPath(); ctx.arc(end.x,end.y,4,0,Math.PI*2); ctx.fillStyle="#ffffff"; ctx.fill();
+    ctx.restore();
   });
 
-  chartLines.forEach((line, index) => {
-    const x = 55 + (index % 2) * 380;
-    const y = 295 + Math.floor(index / 2) * 22;
-
-    ctx.fillStyle = line.color;
-    ctx.fillRect(x, y - 10, 12, 12);
-
-    ctx.fillStyle = "#17130f";
-    ctx.fillText(line.name, x + 19, y);
+  // Larger, high-contrast legend for all series.
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 14px Arial";
+  chartLines.forEach((line,index)=>{
+    const x=90+(index%3)*245, y=326+Math.floor(index/3)*26;
+    ctx.save(); ctx.shadowColor=line.color; ctx.shadowBlur=9; ctx.fillStyle=line.color;
+    ctx.beginPath(); ctx.arc(x+4,y,5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#e4fbff"; ctx.fillText(line.name,x+16,y); ctx.restore();
   });
 }
-
 drawCommunityChart();
 
 async function loadCommunityStats() {
