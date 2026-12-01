@@ -2486,7 +2486,21 @@ document.getElementById("startMarketplaceCheckoutButton").addEventListener("clic
       " Opening Square. Your BRM TOKEN credits are reserved and will only be deducted after confirmed payment.";
     window.location.assign(data.checkout_url);
   } catch (error) {
-    marketplaceCheckoutMessage.textContent = error?.message || "Checkout could not be started. No payment was taken.";
+    let checkoutErrorMessage = error?.message || "Checkout could not be started.";
+    try {
+      const response = error?.context;
+      if (response && typeof response.clone === "function") {
+        const bodyText = await response.clone().text().catch(() => "");
+        if (bodyText) {
+          try {
+            const body = JSON.parse(bodyText);
+            const serverMessage = typeof body.error === "string" ? body.error : typeof body.message === "string" ? body.message : "";
+            if (serverMessage.trim()) checkoutErrorMessage = serverMessage.trim();
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    marketplaceCheckoutMessage.textContent = checkoutErrorMessage + " No payment was taken.";
     marketplacePreflightPassed = false;
     button.disabled = true;
   }
