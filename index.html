@@ -3718,11 +3718,11 @@ document.getElementById("submitListeningProofButton")?.addEventListener("click",
     const email = emailEl.value.trim();
     const password = passwordEl.value;
     if(!email || !password){ messageEl.textContent = 'Enter your email and password.'; return; }
-    if(!window.supabaseClient){ messageEl.textContent = 'Sign-in service is still loading. Refresh and try again.'; return; }
+    if(typeof supabaseClient === 'undefined'){ messageEl.textContent = 'Sign-in service is still loading. Refresh and try again.'; return; }
     button.disabled = true;
     messageEl.textContent = 'Signing in...';
     try {
-      const {data,error} = await window.supabaseClient.auth.signInWithPassword({email,password});
+      const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
       if(error){
         const detail = String(error.message || '').toLowerCase();
         messageEl.textContent = detail.includes('invalid login credentials')
