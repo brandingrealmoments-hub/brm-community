@@ -2941,7 +2941,7 @@ async function updateMemberStatus(user) {
     } catch (error) {
       console.error("Owner verification failed.");
     }
-    memberStatus.textContent = "Signed in as: " + user.email;
+    memberStatus.textContent = ownerTab.hidden ? "Signed in as: " + user.email : "Owner account connected · identity private";
     signOutButton.hidden = false;
 
     memberMessage.textContent = "Loading your BRMMONEY wallet...";
