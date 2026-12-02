@@ -1241,6 +1241,13 @@ nav button[data-tab="market"]:hover,nav button[data-tab="market"]:focus-visible{
   #community #chartStatus{font-size:.7rem!important;padding:7px 8px!important;margin:5px 0!important}
 }
 </style>
+<style id="community-growth-chart-true-compact">
+/* Smaller actual chart drawing area, not just a scaled wrapper. */
+#community #communityChart{width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:850/250!important;display:block!important;box-sizing:border-box!important}
+#community > .card > div[style*="overflow-x:auto"]{width:100%!important;max-width:100%!important;overflow:hidden!important;padding:2px 0 4px!important}
+#community #communityChartDetails{margin-top:7px!important;padding:9px!important}
+@media(max-width:600px){#community #communityChart{border-width:1px!important;border-radius:8px!important}#community #communityChartDetails{font-size:.8rem!important}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1578,7 +1585,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <p class="muted">Live community activity from Supabase · Rolling 7-day totals.</p>
 
     <div style="width:100%;overflow-x:auto">
-      <canvas id="communityChart" width="850" height="380"
+      <canvas id="communityChart" width="850" height="250"
         style="width:100%;min-width:550px;background:#f7f9f4;border-radius:14px">
       </canvas>
     </div>
@@ -1972,10 +1979,10 @@ const chartLines = [
 
 function drawCommunityChart() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const left = 92, top = 46, width = 700, height = 228;
+  const left = 72, top = 30, width = 740, height = 130;
   const maxValue = Math.max(0, ...chartLines.flatMap(line => line.values));
   const max = Math.max(4, Math.ceil(maxValue / 4) * 4);
-  ctx.font = "bold 18px Arial";
+  ctx.font = "bold 13px Arial";
   ctx.fillStyle = "#e8fbff";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
@@ -2001,7 +2008,7 @@ function drawCommunityChart() {
     return day.toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:"UTC"});
   });
   ctx.textAlign = "center"; ctx.textBaseline = "top";
-  ctx.font = "bold 16px Arial"; ctx.fillStyle = "#e8fbff";
+  ctx.font = "bold 12px Arial"; ctx.fillStyle = "#e8fbff";
   axisDays.forEach((label,index) => ctx.fillText(label,left+(index/6)*width,top+height+13));
 
   chartLines.forEach(line => {
@@ -2023,13 +2030,13 @@ function drawCommunityChart() {
   });
 
   // Larger, high-contrast legend for all series.
-  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 15px Arial";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 12px Arial";
   chartLines.forEach((line,index)=>{
-    const x=90+(index%3)*245, y=326+Math.floor(index/3)*26;
+    const x=62+(index%3)*250, y=194+Math.floor(index/3)*20;
     ctx.save(); ctx.shadowColor=line.color; ctx.shadowBlur=9; ctx.fillStyle=line.color;
     ctx.beginPath(); ctx.arc(x+4,y,selectedChartLine===index?7:5,0,Math.PI*2); ctx.fill();
     ctx.fillStyle=selectedChartLine===index?"#ffffff":"#e4fbff";
-    ctx.font=selectedChartLine===index?"bold 15px Arial":"bold 14px Arial";
+    ctx.font=selectedChartLine===index?"bold 12px Arial":"bold 11px Arial";
     ctx.fillText(line.name,x+16,y); ctx.restore();
   });
 }
