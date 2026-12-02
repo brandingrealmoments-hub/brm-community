@@ -1391,6 +1391,14 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 }
 </style>
 
+
+<style id="wallet-trust-lock-watermark">
+/* Decorative lock watermark behind the BRM TOKEN wallet introduction */
+#wallet>.hero{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+#wallet>.hero:before{content:"";position:absolute;z-index:-1;right:2.5%;top:50%;transform:translateY(-50%);width:min(39%,350px);height:92%;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 480'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='%23f7dfaa'/><stop offset='.5' stop-color='%23c99a50'/><stop offset='1' stop-color='%23fff0c9'/></linearGradient></defs><path d='M112 202v-65a98 98 0 0 1 196 0v65' fill='none' stroke='url(%23g)' stroke-width='25' stroke-linecap='round'/><rect x='55' y='190' width='310' height='245' rx='38' fill='%23d8b36d' fill-opacity='.12' stroke='url(%23g)' stroke-width='15'/><circle cx='210' cy='294' r='29' fill='url(%23g)'/><path d='M195 317h30l12 58h-54z' fill='url(%23g)'/><path d='M88 218h244' stroke='%23fff4d8' stroke-opacity='.32' stroke-width='3'/></svg>");background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.24;filter:drop-shadow(0 0 18px rgba(222,181,105,.2));pointer-events:none}
+#wallet>.hero>*{position:relative;z-index:1}
+@media(max-width:620px){#wallet>.hero:before{right:0;top:42%;width:58%;height:78%;opacity:.16}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
