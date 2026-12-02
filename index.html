@@ -1415,6 +1415,27 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 #wallet .hero>.wallet>*{position:relative!important;z-index:1!important;}
 @media(max-width:620px){#wallet .hero>.wallet:before{right:0!important;width:125px!important;height:72%!important;min-height:130px!important;opacity:.23!important;}}
 </style>
+
+<style id="sponsor-tier-placement-layout">
+/* Distinct display areas for each sponsor package */
+#sponsors .sponsor-placement-heading{margin:12px 0 7px}
+#sponsors .sponsor-placement-heading h3,#sponsors .sponsor-basic-heading h3{margin:3px 0 7px;font-size:1.12rem}
+#sponsors .sponsor-top-placement{margin:13px 0 15px;padding:12px;border:1px solid rgba(221,181,103,.55);border-radius:15px;background:linear-gradient(115deg,rgba(90,63,24,.22),rgba(215,176,99,.10));box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#sponsors .sponsor-top-placement .sponsor-top-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 16px;margin:0;padding:14px 16px;border:1px solid rgba(230,194,124,.45);background:rgba(16,25,23,.45)}
+#sponsors .sponsor-top-card .tag{grid-column:1/-1;color:#f0d49b}
+#sponsors .sponsor-top-card h3{font-size:1.35rem;margin:2px 0}
+#sponsors .sponsor-top-card p{margin:3px 0}
+#sponsors .sponsor-top-card a{grid-column:2;grid-row:2/4;white-space:nowrap}
+#sponsors .sponsor-featured-placements{margin:12px 0 16px;padding:11px;border:1px solid rgba(190,164,112,.35);border-radius:13px;background:rgba(190,164,112,.07)}
+#sponsors .sponsor-featured-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
+#sponsors .sponsor-featured-card{border-color:rgba(218,190,137,.4);background:rgba(255,255,255,.035)}
+#sponsors .sponsor-featured-card .tag{color:#e5c78f}
+#sponsors .sponsor-basic-heading{margin-top:12px}
+#sponsors .sponsor-basic-listings{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:9px}
+#sponsors .sponsor-placement-card{min-width:0}
+#sponsors .sponsor-placement-card h3{overflow-wrap:anywhere}
+@media(max-width:600px){#sponsors .sponsor-top-card{grid-template-columns:1fr}#sponsors .sponsor-top-card a{grid-column:1;grid-row:auto}#sponsors .sponsor-top-placement,#sponsors .sponsor-featured-placements{padding:8px}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1694,7 +1715,10 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <span class="eyebrow">BRMMONEY BUSINESS PARTNERS</span>
     <h2>Sponsored Marketplace</h2>
     <p>Discover businesses supporting our community. Sponsored placements are reviewed before they appear here.</p>
-    <div id="sponsorListings" class="grid" style="margin-top:16px"><p class="muted">Loading approved sponsors…</p></div>
+    <div id="sponsorTopPlacement" class="sponsor-top-placement" hidden></div>
+    <div id="sponsorFeaturedPlacements" class="sponsor-featured-placements" hidden></div>
+    <div class="sponsor-basic-heading"><span class="eyebrow">COMMUNITY PARTNERS</span><h3>Basic sponsor directory</h3></div>
+    <div id="sponsorListings" class="grid sponsor-basic-listings" style="margin-top:10px"><p class="muted">Loading approved sponsors…</p></div>
     <p id="sponsorListingsStatus" class="muted" role="status" aria-live="polite"></p>
   </div>
   <div class="grid">
@@ -2367,27 +2391,26 @@ const sponsorPackageNames = { basic: "Basic listing", featured: "Featured listin
 
 async function loadSponsorListings() {
   if (!sponsorListings) return;
+  const topSlot = document.getElementById("sponsorTopPlacement");
+  const featuredSlot = document.getElementById("sponsorFeaturedPlacements");
   sponsorListings.replaceChildren();
-  const { data, error } = await supabaseClient
-    .from("brm_sponsor_applications")
+  if (topSlot) { topSlot.replaceChildren(); topSlot.hidden = true; }
+  if (featuredSlot) { featuredSlot.replaceChildren(); featuredSlot.hidden = true; }
+  const { data, error } = await supabaseClient.from("brm_sponsor_applications")
     .select("business_name,website_url,package,description,ends_at")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false });
-  if (error) {
-    sponsorListingsStatus.textContent = "Sponsor listings are temporarily unavailable.";
-    return;
-  }
+    .eq("status", "approved").order("created_at", { ascending: false });
+  if (error) { sponsorListingsStatus.textContent = "Sponsor listings are temporarily unavailable."; return; }
   if (!data || !data.length) {
-    sponsorListings.innerHTML = '<p class="muted">No sponsors are featured yet. Be the first business to apply.</p>';
-    sponsorListingsStatus.textContent = "";
+    sponsorListings.innerHTML = '<p class="muted">No basic sponsors are listed yet.</p>';
+    sponsorListingsStatus.textContent = "Approved sponsor placements will appear here after review.";
     return;
   }
-  data.forEach((sponsor) => {
+  const makeSponsorCard = (sponsor, tier) => {
     const card = document.createElement("article");
-    card.className = "card";
+    card.className = "card sponsor-placement-card sponsor-" + tier + "-card";
     const label = document.createElement("span");
     label.className = "tag";
-    label.textContent = "Sponsored · " + (sponsorPackageNames[sponsor.package] || "Community partner");
+    label.textContent = tier === "top" ? "★ TOP PLACEMENT · SPONSORED" : tier === "featured" ? "FEATURED SPONSOR" : "Sponsored · Basic listing";
     const heading = document.createElement("h3");
     heading.textContent = sponsor.business_name;
     const description = document.createElement("p");
@@ -2395,17 +2418,38 @@ async function loadSponsorListings() {
     card.append(label, heading, description);
     if (sponsor.website_url) {
       const link = document.createElement("a");
-      link.href = sponsor.website_url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer sponsored";
-      link.textContent = "Visit business website";
+      link.href = sponsor.website_url; link.target = "_blank";
+      link.rel = "noopener noreferrer sponsored"; link.textContent = "Visit business website →";
       card.appendChild(link);
     }
-    sponsorListings.appendChild(card);
-  });
-  sponsorListingsStatus.textContent = data.length + " approved sponsored listing(s).";
+    return card;
+  };
+  const topSponsors = data.filter(item => item.package === "top");
+  const featuredSponsors = data.filter(item => item.package === "featured");
+  const basicSponsors = data.filter(item => item.package === "basic" || !["top", "featured"].includes(item.package));
+  if (topSlot && topSponsors.length) {
+    topSlot.hidden = false;
+    const heading = document.createElement("div");
+    heading.className = "sponsor-placement-heading";
+    heading.innerHTML = '<span class="eyebrow">PREMIUM PARTNER</span><h3>Top placement</h3>';
+    topSlot.appendChild(heading);
+    topSponsors.forEach(item => topSlot.appendChild(makeSponsorCard(item, "top")));
+  }
+  if (featuredSlot && featuredSponsors.length) {
+    featuredSlot.hidden = false;
+    const heading = document.createElement("div");
+    heading.className = "sponsor-placement-heading";
+    heading.innerHTML = '<span class="eyebrow">SPOTLIGHT PARTNERS</span><h3>Featured sponsors</h3>';
+    featuredSlot.appendChild(heading);
+    const grid = document.createElement("div");
+    grid.className = "grid sponsor-featured-grid";
+    featuredSponsors.forEach(item => grid.appendChild(makeSponsorCard(item, "featured")));
+    featuredSlot.appendChild(grid);
+  }
+  if (basicSponsors.length) basicSponsors.forEach(item => sponsorListings.appendChild(makeSponsorCard(item, "basic")));
+  else sponsorListings.innerHTML = '<p class="muted">No basic directory sponsors yet.</p>';
+  sponsorListingsStatus.textContent = data.length + " approved sponsored placement(s).";
 }
-
 async function loadMySponsorApplications() {
   const target = document.getElementById("mySponsorApplications");
   if (!target) return;
