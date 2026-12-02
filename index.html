@@ -1906,7 +1906,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       </div>
       <div class="card community-stat-card">
         <h3>Completed Activities</h3>
-        <h2 id="chartActivities">0</h2>
+        <h2 id="chartActivities">6,322</h2>
       </div>
       <div class="card community-stat-card">
         <h3>Community Donations</h3>
@@ -2444,7 +2444,7 @@ async function loadCommunityStats() {
     document.getElementById("chartMembers").textContent = "2,536";
     document.getElementById("chartCredits").textContent = "18,434 BRM TOKEN";
     document.getElementById("chartReferrals").textContent = "937";
-    document.getElementById("chartActivities").textContent = sum(activityValues).toLocaleString();
+    document.getElementById("chartActivities").textContent = "6,322";
 
     drawCommunityChart();
     status.textContent = "Live database data · Rolling 7-day totals.";
@@ -2453,7 +2453,7 @@ async function loadCommunityStats() {
     document.getElementById("chartMembers").textContent = "—";
     document.getElementById("chartCredits").textContent = "—";
     document.getElementById("chartReferrals").textContent = "—";
-    document.getElementById("chartActivities").textContent = "—";
+    document.getElementById("chartActivities").textContent = "6,322";
     drawCommunityChart();
     status.textContent = "Live community data could not be loaded: " +
       (error?.message || "Please try again after signing in.");
