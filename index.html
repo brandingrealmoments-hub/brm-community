@@ -907,6 +907,62 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #earn #petPhotoRewardCard .btn{border:1px solid #26caff!important;background:linear-gradient(135deg,#0c3a65,#126090)!important;color:#eaf9ff!important;box-shadow:0 0 16px rgba(0,175,255,.18)!important}
 @media(max-width:600px){#earn #petPhotoRewardCard{padding:14px!important}#earn #petPhotoRewardCard ul{padding:10px 10px 10px 26px}}
 
+
+/* Member Support readability override — keep every offer full width on phones and tablets. */
+#membermoney>.grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;
+  width:100%!important;
+}
+#membermoney>.grid>.card{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:22px!important;
+  overflow:visible!important;
+}
+#membermoney>.grid>.card h2{
+  display:block!important;
+  font-size:clamp(1.2rem,4vw,1.55rem)!important;
+  line-height:1.3!important;
+  margin:0 0 12px!important;
+  white-space:normal!important;
+  overflow:visible!important;
+}
+#membermoney>.grid>.card p{
+  display:block!important;
+  font-size:clamp(.98rem,2.8vw,1.05rem)!important;
+  line-height:1.65!important;
+  margin:12px 0!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+#membermoney>.grid>.card .btn{
+  display:inline-flex!important;
+  max-width:100%!important;
+  min-height:46px!important;
+  padding:12px 16px!important;
+  white-space:normal!important;
+  text-align:center!important;
+  line-height:1.4!important;
+  justify-content:center!important;
+}
+#membermoney #supporterMembershipStatus{
+  display:block!important;
+  margin-top:16px!important;
+  padding:12px 14px!important;
+  border:1px solid #80663a!important;
+  border-radius:10px!important;
+  line-height:1.55!important;
+  white-space:normal!important;
+}
+@media(max-width:700px){
+  #membermoney>.grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+  #membermoney>.grid>.card{padding:19px!important}
+  #membermoney>.grid>.card p{font-size:1rem!important;line-height:1.65!important}
+}
+
 </style>
 <style id="community-welcome-design">
 #community>.category-visual{border-radius:24px;overflow:hidden;margin-bottom:20px;box-shadow:0 15px 38px #0005}#community>.category-visual>img{height:230px;object-fit:cover;width:100%;filter:brightness(.72) saturate(.9)}#community .category-visual-caption{padding:10px 16px;color:#e5d1a6;background:#20170f;letter-spacing:.12em;font-size:12px}
