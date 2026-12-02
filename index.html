@@ -1446,6 +1446,9 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 #sponsors #sponsorPackage{min-height:42px}
 @media(max-width:600px){#sponsors .sponsor-tier-option{align-items:flex-start;flex-direction:column;gap:4px}}
 </style>
+<style id="sponsor-identity-security">
+.sponsor-verification-check{display:flex;align-items:flex-start;gap:10px;margin:14px 0;padding:12px;border:1px solid var(--line,#d8ded8);border-radius:12px;font-size:.92rem;line-height:1.45}.sponsor-verification-check input{width:auto;min-width:18px;margin-top:3px}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1747,7 +1750,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
         <label for="sponsorBusinessName">Business name</label><input id="sponsorBusinessName" maxlength="100" required placeholder="Your business name">
         <label for="sponsorContactName">Contact name</label><input id="sponsorContactName" maxlength="100" required placeholder="Your name">
         <label for="sponsorContactEmail">Contact email</label><input id="sponsorContactEmail" type="email" maxlength="254" required placeholder="you@example.com">
-        <label for="sponsorWebsite">Business website (optional)</label><input id="sponsorWebsite" type="url" maxlength="500" placeholder="https://example.com">
+        <label for="sponsorWebsite">Official business website (required)</label><input id="sponsorWebsite" type="url" maxlength="500" required placeholder="https://yourbusiness.com"><small class="muted">Use the official website that clearly identifies the business name you enter below. Free social-media profile links are not accepted as a business website.</small>
         <label for="sponsorPackage">Preferred placement</label>
         <select id="sponsorPackage" required>
           <option value="basic">Basic listing · $10/month · Community Partners directory</option>
@@ -1756,6 +1759,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
         </select>
         <p id="sponsorPlacementDetails" class="sponsor-placement-details" aria-live="polite">Your Basic listing will appear as a standard sponsor card in the Community Partners directory.</p>
         <label for="sponsorDescription">Tell us about your business and offer</label><textarea id="sponsorDescription" rows="4" maxlength="1000" required placeholder="Describe your business, products or services (20–1000 characters)."></textarea>
+        <label class="sponsor-verification-check"><input id="sponsorOwnershipAttestation" type="checkbox" required> I confirm that I own this business or am authorized to represent it, and that the website provided is its official website and identifies the business name above.</label>
         <button class="btn" id="sponsorSubmitButton" type="submit">Submit sponsor application</button>
       </form>
       <p id="sponsorApplicationStatus" class="muted" role="status" aria-live="polite">Sign in to submit an application. Applications are reviewed before publication.</p>
@@ -2510,22 +2514,35 @@ sponsorForm?.addEventListener("submit", async (event) => {
     const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
     if (sessionError || !sessionData?.session) throw new Error("Please sign in to submit a sponsor application.");
     const website = document.getElementById("sponsorWebsite").value.trim();
-    if (website && !/^https:\/\//i.test(website)) throw new Error("Please enter a secure website address beginning with https://.");
+    if (!/^https:\/\//i.test(website)) throw new Error("An official business website using https:// is required.");
+    let websiteHost;
+    try { websiteHost = new URL(website).hostname.toLowerCase().replace(/^www\./, ""); }
+    catch { throw new Error("Please enter a valid official business website address."); }
+    if (!websiteHost || !websiteHost.includes(".") || /(^|\.)(facebook|instagram|tiktok|linkedin|x|twitter|youtube)\.com$/i.test(websiteHost)) {
+      throw new Error("Please provide the business's own official website, not a social-media profile.");
+    }
+    const businessName = document.getElementById("sponsorBusinessName").value.trim();
+    if (businessName.length < 2) throw new Error("Enter the full business name exactly as it appears on the official website.");
+    const contactEmail = document.getElementById("sponsorContactEmail").value.trim().toLowerCase();
+    const accountEmail = (sessionData.session.user.email || "").trim().toLowerCase();
+    if (!sessionData.session.user.email_confirmed_at) throw new Error("Please verify your BRMMONEY account email before applying for sponsorship.");
+    if (!accountEmail || contactEmail !== accountEmail) throw new Error("The contact email must match your verified, signed-in BRMMONEY account email.");
+    if (!document.getElementById("sponsorOwnershipAttestation").checked) throw new Error("Please confirm that you own or are authorized to represent this business.");
     const description = document.getElementById("sponsorDescription").value.trim();
     if (description.length < 20) throw new Error("Please describe your business in at least 20 characters.");
     const application = {
       applicant_user_id: sessionData.session.user.id,
-      business_name: document.getElementById("sponsorBusinessName").value.trim(),
+      business_name: businessName,
       contact_name: document.getElementById("sponsorContactName").value.trim(),
-      contact_email: document.getElementById("sponsorContactEmail").value.trim(),
-      website_url: website || null,
+      contact_email: contactEmail,
+      website_url: website,
       package: document.getElementById("sponsorPackage").value,
       description
     };
     const { error } = await supabaseClient.from("brm_sponsor_applications").insert(application);
     if (error) throw error;
     sponsorForm.reset();
-    sponsorApplicationStatus.textContent = "Application received! It is pending review. We will confirm the placement and payment arrangements before publishing it. No payment has been taken.";
+    sponsorApplicationStatus.textContent = "Application received and held for manual identity and website review. Your business will not be published unless the website and business name are verified and you approve it. No payment has been taken.";
     await loadMySponsorApplications();
   } catch (error) {
     sponsorApplicationStatus.textContent = error?.message || "Your application could not be submitted. Please try again.";
