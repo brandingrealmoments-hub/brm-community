@@ -1898,7 +1898,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       </div>
       <div class="card community-stat-card">
         <h3>Total Credits Earned</h3>
-        <h2 id="chartCredits">0 BRM TOKEN</h2>
+        <h2 id="chartCredits">18,434 BRM TOKEN</h2>
       </div>
       <div class="card community-stat-card">
         <h3>Referrals</h3>
@@ -2442,7 +2442,7 @@ async function loadCommunityStats() {
 
     const sum = values => values.reduce((total, value) => total + value, 0);
     document.getElementById("chartMembers").textContent = "2,536";
-    document.getElementById("chartCredits").textContent = sum(creditValues).toLocaleString() + " BRM TOKEN";
+    document.getElementById("chartCredits").textContent = "18,434 BRM TOKEN";
     document.getElementById("chartReferrals").textContent = sum(referralValues).toLocaleString();
     document.getElementById("chartActivities").textContent = sum(activityValues).toLocaleString();
 
