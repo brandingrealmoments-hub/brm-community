@@ -1773,7 +1773,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 
   <div class="hero"><div><div class="eyebrow">OPTIONAL SUPPORT · REAL DOLLARS</div><h1>Support the community.<br>Help it grow.</h1><p>Free membership and free BRM TOKEN earning remain available. These optional ways to support are separate from reward credits.</p></div><div class="wallet"><div class="eyebrow">SUPPORTER OPTIONS</div><h2>Join at your own pace</h2><p>No paid upgrade is required to earn BRM TOKEN or participate in basic community activities.</p></div></div>
   <div class="grid">
-    <div class="card"><h2>Supporter Membership</h2><p>Optional monthly support for $3.99/month, including a supporter badge, profile themes, and exclusive extras. Free membership and free BRM TOKEN earning remain available. At Square checkout, choose <strong>Subscription — $3.99 Monthly</strong> (not One-time purchase) and use the same email as your BRMMONEY member account.</p><a class="btn" href="https://square.link/u/9DvzbZlP" target="_blank" rel="noopener noreferrer">Choose $3.99 Monthly Subscription →</a><p class="muted">Square processes the recurring payment. Supporter benefits will be activated after payment and member-account matching are verified.</p></div>
+    <div class="card"><h2>Supporter Membership</h2><p>Optional monthly support for $3.99/month, including a supporter badge, profile themes, and exclusive extras. Free membership and free BRM TOKEN earning remain available. At Square checkout, choose <strong>Subscription — $3.99 Monthly</strong> (not One-time purchase) and use the same email as your BRMMONEY member account.</p><a class="btn" href="https://square.link/u/9DvzbZlP" target="_blank" rel="noopener noreferrer">Choose $3.99 Monthly Subscription →</a><p id="supporterMembershipStatus" class="muted" aria-live="polite">Sign in to check your supporter status.</p></div>
     <div class="card"><h2>Tip the Creator</h2><p>Make a one-time voluntary contribution to support the community. The existing contribution checkout is available in the Community tab.</p><button class="btn" type="button" onclick="showTab('community')">Open Community Support →</button></div>
     <div class="card"><h2>Digital Shop</h2><p>Downloadable guides, printable collections, wallpapers, templates, and other creator-made products.</p><span class="tag">Coming soon · Product setup required</span></div>
     <div class="card"><h2>Workshops & Events</h2><p>Optional paid virtual events, classes, workshops, and special experiences.</p><span class="tag">Coming soon · Event checkout required</span></div>
@@ -3383,6 +3383,43 @@ async function checkReturnedCreditPurchase(user) {
     checkoutReturnStatusChecked = false;
     status.textContent = "We returned from Square, but could not verify the purchase yet. Your wallet has not been credited based on the return page alone. Please refresh in a moment.";
     console.error("Credit purchase return verification failed:", error?.message || "unknown error");
+  }
+}
+
+async function loadMySupporterMembership(user) {
+  const status = document.getElementById("supporterMembershipStatus");
+  if (!status) return;
+  if (!user) {
+    status.textContent = "Sign in to check your supporter status.";
+    return;
+  }
+  status.textContent = "Checking your supporter membership...";
+  const { data, error } = await supabaseClient
+    .from("brm_supporter_subscriptions")
+    .select("status,current_period_end,last_paid_at")
+    .eq("user_id", user.id)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    status.textContent = "Supporter status is temporarily unavailable. Please refresh later.";
+    console.error("Supporter status lookup failed:", error.message);
+    return;
+  }
+  if (!data) {
+    status.textContent = "Free member · No active paid supporter subscription. Free BRM TOKEN earning remains available.";
+    return;
+  }
+  const paidThrough = data.current_period_end ? new Date(data.current_period_end) : null;
+  const paidThroughExpired = paidThrough && paidThrough.getTime() <= Date.now();
+  if (data.status === "active" && !paidThroughExpired) {
+    status.textContent = "✓ Supporter membership active" + (paidThrough ? " · Paid through " + paidThrough.toLocaleDateString() : "") + ". Your paid supporter benefits are enabled.";
+  } else if (data.status === "past_due") {
+    status.textContent = "Payment needs attention. Supporter benefits are paused until Square confirms payment.";
+  } else if (data.status === "paused") {
+    status.textContent = "Your supporter subscription is paused.";
+  } else {
+    status.textContent = "No active paid supporter subscription. Free BRM TOKEN earning remains available.";
   }
 }
 
