@@ -1436,6 +1436,16 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 #sponsors .sponsor-placement-card h3{overflow-wrap:anywhere}
 @media(max-width:600px){#sponsors .sponsor-top-card{grid-template-columns:1fr}#sponsors .sponsor-top-card a{grid-column:1;grid-row:auto}#sponsors .sponsor-top-placement,#sponsors .sponsor-featured-placements{padding:8px}}
 </style>
+
+<style id="sponsor-package-location-clarity">
+#sponsors .sponsor-tier-option{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sponsors .sponsor-tier-option>span{display:grid;gap:3px;min-width:0}
+#sponsors .sponsor-tier-option small{display:block;font-size:.76rem;line-height:1.35;opacity:.82;font-weight:400}
+#sponsors .sponsor-tier-option>strong{white-space:nowrap}
+#sponsors .sponsor-placement-details{margin:5px 0 8px;padding:9px 11px;border-left:3px solid rgba(218,184,112,.8);border-radius:5px;background:rgba(218,184,112,.09);font-size:.8rem;line-height:1.4}
+#sponsors #sponsorPackage{min-height:42px}
+@media(max-width:600px){#sponsors .sponsor-tier-option{align-items:flex-start;flex-direction:column;gap:4px}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
@@ -1726,9 +1736,9 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       <span class="eyebrow">GROW WITH OUR COMMUNITY</span>
       <h2>Become a Sponsor</h2>
       <p>Apply for a clearly labeled business placement. Applications are free to submit. We will contact you to confirm availability, placement dates, and payment before a listing is activated.</p>
-      <div class="activity"><span>Basic listing</span><strong>$10 / month</strong></div>
-      <div class="activity"><span>Featured listing</span><strong>$25 / month</strong></div>
-      <div class="activity"><span>Top placement</span><strong>$50 / month</strong></div>
+      <div class="activity sponsor-tier-option"><span><strong>Basic listing</strong><small>Standard card in the Community Partners directory.</small></span><strong>$10 / month</strong></div>
+      <div class="activity sponsor-tier-option"><span><strong>Featured listing</strong><small>Highlighted card in the Featured Sponsors spotlight, above the basic directory.</small></span><strong>$25 / month</strong></div>
+      <div class="activity sponsor-tier-option"><span><strong>Top placement</strong><small>Premium banner at the top of Sponsored Marketplace, above featured sponsors.</small></span><strong>$50 / month</strong></div>
       <p class="muted">Introductory suggested rates. No charge is taken when you apply.</p>
     </div>
     <div class="card">
@@ -1739,7 +1749,12 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
         <label for="sponsorContactEmail">Contact email</label><input id="sponsorContactEmail" type="email" maxlength="254" required placeholder="you@example.com">
         <label for="sponsorWebsite">Business website (optional)</label><input id="sponsorWebsite" type="url" maxlength="500" placeholder="https://example.com">
         <label for="sponsorPackage">Preferred placement</label>
-        <select id="sponsorPackage" required><option value="basic">Basic listing · $10/month</option><option value="featured">Featured listing · $25/month</option><option value="top">Top placement · $50/month</option></select>
+        <select id="sponsorPackage" required>
+          <option value="basic">Basic listing · $10/month · Community Partners directory</option>
+          <option value="featured">Featured listing · $25/month · Featured Sponsors spotlight</option>
+          <option value="top">Top placement · $50/month · Premium top banner</option>
+        </select>
+        <p id="sponsorPlacementDetails" class="sponsor-placement-details" aria-live="polite">Your Basic listing will appear as a standard sponsor card in the Community Partners directory.</p>
         <label for="sponsorDescription">Tell us about your business and offer</label><textarea id="sponsorDescription" rows="4" maxlength="1000" required placeholder="Describe your business, products or services (20–1000 characters)."></textarea>
         <button class="btn" id="sponsorSubmitButton" type="submit">Submit sponsor application</button>
       </form>
@@ -2388,6 +2403,20 @@ const sponsorApplicationStatus = document.getElementById("sponsorApplicationStat
 const sponsorListings = document.getElementById("sponsorListings");
 const sponsorListingsStatus = document.getElementById("sponsorListingsStatus");
 const sponsorPackageNames = { basic: "Basic listing", featured: "Featured listing", top: "Top placement" };
+const sponsorPlacementDescriptions = {
+  basic: "Your Basic listing will appear as a standard sponsor card in the Community Partners directory.",
+  featured: "Your Featured listing will appear in a highlighted Featured Sponsors spotlight above the basic directory.",
+  top: "Your Top placement will appear in a premium banner at the very top of Sponsored Marketplace, above featured sponsors."
+};
+const sponsorPackageSelect = document.getElementById("sponsorPackage");
+const sponsorPlacementDetails = document.getElementById("sponsorPlacementDetails");
+function updateSponsorPlacementDetails() {
+  if (sponsorPackageSelect && sponsorPlacementDetails) {
+    sponsorPlacementDetails.textContent = sponsorPlacementDescriptions[sponsorPackageSelect.value] || sponsorPlacementDescriptions.basic;
+  }
+}
+sponsorPackageSelect?.addEventListener("change", updateSponsorPlacementDetails);
+updateSponsorPlacementDetails();
 
 async function loadSponsorListings() {
   if (!sponsorListings) return;
