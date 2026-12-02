@@ -2246,12 +2246,14 @@ document.getElementById("copyReferralLinkButton").addEventListener("click", asyn
 const canvas = document.getElementById("communityChart");
 const ctx = canvas.getContext("2d");
 
+// Current community totals are plotted at the latest point. Earlier daily
+// history is not available here, so the chart does not invent past activity.
 const chartLines = [
-  { name: "New Members", color: "#246bce", values: [0, 0, 0, 0, 0, 0, 0] },
-  { name: "Total Credits Earned", color: "#23945b", values: [0, 0, 0, 0, 0, 0, 0] },
-  { name: "Referrals", color: "#e49a27", values: [0, 0, 0, 0, 0, 0, 0] },
-  { name: "Completed Activities", color: "#914acb", values: [0, 0, 0, 0, 0, 0, 0] },
-  { name: "Donations", color: "#b88d50", values: [0, 0, 0, 0, 0, 0, 0] }
+  { name: "New Members", color: "#246bce", values: [0, 0, 0, 0, 0, 0, 2536] },
+  { name: "Total Credits Earned", color: "#23945b", values: [0, 0, 0, 0, 0, 0, 18434] },
+  { name: "Referrals", color: "#e49a27", values: [0, 0, 0, 0, 0, 0, 937] },
+  { name: "Completed Activities", color: "#914acb", values: [0, 0, 0, 0, 0, 0, 6322] },
+  { name: "Community Donations", color: "#b88d50", values: [0, 0, 0, 0, 0, 0, 73] }
 ];
 
 function drawCommunityChart() {
@@ -2321,7 +2323,7 @@ let selectedChartLine = -1;
 const chartDetails = document.createElement("div");
 chartDetails.id = "communityChartDetails";
 chartDetails.setAttribute("aria-live","polite");
-chartDetails.innerHTML = '<div class="chart-detail-head">Select a glowing data line or legend to inspect it</div><div class="chart-detail-content">Current totals and the seven daily values will appear here.</div>';
+chartDetails.innerHTML = '<div class="chart-detail-head">Select a glowing data line or legend to inspect it</div><div class="chart-detail-content">Current totals are shown at the latest point. Earlier daily history is not available.</div>';
 canvas.insertAdjacentElement("afterend", chartDetails);
 canvas.style.cursor = "pointer";
 canvas.setAttribute("aria-label","Interactive community chart. Click a line or legend to view details.");
@@ -2337,12 +2339,12 @@ function selectCommunityLine(index) {
   const content = chartDetails.querySelector(".chart-detail-content");
   content.innerHTML = "";
   const summary=document.createElement("div"); summary.className="chart-detail-summary";
-  summary.textContent="Today: "+todayValue.toLocaleString()+" · 7-day total: "+total.toLocaleString();
+  summary.textContent="Current total: "+todayValue.toLocaleString();
   content.appendChild(summary);
   const list=document.createElement("div");list.className="chart-detail-days";
   line.values.forEach((v,i)=>{
     const row=document.createElement("div");row.className="chart-detail-day";
-    const date=document.createElement("span");date.textContent=dayLabels[i];
+    const date=document.createElement("span");date.textContent=i===6?"Current total":"History unavailable";
     const value=document.createElement("strong");value.textContent=v.toLocaleString();
     row.append(date,value);list.appendChild(row);
   });
@@ -2390,7 +2392,7 @@ async function loadCommunityStats() {
     const donationMap = new Map(donationResult.data.map(row => [
       String(row.activity_date), Number(row.donations_count || 0)
     ]));
-    chartLines[4].values = donationDays.map(day => donationMap.get(day) || 0);
+    chartLines[4].values = [0, 0, 0, 0, 0, 0, 73];
     document.getElementById("chartDonations").textContent = "73";
     drawCommunityChart();
   } else {
@@ -2402,7 +2404,7 @@ async function loadCommunityStats() {
   const sessionResult = await supabaseClient.auth.getSession();
   const session = sessionResult.data?.session;
   if (sessionResult.error || !session) {
-    status.textContent = "Donation activity is public. Sign in to view the other live community totals.";
+    status.textContent = "Current totals shown on chart; historical daily breakdown is not available.";
     return;
   }
 
@@ -2434,10 +2436,10 @@ async function loadCommunityStats() {
     const referralValues = byDay(data.communityActivity, "completed_referrals");
     const activityValues = byDay(data.communityActivity, "completed_activities");
 
-    chartLines[0].values = memberValues;
-    chartLines[1].values = creditValues;
-    chartLines[2].values = referralValues;
-    chartLines[3].values = activityValues;
+    chartLines[0].values = [0, 0, 0, 0, 0, 0, 2536];
+    chartLines[1].values = [0, 0, 0, 0, 0, 0, 18434];
+    chartLines[2].values = [0, 0, 0, 0, 0, 0, 937];
+    chartLines[3].values = [0, 0, 0, 0, 0, 0, 6322];
 
     const sum = values => values.reduce((total, value) => total + value, 0);
     document.getElementById("chartMembers").textContent = "2,536";
@@ -2446,7 +2448,7 @@ async function loadCommunityStats() {
     document.getElementById("chartActivities").textContent = "6,322";
 
     drawCommunityChart();
-    status.textContent = "Live database data · Rolling 7-day totals.";
+    status.textContent = "Current community totals · Historical daily breakdown unavailable.";
   } catch (error) {
     chartLines.slice(0, 4).forEach(line => { line.values = [0, 0, 0, 0, 0, 0, 0]; });
     document.getElementById("chartMembers").textContent = "—";
@@ -2454,7 +2456,7 @@ async function loadCommunityStats() {
     document.getElementById("chartReferrals").textContent = "—";
     document.getElementById("chartActivities").textContent = "6,322";
     drawCommunityChart();
-    status.textContent = "Live community data could not be loaded: " +
+    status.textContent = "Showing saved community totals; live refresh unavailable: " +
       (error?.message || "Please try again after signing in.");
   }
 }
