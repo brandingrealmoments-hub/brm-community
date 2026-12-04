@@ -1763,6 +1763,9 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 .market-product-showcase:hover .market-product-track,.market-product-showcase:focus-within .market-product-track,.market-product-showcase.is-paused .market-product-track{animation-play-state:paused}
 .market-product-tile{width:224px;flex:0 0 224px;background:linear-gradient(155deg,#fffdf7,#eee5d4);border:1px solid #d5bd8c;border-radius:17px;overflow:hidden;color:#252116;box-shadow:0 10px 24px #0005;transition:transform .25s ease,box-shadow .25s ease}
 .market-product-tile:hover{transform:translateY(-4px);box-shadow:0 16px 30px #0007}
+.market-product-tile{cursor:pointer;outline-offset:4px}
+.market-product-tile:focus-visible{outline:3px solid #f0d28f}
+.market-product-tile:focus-visible .market-product-name{text-decoration:underline}
 .market-product-tile img{display:block;width:100%;height:158px;object-fit:contain;background:linear-gradient(135deg,#f8f5ed,#e8e0d1)}
 .market-product-tile .market-product-name{padding:10px 12px 4px;font-size:14px;font-weight:850;line-height:1.3;min-height:42px;color:#211e16}
 .market-product-tile .market-product-category{padding:0 12px;color:#6d5733;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
@@ -2709,7 +2712,6 @@ async function loadMarketplaceProducts() {
       marketplaceStatus.textContent = "No approved products are available yet.";
       return;
     }
-    marketplaceStatus.textContent = data.products.length + " approved Square product variations available.";
     // Group Square variations into one shopper-friendly product card.
     // Use the actual Square catalog category name; never guess a category from the product title.
     const grouped = new Map();
@@ -2726,26 +2728,34 @@ async function loadMarketplaceProducts() {
       variants,
       image_url: variants.find(v => v.image_url)?.image_url || ""
     })).sort((a,b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+    const totalVariations = products.reduce((sum, product) => sum + product.variants.length, 0);
+    marketplaceStatus.textContent = products.length + " approved products · " + totalVariations + " selectable options.";
     const showcaseTrack = document.getElementById("marketShowcaseTrack");
     if (showcaseTrack) {
-      const showcaseItems = products.filter(p => p.image_url);
-      if (showcaseItems.length) {
-        const createTile = (product) => {
-          const tile = document.createElement("article"); tile.className = "market-product-tile";
-          const img = document.createElement("img"); img.src = product.image_url; img.alt = product.name || "Store product"; img.loading = "lazy";
-          const name = document.createElement("div"); name.className = "market-product-name"; name.textContent = product.name || "Store product";
-          const category = document.createElement("div"); category.className = "market-product-category"; category.textContent = product.category || "BRMMONEY Marketplace";
-          const first = product.variants?.[0] || {};
-          const tokens = Number(first.brm_price || 0);
-          const price = document.createElement("div"); price.className = "market-product-price";
-          price.textContent = (tokens ? tokens.toLocaleString() + " BRM TOKEN" : "Approved member pick") + (product.variants?.length > 1 ? " · " + product.variants.length + " options" : "");
-          tile.append(img,name,category,price); return tile;
-        };
+      const createTile = (product, index) => {
+        const tile = document.createElement("article"); tile.className = "market-product-tile";
+        tile.tabIndex = 0; tile.setAttribute("role", "link");
+        tile.setAttribute("aria-label", "Shop " + product.name);
+        const img = document.createElement("img");
+        if (product.image_url) { img.src = product.image_url; img.alt = product.name || "Store product"; img.loading = "lazy"; }
+        else { img.alt = "Product image unavailable"; img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280"><rect width="400" height="280" fill="#eee8da"/><text x="200" y="145" text-anchor="middle" font-family="Arial" font-size="46" font-weight="700" fill="#315743">BRM</text><text x="200" y="185" text-anchor="middle" font-family="Arial" font-size="17" fill="#725d3d">PRODUCT</text></svg>'); }
+        const name = document.createElement("div"); name.className = "market-product-name"; name.textContent = product.name || "Store product";
+        const category = document.createElement("div"); category.className = "market-product-category"; category.textContent = product.category || "BRMMONEY Marketplace";
+        const first = product.variants?.[0] || {};
+        const tokens = Number(first.brm_price || 0);
+        const price = document.createElement("div"); price.className = "market-product-price";
+        price.textContent = (tokens ? tokens.toLocaleString() + " BRM TOKEN" : "Approved member pick") + (product.variants?.length > 1 ? " · " + product.variants.length + " options" : "");
+        const goToProduct = () => document.getElementById("marketplace-product-" + index)?.scrollIntoView({behavior:"smooth",block:"center"});
+        tile.addEventListener("click",goToProduct);
+        tile.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();goToProduct();}});
+        tile.append(img,name,category,price); return tile;
+      };
+      if (products.length) {
         showcaseTrack.className = "market-product-track";
-        showcaseTrack.replaceChildren(...showcaseItems.map(createTile), ...showcaseItems.map(createTile));
+        showcaseTrack.replaceChildren(...products.map(createTile), ...products.map(createTile));
       } else {
         showcaseTrack.className = "market-showcase-empty";
-        showcaseTrack.textContent = "Approved products will appear here once Square product images are available.";
+        showcaseTrack.textContent = "No approved products are available yet.";
       }
     }
     const pauseShowcase = document.getElementById("marketShowcasePause");
@@ -2792,7 +2802,7 @@ async function loadMarketplaceProducts() {
       return { square, tokens, credit, remaining };
     };
     let previousCategory = "";
-    products.forEach(group => {
+    products.forEach((group, productIndex) => {
       if (group.category !== previousCategory) {
         previousCategory = group.category;
         const heading = document.createElement("h2");
@@ -2803,6 +2813,7 @@ async function loadMarketplaceProducts() {
       }
       const card = document.createElement("article");
       card.className = "product marketplace-product-card marketplace-grouped-card";
+      card.id = "marketplace-product-" + productIndex;
       card.dataset.search = [group.name, group.category, ...group.variants.flatMap(v => [v.variation_name, v.sku])].filter(Boolean).join(" ").toLowerCase();
       const imageWrap = document.createElement("div"); imageWrap.className = "marketplace-group-image";
       if (group.image_url) {
