@@ -1732,7 +1732,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 </style><div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Your next favorite is waiting.</h1><p class="muted">Discover approved shop picks and make your BRM TOKEN rewards go further. Browse the community marketplace, find something you love, and enjoy a smoother checkout—your tokens are only deducted after Square confirms your payment.</p>
 <button class="btn secondary" id="loadMarketplaceButton" type="button">✨ Explore the shop</button>
 <p id="marketplaceStatus" class="muted" aria-live="polite">Sign in to unlock the approved shop picks.</p>
-<div id="marketplaceProducts"></div></div>
+<div class="marketplace-browse-tools"><label class="sr-only" for="marketplaceProductSearch">Search approved products</label><input id="marketplaceProductSearch" type="search" placeholder="Search products, styles, sizes, or SKU…" autocomplete="off"><span id="marketplaceVisibleCount" aria-live="polite">Browse approved items</span></div><div id="marketplaceProducts"></div></div>
 <div class="pet-winner-mini card" id="marketplacePetWinner" style="margin:12px 0;padding:10px;max-width:460px"><strong>🏆 PET PHOTO WINNER</strong><div class="pet-winner-content"><p>Winner will appear here after the pet photo contest ends.</p></div></div>
 <div class="market-product-showcase" id="marketProductShowcase" aria-label="Automatic product showcase">
 <style>
@@ -2702,30 +2702,58 @@ async function loadMarketplaceProducts() {
       }
     }
     data.products.forEach(product => {
-      const card = document.createElement("div");
-      card.className = "product";
+      const card = document.createElement("article");
+      card.className = "product marketplace-product-card";
+      card.dataset.search = [product.item_name, product.variation_name, product.sku].filter(Boolean).join(" ").toLowerCase();
+      if (product.image_url) {
+        const image = document.createElement("img");
+        image.className = "marketplace-product-image";
+        image.src = product.image_url; image.alt = product.item_name || "Product image"; image.loading = "lazy";
+        card.appendChild(image);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "marketplace-product-image marketplace-product-no-image";
+        placeholder.textContent = "BRM";
+        placeholder.setAttribute("aria-label", "Product image unavailable");
+        card.appendChild(placeholder);
+      }
       const info = document.createElement("div");
+      info.className = "marketplace-product-info";
       const title = document.createElement("h3");
-      title.textContent = product.item_name +
-        (product.variation_name ? " · " + product.variation_name : "") +
-        (product.sku ? " · SKU " + product.sku : "");
+      title.textContent = product.item_name || "Square product";
+      info.appendChild(title);
+      if (product.variation_name || product.sku) {
+        const variation = document.createElement("div");
+        variation.className = "marketplace-product-variation";
+        variation.textContent = [product.variation_name, product.sku ? "SKU " + product.sku : ""].filter(Boolean).join(" · ");
+        info.appendChild(variation);
+      }
       const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = "Approved for BRM TOKEN redemption";
-      const price = document.createElement("p");
-      price.className = "muted";
-      const productBalanceCents = Math.max(0, product.price_cents - (product.brm_price * 10));
-      price.textContent = "Square price: $" + (product.price_cents / 100).toFixed(2) +
-        " · BRM TOKEN credits applied: " + Number(product.brm_price).toLocaleString() +
-        " BRM TOKEN ($" + (Number(product.brm_price) / 10).toFixed(2) + ")" +
-        (productBalanceCents === 0
-          ? " · Product price fully covered by BRM TOKEN credits; card payment is shipping + applicable tax"
-          : " · Remaining product balance: $" + (productBalanceCents / 100).toFixed(2) + " before shipping and tax");
-      info.append(title, tag, price);
+      tag.className = "tag marketplace-approved-tag";
+      tag.textContent = "✓ Approved for token redemption";
+      info.appendChild(tag);
+      const squarePriceCents = Number(product.price_cents) || 0;
+      const tokenAmount = Number(product.brm_price) || 0;
+      const tokenValueCents = tokenAmount * 10;
+      const remainingCents = Math.max(0, squarePriceCents - tokenValueCents);
+      const details = document.createElement("div");
+      details.className = "marketplace-price-details";
+      const addPriceLine = (label, value, className) => {
+        const line = document.createElement("div");
+        line.className = "marketplace-price-line" + (className ? " " + className : "");
+        const name = document.createElement("span"); name.textContent = label;
+        const amount = document.createElement("strong"); amount.textContent = value;
+        line.append(name, amount); details.appendChild(line);
+      };
+      addPriceLine("Store price", "$" + (squarePriceCents / 100).toFixed(2), "marketplace-store-price");
+      addPriceLine("BRM TOKEN savings", tokenAmount.toLocaleString() + " tokens · $" + (tokenValueCents / 100).toFixed(2), "marketplace-token-savings");
+      addPriceLine("Item balance", "$" + (remainingCents / 100).toFixed(2), "marketplace-pay-price");
+      info.appendChild(details);
       const choose = document.createElement("button");
-      choose.className = "btn";
+      choose.className = "btn marketplace-choose-button";
       choose.type = "button";
-      choose.textContent = "Choose product";
+      choose.textContent = "Choose this item";
+      choose.setAttribute("aria-label", "Choose " + (product.item_name || "this item") + (product.variation_name ? ", " + product.variation_name : ""));
       choose.addEventListener("click", () => {
         selectedMarketplaceProduct = product;
         marketplacePreflightPassed = false;
@@ -2733,12 +2761,12 @@ async function loadMarketplaceProducts() {
         document.getElementById("marketplacePreflightMessage").textContent = "Run the no-charge checkout check for this product and shipping address before continuing.";
         document.getElementById("marketplaceOrderBreakdown").hidden = true;
         document.getElementById("selectedMarketplaceProduct").textContent =
-          product.item_name +
+          (product.item_name || "Square product") +
           (product.variation_name ? " · " + product.variation_name : "") +
           (product.sku ? " · SKU " + product.sku : "") +
-          " · Square price $" + (product.price_cents / 100).toFixed(2) +
-          " · BRM TOKEN credits applied " + Number(product.brm_price).toLocaleString() +
-          " BRM TOKEN ($" + (Number(product.brm_price) / 10).toFixed(2) + ")";
+          " · Store price $" + (squarePriceCents / 100).toFixed(2) +
+          " · BRM TOKEN savings " + tokenAmount.toLocaleString() + " tokens ($" + (tokenValueCents / 100).toFixed(2) + ")" +
+          " · Item balance $" + (remainingCents / 100).toFixed(2);
         marketplaceAddressCard.hidden = false;
         marketplaceCheckoutMessage.textContent = "Enter your U.S. shipping address. Tax will be calculated on the full Square price before BRM TOKEN credits.";
         marketplaceAddressCard.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2746,6 +2774,22 @@ async function loadMarketplaceProducts() {
       card.append(info, choose);
       marketplaceProducts.appendChild(card);
     });
+    const searchInput = document.getElementById("marketplaceProductSearch");
+    const visibleCount = document.getElementById("marketplaceVisibleCount");
+    const updateMarketplaceFilter = () => {
+      const term = (searchInput?.value || "").trim().toLowerCase();
+      let visible = 0;
+      marketplaceProducts.querySelectorAll(".marketplace-product-card").forEach(card => {
+        const match = !term || card.dataset.search.includes(term);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      if (visibleCount) visibleCount.textContent = term
+        ? visible + " matching item" + (visible === 1 ? "" : "s") + " · " + data.products.length + " approved"
+        : "Showing all " + data.products.length + " approved items";
+    };
+    searchInput?.addEventListener("input", updateMarketplaceFilter);
+    updateMarketplaceFilter();
   } catch (error) {
     marketplaceStatus.textContent = error?.message || "Could not load marketplace.";
   } finally {
@@ -4873,6 +4917,29 @@ window.handleBrmMemberSignIn = async function(event) {
 body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;align-items:center;gap:7px}
 #brmRedemptionProductsHeading{scroll-margin-top:88px}
 @media(max-width:600px){#owner #brmProductQuickJump{right:12px;bottom:14px;padding:11px 14px;font-size:12px;max-width:calc(100vw - 24px)}}
+</style>
+
+
+<style id="brm-marketplace-member-product-cards">
+.marketplace-paradise-card #marketplaceProducts{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr))!important;gap:10px!important;align-items:stretch!important}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-card{display:grid!important;grid-template-columns:82px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:start!important;justify-content:stretch!important;gap:8px 10px!important;padding:10px!important;margin:0!important;min-width:0!important;border:1px solid #d8c49a!important;border-radius:12px!important;background:linear-gradient(145deg,#fffdf7,#f4eee2)!important;color:#282116!important;box-shadow:0 2px 8px #0000000b!important}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-image{grid-column:1;grid-row:1;width:82px!important;height:96px!important;object-fit:cover!important;border-radius:8px!important;background:#e8dfcf!important}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-no-image{display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:.12em;color:#8a744d;font-size:13px}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-info{grid-column:2;grid-row:1;min-width:0!important;display:flex;flex-direction:column;gap:4px}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-info h3{font-size:13px!important;line-height:1.25!important;margin:0!important;color:#241d13!important;overflow-wrap:anywhere}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-variation{font-size:10px;color:#71634d;line-height:1.25}
+.marketplace-paradise-card #marketplaceProducts .marketplace-approved-tag{align-self:flex-start;font-size:9px!important;background:#e8f4e9!important;color:#24613a!important;border:1px solid #b8d8be!important;padding:3px 6px!important;margin:1px 0!important}
+.marketplace-paradise-card #marketplaceProducts .marketplace-price-details{display:grid;gap:3px;margin-top:3px;padding-top:5px;border-top:1px solid #e3d9c8}
+.marketplace-paradise-card #marketplaceProducts .marketplace-price-line{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:10px;line-height:1.25;color:#655b4d}
+.marketplace-paradise-card #marketplaceProducts .marketplace-price-line strong{font-size:10px;color:#302719;text-align:right}
+.marketplace-paradise-card #marketplaceProducts .marketplace-token-savings strong{color:#277344}
+.marketplace-paradise-card #marketplaceProducts .marketplace-pay-price{padding-top:3px;border-top:1px dashed #d6c8b2;font-weight:800;color:#2e281d}
+.marketplace-paradise-card #marketplaceProducts .marketplace-choose-button{grid-column:1/-1;grid-row:2;width:100%!important;min-height:31px!important;padding:6px 10px!important;font-size:11px!important;border-radius:8px!important;white-space:normal!important}
+.marketplace-paradise-card .marketplace-browse-tools{display:flex;align-items:center;gap:9px;margin:9px 0 4px;flex-wrap:wrap}
+.marketplace-paradise-card #marketplaceProductSearch{flex:1 1 220px;min-width:0;min-height:36px;padding:8px 11px;border:1px solid #bda77e;border-radius:9px;background:#fffdf8;color:#282116;font-size:12px}
+.marketplace-paradise-card #marketplaceVisibleCount{font-size:10px;color:#e6d5ad;font-weight:700}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-card[hidden]{display:none!important}
+@media(max-width:560px){.marketplace-paradise-card #marketplaceProducts{grid-template-columns:1fr!important;gap:7px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-product-card{grid-template-columns:72px minmax(0,1fr)!important;padding:8px!important;gap:7px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-product-image{width:72px!important;height:88px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-product-info h3{font-size:12px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-price-line,.marketplace-paradise-card #marketplaceProducts .marketplace-price-line strong{font-size:9px!important}}
 </style>
 
 </body>
