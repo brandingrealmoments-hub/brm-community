@@ -1752,7 +1752,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 .marketplace-category-heading:first-child{margin-top:3px!important}
 </style>
 <div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Your next favorite is waiting.</h1><p class="muted">Discover approved shop picks and make your BRM TOKEN rewards go further. Browse the community marketplace, find something you love, and enjoy a smoother checkout—your tokens are only deducted after Square confirms your payment.</p>
-<button class="btn secondary" id="loadMarketplaceButton" type="button">Explore the Shop</button>
+<button class="btn secondary" id="loadMarketplaceButton" type="button" style="display:block!important;position:relative!important;width:min(100% - 20px,360px)!important;min-height:72px!important;margin:20px auto!important;padding:16px 18px!important;background:#a90018!important;background-image:linear-gradient(135deg,#d71932,#870014)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;font-family:Arial,Helvetica,sans-serif!important;font-size:22px!important;font-weight:900!important;line-height:1.25!important;letter-spacing:.02em!important;text-align:center!important;text-shadow:0 2px 3px #260006!important;border:3px solid #f4d58b!important;border-radius:14px!important;box-shadow:0 4px 0 #5b000c,0 8px 18px #0008!important;white-space:normal!important;overflow:visible!important;">Explore the Shop</button>
 <p id="marketplaceStatus" class="muted" aria-live="polite">Sign in to unlock the approved shop picks.</p>
 <div class="marketplace-browse-tools"><label class="sr-only" for="marketplaceProductSearch">Search approved products</label><input id="marketplaceProductSearch" type="search" placeholder="Search products, styles, sizes, or SKU…" autocomplete="off"><span id="marketplaceVisibleCount" aria-live="polite">Browse approved items</span></div><div class="market-product-showcase" id="marketProductShowcase" aria-label="Automatic product showcase">
 <style>
@@ -5271,3 +5271,8 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 </style>
 </body>
 </html>
+
+<style id="brm-explore-shop-emergency-visibility-fix">
+html body #market button#loadMarketplaceButton::before,html body #market button#loadMarketplaceButton::after{display:none!important;content:none!important}
+html body #market button#loadMarketplaceButton{opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important}
+</style>
