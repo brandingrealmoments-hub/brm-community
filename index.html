@@ -1516,6 +1516,7 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
 <nav aria-label="Main navigation">
 <button class="active" data-tab="member">Member Sign In</button><button data-tab="community">Community</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="market">Marketplace</button><button data-tab="sponsors">Sponsors</button><button data-tab="wallet">My wallet</button><button data-tab="membermoney">Member Support</button>
+<button data-tab="marketlab">Social & Market Lab</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
 <main>
@@ -2080,6 +2081,58 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       Your account will be protected by Supabase authentication.
     </p>
     <p id="memberStatus" class="muted">You are not signed in.</p>
+  </div>
+</section>
+
+<section id="marketlab" class="panel">
+  <div class="hero brm-marketlab-hero">
+    <div>
+      <div class="eyebrow">BRMMONEY · COMMUNITY PRACTICE MARKET</div>
+      <h1>Social & Market Lab</h1>
+      <p>Complete community activities, learn how markets work, and practice trading with a separate demo balance. This practice market never moves real BRM tokens.</p>
+      <span class="tag">24/7 practice environment · Demo balances only</span>
+    </div>
+    <div class="wallet">
+      <div class="eyebrow">YOUR PRACTICE PORTFOLIO</div>
+      <div class="balance" id="brmLabBalance">1,000 <span>Demo BRM</span></div>
+      <p>Practice balance · Not redeemable · No cash value</p>
+      <button class="btn" id="brmLabReset" type="button">Reset practice balance</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="eyebrow">PRACTICE EXCHANGE</div><h2>BRM Demo Market</h2>
+      <p class="muted">Try a buy or sell order using practice tokens. A 10% demo fee is shown transparently on each simulated trade.</p>
+      <label for="brmLabAsset">Demo asset</label>
+      <select id="brmLabAsset"><option value="BRM Community Index">BRM Community Index</option><option value="Creator Activity Index">Creator Activity Index</option><option value="Learning & Skills Index">Learning & Skills Index</option></select>
+      <label for="brmLabAmount">Practice token amount</label>
+      <input id="brmLabAmount" type="number" min="1" step="1" value="100" inputmode="numeric">
+      <div class="brm-lab-quote" aria-live="polite">
+        <div><span>Order amount</span><strong id="brmLabGross">100 Demo BRM</strong></div>
+        <div><span>10% simulated owner fee</span><strong id="brmLabFee">10 Demo BRM</strong></div>
+        <div><span>Net amount</span><strong id="brmLabNet">90 Demo BRM</strong></div>
+      </div>
+      <div class="support-choice">
+        <button class="btn" id="brmLabBuy" type="button">Buy demo asset</button>
+        <button class="btn secondary" id="brmLabSell" type="button">Sell demo asset</button>
+      </div>
+      <p id="brmLabMessage" role="status" aria-live="polite" class="muted">This is a local practice simulation. No real wallet or Owner Zone balance is changed.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">MARKET ACTIVITY</div><h2>Demo market overview</h2>
+      <div class="activity"><span>BRM Community Index</span><strong>+1.8%</strong></div>
+      <div class="activity"><span>Creator Activity Index</span><strong>+0.7%</strong></div>
+      <div class="activity"><span>Learning & Skills Index</span><strong>−0.3%</strong></div>
+      <p class="muted">Illustrative practice-market figures only. They are not live prices, securities, or investment recommendations.</p>
+      <div class="eyebrow" style="margin-top:22px">YOUR DEMO HOLDINGS</div>
+      <div id="brmLabHoldings" class="brm-lab-holdings"><p class="muted">No demo assets held yet.</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="eyebrow">TRANSPARENT DEMO FEE RECORD</div><h2>Practice owner-fee ledger</h2>
+    <p class="muted">The 10% fee below is a simulation counter only. It is not transferred to your real Owner Zone, cannot be collected, and has no redeemable value.</p>
+    <div class="brm-lab-fee-total"><span>Total simulated fees</span><strong id="brmLabFeeTotal">0 Demo BRM</strong></div>
+    <div id="brmLabHistory" class="brm-lab-history"><p class="muted">No practice trades yet.</p></div>
   </div>
 </section>
 <section id="owner" class="panel">
@@ -5269,6 +5322,61 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
   }
 }
 </style>
+
+<style id="brm-social-market-lab-style">
+#marketlab .brm-marketlab-hero{margin-bottom:20px}
+#marketlab .brm-lab-quote{background:#f5f2e9;color:#252116;border:1px solid #d8c69d;border-radius:13px;padding:12px 14px;margin:14px 0}
+#marketlab .brm-lab-quote div,#marketlab .brm-lab-fee-total{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+#marketlab .brm-lab-quote span,#marketlab .brm-lab-fee-total span{color:#66583e}
+#marketlab .brm-lab-quote strong,#marketlab .brm-lab-fee-total strong{color:#243b2d;font-variant-numeric:tabular-nums}
+#marketlab .brm-lab-fee-total{padding:14px;background:#f5f2e9;border-radius:12px;color:#211b13}
+#marketlab .brm-lab-holdings,#marketlab .brm-lab-history{margin-top:12px}
+#marketlab .brm-lab-history .activity{font-size:13px}
+#marketlab .brm-lab-history strong{white-space:nowrap}
+#marketlab .brm-lab-message{min-height:44px}
+#marketlab .support-choice{grid-template-columns:1fr 1fr}
+@media(max-width:600px){#marketlab .support-choice{grid-template-columns:1fr}#marketlab .brm-lab-quote div{font-size:13px}}
+</style>
+
+<script id="brm-social-market-lab-demo">
+(function(){
+ const root=document.getElementById('marketlab'); if(!root)return;
+ let balance=1000, feeTotal=0, holdings={}, history=[];
+ const $=id=>document.getElementById(id);
+ const fmt=n=>Math.floor(n).toLocaleString('en-US')+' Demo BRM';
+ function render(){
+  $('brmLabBalance').innerHTML=fmt(balance)+' <span>Demo BRM</span>';
+  $('brmLabFeeTotal').textContent=fmt(feeTotal);
+  const amount=Math.max(0,Math.floor(Number($('brmLabAmount').value)||0));
+  const fee=Math.ceil(amount*.10), net=Math.max(0,amount-fee);
+  $('brmLabGross').textContent=fmt(amount);$('brmLabFee').textContent=fmt(fee);$('brmLabNet').textContent=fmt(net);
+  const entries=Object.entries(holdings).filter(([,v])=>v>0);
+  $('brmLabHoldings').innerHTML=entries.length?entries.map(([name,value])=>'<div class="activity"><span>'+name.replace(/[&<>"]/g,'')+'</span><strong>'+fmt(value)+'</strong></div>').join(''):'<p class="muted">No demo assets held yet.</p>';
+  $('brmLabHistory').innerHTML=history.length?history.slice().reverse().map(x=>'<div class="activity"><span>'+x.action+' · '+x.asset+'<small style="display:block;color:var(--muted)">'+x.time+'</small></span><strong>'+fmt(x.amount)+'<small style="display:block;color:var(--muted)">Fee '+fmt(x.fee)+'</small></strong></div>').join(''):'<p class="muted">No practice trades yet.</p>';
+ }
+ $('brmLabAmount').addEventListener('input',render);
+ function trade(action){
+  const asset=$('brmLabAsset').value,amount=Math.floor(Number($('brmLabAmount').value)||0);
+  if(amount<1){$('brmLabMessage').textContent='Enter a practice amount of at least 1 Demo BRM.';return;}
+  const fee=Math.ceil(amount*.10),net=amount-fee;
+  if(action==='BUY'){
+   if(amount>balance){$('brmLabMessage').textContent='Not enough practice tokens. Reset your demo balance to try again.';return;}
+   balance-=amount;holdings[asset]=(holdings[asset]||0)+net;
+  }else{
+   if((holdings[asset]||0)<amount){$('brmLabMessage').textContent='You do not have enough of this demo asset to sell.';return;}
+   holdings[asset]-=amount;balance+=net;
+  }
+  feeTotal+=fee;history.push({action,asset,amount,fee,time:new Date().toLocaleString()});
+  $('brmLabMessage').textContent=action==='BUY'?'Demo buy completed. The 10% practice fee was recorded in the demo ledger.':'Demo sale completed. The 10% practice fee was recorded in the demo ledger.';
+  render();
+ }
+ $('brmLabBuy').addEventListener('click',()=>trade('BUY'));
+ $('brmLabSell').addEventListener('click',()=>trade('SELL'));
+ $('brmLabReset').addEventListener('click',()=>{balance=1000;feeTotal=0;holdings={};history=[];$('brmLabMessage').textContent='Practice account reset. No real wallet was affected.';render();});
+ render();
+})();
+</script>
+
 </body>
 </html>
 
