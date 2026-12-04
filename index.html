@@ -5200,63 +5200,52 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 
 
 <style id="brm-explore-diamond-button">
-/* Elevated crystal-pendant treatment for the Marketplace Explore button only. */
+/* Centered Christmas Santa button for the Marketplace. */
 #loadMarketplaceButton{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  width:auto!important;max-width:100%!important;min-height:54px!important;
-  padding:13px 42px 13px 25px!important;border:1px solid #f4ffff!important;border-radius:17px!important;
-  color:#123044!important;font-weight:950!important;letter-spacing:.035em!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:max-content!important;max-width:calc(100% - 24px)!important;
+  min-height:58px!important;margin:18px auto 16px!important;
+  padding:14px 54px!important;border:2px solid #f7e3a0!important;border-radius:16px!important;
+  color:#fffdf4!important;font-size:16px!important;font-weight:950!important;
+  letter-spacing:.035em!important;text-shadow:0 2px 3px rgba(70,0,0,.75)!important;
   background:
-    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.45) 20%,transparent 48%),
-    linear-gradient(118deg,transparent 0 12%,rgba(255,255,255,.85) 13% 15%,transparent 16% 34%,rgba(255,255,255,.62) 35% 37%,transparent 38% 67%,rgba(255,255,255,.75) 68% 70%,transparent 71%),
-    linear-gradient(145deg,#ffffff 0%,#e8fdff 13%,#9cecff 27%,#faffff 42%,#83c7f2 58%,#f5ffff 73%,#a2e9fa 88%,#ffffff 100%)!important;
-  box-shadow:
-    inset 0 2px 3px rgba(255,255,255,1),
-    inset 0 -4px 7px rgba(28,91,143,.32),
-    0 0 0 2px rgba(190,244,255,.72),
-    0 0 13px 4px rgba(142,226,255,.58),
-    0 5px 0 #5599ba,
-    0 10px 24px rgba(20,83,120,.38)!important;
-  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
-  animation:brmPendantGlow 2.8s ease-in-out infinite!important;
+    radial-gradient(circle at 15% 18%,rgba(255,255,255,.3) 0 1px,transparent 2px),
+    radial-gradient(circle at 82% 72%,rgba(255,255,255,.26) 0 1px,transparent 2px),
+    linear-gradient(110deg,transparent 0 18%,rgba(255,255,255,.16) 19% 21%,transparent 22% 68%,rgba(255,255,255,.14) 69% 71%,transparent 72%),
+    linear-gradient(135deg,#a50016 0%,#e21b2d 25%,#bd001b 55%,#850014 100%)!important;
+  background-size:22px 22px,27px 27px,100% 100%,100% 100%!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.42),inset 0 -5px 8px rgba(55,0,0,.34),
+    0 0 0 3px rgba(255,255,255,.24),0 0 0 5px rgba(195,150,55,.5),
+    0 5px 0 #6f0010,0 10px 22px rgba(87,0,9,.34)!important;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
 }
 #loadMarketplaceButton:before{
-  content:""!important;position:absolute!important;z-index:-1!important;inset:2px!important;
-  border-radius:13px!important;pointer-events:none!important;
-  background:
-    linear-gradient(112deg,rgba(255,255,255,.88),transparent 25%,rgba(255,255,255,.28) 48%,transparent 67%,rgba(255,255,255,.78)),
-    linear-gradient(35deg,transparent 42%,rgba(255,255,255,.38) 49%,transparent 56%)!important;
+  content:"🎅"!important;position:absolute!important;left:13px!important;top:50%!important;
+  transform:translateY(-50%)!important;font-size:24px!important;line-height:1!important;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important;pointer-events:none!important;
 }
 #loadMarketplaceButton:after{
-  content:"◇ ✦"!important;position:absolute!important;right:10px!important;top:50%!important;
-  transform:translateY(-53%)!important;color:#ffffff!important;font-size:20px!important;
-  font-weight:900!important;letter-spacing:-4px!important;line-height:1!important;
-  -webkit-text-stroke:.45px #72b9df!important;
-  text-shadow:0 0 4px #fff,0 0 9px #62d9ff,0 0 16px #78cfff!important;
+  content:"❄ ✨"!important;position:absolute!important;right:12px!important;top:50%!important;
+  transform:translateY(-50%)!important;color:#fff9dc!important;font-size:17px!important;
+  letter-spacing:0!important;text-shadow:0 0 7px #fff,0 0 12px rgba(255,255,255,.8)!important;
   pointer-events:none!important;
 }
 #loadMarketplaceButton:hover:not(:disabled){
-  filter:brightness(1.12) saturate(1.18)!important;transform:translateY(-2px) scale(1.015)!important;
-  box-shadow:inset 0 2px 3px #fff,0 0 0 3px rgba(190,244,255,.85),0 0 20px 7px rgba(142,226,255,.72),0 6px 0 #5599ba,0 13px 27px rgba(20,83,120,.42)!important;
+  filter:brightness(1.12) saturate(1.12)!important;transform:translateY(-2px)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.5),0 0 0 3px rgba(255,255,255,.34),
+    0 0 0 5px rgba(222,183,91,.75),0 7px 0 #6f0010,0 14px 27px rgba(87,0,9,.4)!important;
 }
-#loadMarketplaceButton:active:not(:disabled){
-  transform:translateY(2px)!important;animation:none!important;
-  box-shadow:inset 0 2px 5px rgba(35,103,151,.24),0 0 0 1px rgba(190,244,255,.6),0 2px 0 #5599ba,0 5px 11px rgba(20,83,120,.25)!important;
-}
-#loadMarketplaceButton:focus-visible{outline:3px solid #245f85!important;outline-offset:4px!important}
-#loadMarketplaceButton:disabled{opacity:.78!important;cursor:wait!important;animation:none!important}
-@keyframes brmPendantGlow{
-  0%,100%{filter:brightness(1) drop-shadow(0 0 3px rgba(157,232,255,.45))}
-  50%{filter:brightness(1.09) drop-shadow(0 0 10px rgba(157,232,255,.88))}
-}
+#loadMarketplaceButton:active:not(:disabled){transform:translateY(2px)!important;box-shadow:inset 0 3px 7px rgba(55,0,0,.35),0 2px 0 #6f0010,0 5px 10px rgba(87,0,9,.25)!important}
+#loadMarketplaceButton:focus-visible{outline:3px solid #fff!important;outline-offset:5px!important}
+#loadMarketplaceButton:disabled{opacity:.78!important;cursor:wait!important}
 @media(max-width:600px){
-  #loadMarketplaceButton{min-height:50px!important;padding:12px 39px 12px 22px!important;font-size:14px!important}
+  #loadMarketplaceButton{width:fit-content!important;max-width:calc(100% - 20px)!important;min-height:54px!important;
+    margin:16px auto!important;padding:12px 48px!important;font-size:14px!important}
+  #loadMarketplaceButton:before{left:10px!important;font-size:21px!important}
+  #loadMarketplaceButton:after{right:9px!important;font-size:15px!important}
 }
-@media(prefers-reduced-motion:reduce){
-  #loadMarketplaceButton{transition:none!important;animation:none!important}
-}
+@media(prefers-reduced-motion:reduce){#loadMarketplaceButton{transition:none!important}}
 </style>
 
 </body>
