@@ -2773,20 +2773,34 @@ async function loadMarketplaceProducts() {
         pauseShowcase.textContent = paused ? "▶ Resume showcase" : "Ⅱ Pause showcase";
       });
     }
-    const categories = ["All categories", ...Array.from(new Set(products.map(p => p.category))).sort()];
+    const categories = Array.from(new Set(products.map(p => p.category))).sort();
     const tools = document.querySelector(".marketplace-browse-tools");
-    let categorySelect = document.getElementById("marketplaceCategoryFilter");
-    if (!categorySelect && tools) {
-      categorySelect = document.createElement("select");
-      categorySelect.id = "marketplaceCategoryFilter";
-      categorySelect.setAttribute("aria-label", "Filter products by Square category");
-      categorySelect.style.cssText = "min-width:155px;max-width:100%;padding:9px 11px;border:1px solid #b9c9c3;border-radius:10px;background:#fff;color:#18251f;font:inherit";
-      tools.insertBefore(categorySelect, tools.querySelector("#marketplaceVisibleCount"));
+    let categoryBar = document.getElementById("marketplaceCategoryButtons");
+    if (!categoryBar && tools) {
+      categoryBar = document.createElement("div");
+      categoryBar.id = "marketplaceCategoryButtons";
+      categoryBar.className = "marketplace-category-buttons";
+      categoryBar.setAttribute("aria-label", "Shop by category");
+      tools.insertAdjacentElement("afterend", categoryBar);
     }
-    if (categorySelect) {
-      categorySelect.replaceChildren(...categories.map((c, i) => {
-        const o = document.createElement("option"); o.value = i ? c : ""; o.textContent = c; return o;
-      }));
+    const expandedCategories = new Set();
+    if (categoryBar) {
+      categoryBar.replaceChildren();
+      categories.forEach(categoryName => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "marketplace-category-chip";
+        chip.textContent = categoryName;
+        chip.setAttribute("aria-expanded", "false");
+        chip.addEventListener("click", () => {
+          if (expandedCategories.has(categoryName)) expandedCategories.delete(categoryName);
+          else expandedCategories.add(categoryName);
+          updateMarketplaceFilter();
+          const heading = Array.from(marketplaceProducts.querySelectorAll(".marketplace-category-heading")).find(h => h.dataset.category === categoryName);
+          if (heading) heading.scrollIntoView({behavior:"smooth",block:"nearest"});
+        });
+        categoryBar.appendChild(chip);
+      });
     }
     const money = cents => "$" + (cents / 100).toFixed(2);
     const renderPrice = (details, product) => {
@@ -2813,15 +2827,23 @@ async function loadMarketplaceProducts() {
     products.forEach((group, productIndex) => {
       if (group.category !== previousCategory) {
         previousCategory = group.category;
-        const heading = document.createElement("h2");
+        const heading = document.createElement("button");
+        heading.type = "button";
         heading.className = "marketplace-category-heading";
         heading.dataset.category = group.category;
-        heading.textContent = group.category;
+        heading.textContent = "＋ " + group.category + " · " + products.filter(p => p.category === group.category).length + " products";
+        heading.setAttribute("aria-expanded", "false");
+        heading.addEventListener("click", () => {
+          if (expandedCategories.has(group.category)) expandedCategories.delete(group.category);
+          else expandedCategories.add(group.category);
+          updateMarketplaceFilter();
+        });
         marketplaceProducts.appendChild(heading);
       }
       const card = document.createElement("article");
       card.className = "product marketplace-product-card marketplace-grouped-card";
       card.id = "marketplace-product-" + productIndex;
+      card.dataset.category = group.category;
       card.dataset.search = [group.name, group.category, ...group.variants.flatMap(v => [v.variation_name, v.sku])].filter(Boolean).join(" ").toLowerCase();
       const imageWrap = document.createElement("div"); imageWrap.className = "marketplace-group-image";
       if (group.image_url) {
@@ -2878,22 +2900,31 @@ async function loadMarketplaceProducts() {
     const visibleCount = document.getElementById("marketplaceVisibleCount");
     const updateMarketplaceFilter = () => {
       const term = (searchInput?.value || "").trim().toLowerCase();
-      const category = categorySelect?.value || "";
       let visible = 0;
       marketplaceProducts.querySelectorAll(".marketplace-product-card").forEach(card => {
-        const match = (!term || card.dataset.search.includes(term)) &&
-          (!category || card.querySelector(".marketplace-category-label")?.textContent === category);
-        card.hidden = !match;
+        const match = !term || card.dataset.search.includes(term);
+        const expanded = expandedCategories.has(card.dataset.category) || Boolean(term);
+        card.hidden = !(match && expanded);
         if (match) visible++;
       });
       marketplaceProducts.querySelectorAll(".marketplace-category-heading").forEach(heading => {
-        heading.hidden = Boolean(category) ? heading.dataset.category !== category :
-          !Array.from(marketplaceProducts.querySelectorAll(".marketplace-product-card")).some(card => !card.hidden && card.querySelector(".marketplace-category-label")?.textContent === heading.dataset.category);
+        const categoryName = heading.dataset.category;
+        const hasMatches = Array.from(marketplaceProducts.querySelectorAll(".marketplace-product-card")).some(card => card.dataset.category === categoryName && (!term || card.dataset.search.includes(term)));
+        heading.hidden = !hasMatches;
+        const expanded = expandedCategories.has(categoryName) || Boolean(term);
+        heading.setAttribute("aria-expanded", String(expanded));
+        heading.textContent = (expanded ? "− " : "＋ ") + categoryName + " · " + products.filter(p => p.category === categoryName).length + " products";
       });
-      if (visibleCount) visibleCount.textContent = "Showing " + visible + " of " + products.length + " grouped products";
+      categoryBar?.querySelectorAll(".marketplace-category-chip").forEach(chip => {
+        const active = expandedCategories.has(chip.textContent);
+        chip.setAttribute("aria-expanded", String(active));
+        chip.classList.toggle("active", active);
+      });
+      if (visibleCount) visibleCount.textContent = term
+        ? "Showing " + visible + " matching products"
+        : products.length + " products in " + categories.length + " categories · choose a category to browse";
     };
     searchInput?.addEventListener("input", updateMarketplaceFilter);
-    categorySelect?.addEventListener("change", updateMarketplaceFilter);
     updateMarketplaceFilter();
   } catch (error) {
     marketplaceStatus.textContent = error?.message || "Could not load marketplace.";
@@ -5048,5 +5079,21 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 @media(max-width:560px){.marketplace-paradise-card #marketplaceProducts{grid-template-columns:1fr!important;gap:7px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-product-card{grid-template-columns:72px minmax(0,1fr)!important;padding:8px!important;gap:7px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-product-image{width:72px!important;height:88px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-product-info h3{font-size:12px!important}.marketplace-paradise-card #marketplaceProducts .marketplace-price-line,.marketplace-paradise-card #marketplaceProducts .marketplace-price-line strong{font-size:9px!important}}
 </style>
 
+<style id="brm-marketplace-category-accordion">
+/* Compact member shop: categories are visible first; product cards open only on request. */
+#marketProductShowcase{display:none!important}
+.marketplace-paradise-card .marketplace-browse-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 5px}
+.marketplace-paradise-card #marketplaceProductSearch{flex:1 1 190px;min-width:0;min-height:34px;padding:7px 10px;font-size:12px}
+.marketplace-paradise-card #marketplaceVisibleCount{font-size:10px;line-height:1.3}
+.marketplace-category-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 10px}
+.marketplace-category-chip{border:1px solid #b99a63;background:#f7f1e5;color:#3b3020;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:750;cursor:pointer}
+.marketplace-category-chip.active{background:#244b39;color:#fff;border-color:#244b39}
+.marketplace-paradise-card #marketplaceProducts{display:grid;grid-template-columns:1fr;gap:6px;margin-top:5px}
+.marketplace-paradise-card #marketplaceProducts .marketplace-category-heading{display:block;width:100%;text-align:left;border:1px solid #b99a63;border-radius:10px;background:linear-gradient(110deg,#f7f1e5,#fffdf8);color:#253b2e;padding:9px 11px;margin:3px 0 0;font-size:12px;font-weight:800;cursor:pointer}
+.marketplace-paradise-card #marketplaceProducts .marketplace-category-heading[aria-expanded="true"]{background:#244b39;color:#fff;border-color:#244b39}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-card[hidden],.marketplace-paradise-card #marketplaceProducts .marketplace-category-heading[hidden]{display:none!important}
+.marketplace-paradise-card #marketplaceProducts .marketplace-product-card{margin:0!important}
+@media(max-width:560px){.marketplace-category-chip{font-size:10px;padding:6px 9px}.marketplace-paradise-card #marketplaceProducts .marketplace-category-heading{padding:8px 10px;font-size:11px}}
+</style>
 </body>
 </html>
