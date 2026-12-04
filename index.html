@@ -2750,11 +2750,14 @@ async function loadMarketplaceProducts() {
     }
     const pauseShowcase = document.getElementById("marketShowcasePause");
     const showcase = document.getElementById("marketProductShowcase");
-    pauseShowcase?.addEventListener("click", () => {
-      const paused = showcase.classList.toggle("is-paused");
-      pauseShowcase.setAttribute("aria-pressed", String(paused));
-      pauseShowcase.textContent = paused ? "▶ Resume showcase" : "Ⅱ Pause showcase";
-    });
+    if (pauseShowcase && !pauseShowcase.dataset.bound) {
+      pauseShowcase.dataset.bound = "true";
+      pauseShowcase.addEventListener("click", () => {
+        const paused = showcase.classList.toggle("is-paused");
+        pauseShowcase.setAttribute("aria-pressed", String(paused));
+        pauseShowcase.textContent = paused ? "▶ Resume showcase" : "Ⅱ Pause showcase";
+      });
+    }
     const categories = ["All categories", ...Array.from(new Set(products.map(p => p.category))).sort()];
     const tools = document.querySelector(".marketplace-browse-tools");
     let categorySelect = document.getElementById("marketplaceCategoryFilter");
