@@ -2694,7 +2694,12 @@ sponsorForm?.addEventListener("submit", async (event) => {
 loadSponsorListings();
 loadMySponsorApplications();
 
+let marketplaceLoadInProgress = false;
 async function loadMarketplaceProducts() {
+  // Navigation and the Explore button can request the shop at nearly the same
+  // time. Keep one request/render active so cards can never be appended twice.
+  if (marketplaceLoadInProgress) return;
+  marketplaceLoadInProgress = true;
   const button = document.getElementById("loadMarketplaceButton");
   button.disabled = true;
   marketplaceStatus.textContent = "Loading approved Square products...";
@@ -2801,6 +2806,9 @@ async function loadMarketplaceProducts() {
       line("You pay before shipping & tax", money(remaining), "marketplace-pay-price");
       return { square, tokens, credit, remaining };
     };
+    // Clear the card area immediately before drawing the complete current
+    // approved list. This makes a refresh idempotent even after navigation.
+    marketplaceProducts.replaceChildren();
     let previousCategory = "";
     products.forEach((group, productIndex) => {
       if (group.category !== previousCategory) {
@@ -2891,6 +2899,7 @@ async function loadMarketplaceProducts() {
     marketplaceStatus.textContent = error?.message || "Could not load marketplace.";
   } finally {
     button.disabled = false;
+    marketplaceLoadInProgress = false;
   }
 }
 document.getElementById("loadMarketplaceButton").addEventListener("click", loadMarketplaceProducts);
