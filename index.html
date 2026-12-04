@@ -2721,15 +2721,7 @@ async function loadMarketplaceProducts() {
       }
     }
     // Group Square variations into one shopper-friendly product card.
-    const categoryFor = (name) => {
-      const n = (name || "").toLowerCase();
-      if (/sandal|shoe|boot|sneaker|heel|slipper/.test(n)) return "Shoes";
-      if (/dress|top|shirt|bodysuit|cheongsam|costume|skirt|pants|jean|legging|jacket|coat|clothing|apparel/.test(n)) return "Clothing";
-      if (/bag|purse|wallet|crossbody|mask|harness|jewel|necklace|bracelet|earring|accessor/.test(n)) return "Accessories";
-      if (/pillow|tissue|candle|juicer|kitchen|bath|garden|home|decor|house/.test(n)) return "Home & Living";
-      if (/card game|game|book|chocolate|cafe|gift|sticker|toy|craft/.test(n)) return "Games, Gifts & Books";
-      return "Other Finds";
-    };
+    // Use the actual Square catalog category name; never guess a category from the product title.
     const grouped = new Map();
     data.products.forEach(p => {
       const key = (p.item_name || "Square product").trim().toLowerCase();
@@ -2740,17 +2732,17 @@ async function loadMarketplaceProducts() {
     });
     const products = Array.from(grouped.values()).map(variants => ({
       name: variants[0].item_name || "Square product",
-      category: categoryFor(variants[0].item_name),
+      category: variants.map(v => v.square_category_name).find(Boolean) || "Uncategorized",
       variants,
       image_url: variants.find(v => v.image_url)?.image_url || ""
-    }));
+    })).sort((a,b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
     const categories = ["All categories", ...Array.from(new Set(products.map(p => p.category))).sort()];
     const tools = document.querySelector(".marketplace-browse-tools");
     let categorySelect = document.getElementById("marketplaceCategoryFilter");
     if (!categorySelect && tools) {
       categorySelect = document.createElement("select");
       categorySelect.id = "marketplaceCategoryFilter";
-      categorySelect.setAttribute("aria-label", "Filter products by category");
+      categorySelect.setAttribute("aria-label", "Filter products by Square category");
       categorySelect.style.cssText = "min-width:155px;max-width:100%;padding:9px 11px;border:1px solid #b9c9c3;border-radius:10px;background:#fff;color:#18251f;font:inherit";
       tools.insertBefore(categorySelect, tools.querySelector("#marketplaceVisibleCount"));
     }
@@ -2777,7 +2769,16 @@ async function loadMarketplaceProducts() {
       line("You pay before shipping & tax", money(remaining), "marketplace-pay-price");
       return { square, tokens, credit, remaining };
     };
+    let previousCategory = "";
     products.forEach(group => {
+      if (group.category !== previousCategory) {
+        previousCategory = group.category;
+        const heading = document.createElement("h2");
+        heading.className = "marketplace-category-heading";
+        heading.dataset.category = group.category;
+        heading.textContent = group.category;
+        marketplaceProducts.appendChild(heading);
+      }
       const card = document.createElement("article");
       card.className = "product marketplace-product-card marketplace-grouped-card";
       card.dataset.search = [group.name, group.category, ...group.variants.flatMap(v => [v.variation_name, v.sku])].filter(Boolean).join(" ").toLowerCase();
@@ -2843,6 +2844,10 @@ async function loadMarketplaceProducts() {
           (!category || card.querySelector(".marketplace-category-label")?.textContent === category);
         card.hidden = !match;
         if (match) visible++;
+      });
+      marketplaceProducts.querySelectorAll(".marketplace-category-heading").forEach(heading => {
+        heading.hidden = Boolean(category) ? heading.dataset.category !== category :
+          !Array.from(marketplaceProducts.querySelectorAll(".marketplace-product-card")).some(card => !card.hidden && card.querySelector(".marketplace-category-label")?.textContent === heading.dataset.category);
       });
       if (visibleCount) visibleCount.textContent = "Showing " + visible + " of " + products.length + " grouped products";
     };
