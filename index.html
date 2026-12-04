@@ -2155,8 +2155,9 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
   <div class="card" style="margin-bottom:18px">
     <div class="eyebrow">MEMBER WALLET · TRANSFER PLANNER</div>
     <h2>Send BRM to another member</h2>
-    <p>This is the planned member transfer screen. Real transfers are currently locked. No wallet balance is read, reserved, or changed here.</p>
+    <p>This is an internal BRMMONEY wallet ledger transfer—not a Square checkout or card payment. Members’ cards and bank accounts are not charged. Real transfers are currently locked, so this preview does not change balances.</p>
     <div class="activity"><span>Proposed transfer fee</span><strong>10% of BRM sent</strong></div>
+    <div class="activity"><span>Square processing fee for an internal BRM ledger transfer</span><strong>$0 · No Square payment</strong></div>
     <label for="brmTransferAmount">BRM amount to send</label>
     <input id="brmTransferAmount" type="number" min="2" max="1000000" step="1" value="100" inputmode="numeric">
     <div class="brm-transfer-quote" aria-live="polite">
@@ -2188,7 +2189,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <h2>Real BRM trade-fee ledger</h2>
     <div class="activity"><span>Proposed member trade fee</span><strong>10%</strong></div>
     <div class="activity"><span>Owner fee credits received</span><strong>Not activated</strong></div>
-    <p class="muted">The secure 10% trade-fee ledger is prepared in Supabase but remains locked. Real member deductions and owner credits stay off until the transferable-credit rules, provider clearance, and owner account authorization are confirmed.</p>
+    <p class="muted">The secure 10% BRM-only ledger is prepared in Supabase but remains locked. It is designed to move BRM between member accounts internally; it does not charge cards or create Square payments. Real member deductions and owner credits stay off until the transferable-credit rules, applicable compliance checks, and owner account authorization are confirmed.</p>
     <p class="muted">When enabled after clearance, each trade will debit the sender, credit 90% to the recipient, and credit 10% to the configured Owner Zone account in one atomic transaction. Duplicate requests and insufficient balances are rejected. Existing Square product prices and checkout redemptions remain separate.</p>
     <span class="tag">BACKEND PREPARED · TRADING DISABLED</span>
     <div class="brm-owner-fee-report" id="brmOwnerFeeReport">
