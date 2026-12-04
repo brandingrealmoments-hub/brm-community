@@ -2051,6 +2051,8 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
   </div>
 </section>
 <section id="owner" class="panel">
+  <button type="button" id="brmProductQuickJump" class="btn" aria-label="Jump directly to BRM TOKEN redemption product management" onclick="document.getElementById('brmRedemptionProductsHeading')?.scrollIntoView({behavior:'smooth',block:'start'});">⚡ Manage redemption products</button>
+
   <div class="card">
   <div class="amara-simli-setup" id="amaraSimliSetup" aria-label="Amara Simli avatar setup">
   <h2>Amara · Real-time video avatar</h2>
@@ -2125,7 +2127,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <button class="btn" id="syncSquareCatalogButton" type="button">Sync Square Catalog</button>
     <p id="catalogSyncMessage" class="muted" aria-live="polite">Not synced yet.</p>
 
-    <h2>Manage products for BRM TOKEN redemption</h2>
+    <h2 id="brmRedemptionProductsHeading">Manage products for BRM TOKEN redemption</h2>
     <p class="muted">Add products whenever you are ready. Search your Square catalog, enter the BRM TOKEN amount you want to accept, and approve only that product variation. The conversion is fixed at 1 BRM TOKEN = $0.10 (10 BRM TOKEN = $1.00). Nothing is approved until you save it here.</p>
     <button class="btn secondary" id="loadSquareProductsButton" type="button">Load products for review</button>
     <label for="squareProductSearch">Find a Square product</label>
@@ -4865,5 +4867,13 @@ window.handleBrmMemberSignIn = async function(event) {
   }
 };
 </script>
+
+<style id="brm-owner-product-quick-jump">
+#owner #brmProductQuickJump{display:none;position:fixed;right:16px;bottom:18px;z-index:9999;padding:12px 16px;border-radius:999px;box-shadow:0 8px 26px #0009;font-size:13px;font-weight:800;letter-spacing:.01em}
+body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;align-items:center;gap:7px}
+#brmRedemptionProductsHeading{scroll-margin-top:88px}
+@media(max-width:600px){#owner #brmProductQuickJump{right:12px;bottom:14px;padding:11px 14px;font-size:12px;max-width:calc(100vw - 24px)}}
+</style>
+
 </body>
 </html>
