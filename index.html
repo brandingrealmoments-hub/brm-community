@@ -5095,5 +5095,41 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 .marketplace-paradise-card #marketplaceProducts .marketplace-product-card{margin:0!important}
 @media(max-width:560px){.marketplace-category-chip{font-size:10px;padding:6px 9px}.marketplace-paradise-card #marketplaceProducts .marketplace-category-heading{padding:8px 10px;font-size:11px}}
 </style>
+<style id="brm-marketplace-mobile-polish">
+/* Mobile-first marketplace cards: short, readable rows with full-width actions. */
+@media(max-width:600px){
+  .marketplace-paradise-card{padding:10px!important}
+  .marketplace-paradise-card h1{font-size:19px!important;line-height:1.15!important}
+  .marketplace-paradise-card>p.muted{font-size:11px!important;line-height:1.35!important}
+  .marketplace-paradise-card #loadMarketplaceButton{min-height:40px!important;padding:8px 13px!important;font-size:12px!important}
+  .marketplace-paradise-card #marketplaceStatus{font-size:10px!important;margin:5px 0!important}
+  .marketplace-paradise-card .marketplace-browse-tools{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+  .marketplace-paradise-card #marketplaceProductSearch{width:100%!important;min-height:40px!important;font-size:13px!important}
+  .marketplace-paradise-card #marketplaceVisibleCount{font-size:10px!important}
+  .marketplace-category-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:7px 0 9px!important}
+  .marketplace-category-chip{min-width:0!important;min-height:40px!important;padding:7px 8px!important;font-size:10px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  .marketplace-paradise-card #marketplaceProducts{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-category-heading{min-height:42px!important;padding:9px 10px!important;margin:4px 0 0!important;font-size:12px!important;line-height:1.25!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-grouped-card{display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:start!important;border-radius:11px!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-group-image{grid-column:1!important;grid-row:1!important;width:76px!important;height:88px!important;aspect-ratio:auto!important;align-self:start!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-group-image .marketplace-product-image{width:100%!important;height:100%!important;object-fit:contain!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-product-info{grid-column:2!important;grid-row:1!important;min-width:0!important;padding:7px 8px!important;gap:4px!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-category-label{font-size:8px!important;line-height:1.1!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-grouped-card h3{font-size:13px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-approved-tag{font-size:8px!important;line-height:1.2!important;padding:3px 5px!important;align-self:flex-start!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-variant-label{font-size:9px!important;margin-top:2px!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-variant-select{width:100%!important;min-height:38px!important;padding:6px!important;font-size:11px!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-price-details{gap:3px!important;padding:5px 6px!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-price-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:5px!important;font-size:9px!important;line-height:1.2!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-price-line strong{font-size:9px!important;text-align:right!important;white-space:nowrap!important}
+  .marketplace-paradise-card #marketplaceProducts .marketplace-choose-button{grid-column:1/-1!important;grid-row:2!important;width:calc(100% - 14px)!important;min-height:40px!important;margin:0 7px 7px!important;padding:8px 10px!important;font-size:11px!important;white-space:normal!important}
+}
+@media(min-width:601px) and (max-width:900px){
+  .marketplace-paradise-card #marketplaceProducts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .marketplace-category-chip,.marketplace-category-heading{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
 </body>
 </html>
