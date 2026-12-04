@@ -1510,13 +1510,29 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 <style id="sponsor-identity-security">
 .sponsor-verification-check{display:flex;align-items:flex-start;gap:10px;margin:14px 0;padding:12px;border:1px solid var(--line,#d8ded8);border-radius:12px;font-size:.92rem;line-height:1.45}.sponsor-verification-check input{width:auto;min-width:18px;margin-top:3px}
 </style>
+<style id="brm-member-transfer-preview-style">
+#brmtransfer .brm-transfer-quote{background:#f4f0e7;color:#211b13;border:1px solid #cbb98e;border-radius:13px;padding:12px 15px;margin:12px 0 18px}
+#brmtransfer .brm-transfer-quote div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ded3ba}
+#brmtransfer .brm-transfer-quote div:last-child{border:0}
+#brmtransfer .brm-transfer-quote span{color:#66583e}
+#brmtransfer .brm-transfer-quote strong{color:#243b2d;font-variant-numeric:tabular-nums}
+#brmtransfer ul{padding-left:20px;line-height:1.7;color:inherit}
+#brmOwnerFeeReport{margin-top:16px;padding:16px;border:1px solid #6a5636;border-radius:14px;background:#17130f}
+#brmOwnerFeeReport h3{margin:6px 0 12px;color:#f4ead7}
+#brmOwnerFeeReport .brm-owner-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#brmOwnerFeeReport .brm-owner-report-grid div{padding:12px;border:1px solid #5b4930;border-radius:10px}
+#brmOwnerFeeReport .brm-owner-report-grid span,#brmOwnerFeeReport .brm-owner-report-grid strong{display:block}
+#brmOwnerFeeReport .brm-owner-report-grid span{font-size:12px;color:#c2b7a6}
+#brmOwnerFeeReport .brm-owner-report-grid strong{margin-top:6px;color:#e7d2a6}
+@media(max-width:600px){#brmOwnerFeeReport .brm-owner-report-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
 <nav aria-label="Main navigation">
 <button class="active" data-tab="member">Member Sign In</button><button data-tab="community">Community</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="market">Marketplace</button><button data-tab="sponsors">Sponsors</button><button data-tab="wallet">My wallet</button><button data-tab="membermoney">Member Support</button>
-<button data-tab="marketlab">Social & Market Lab</button>
+<button data-tab="marketlab">Social & Market Lab</button><button data-tab="brmtransfer">BRM Transfers</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
 <main>
@@ -2135,6 +2151,37 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <div id="brmLabHistory" class="brm-lab-history"><p class="muted">No practice trades yet.</p></div>
   </div>
 </section>
+<section id="brmtransfer" class="panel">
+  <div class="card" style="margin-bottom:18px">
+    <div class="eyebrow">MEMBER WALLET · TRANSFER PLANNER</div>
+    <h2>Send BRM to another member</h2>
+    <p>This is the planned member transfer screen. Real transfers are currently locked. No wallet balance is read, reserved, or changed here.</p>
+    <div class="activity"><span>Proposed transfer fee</span><strong>10% of BRM sent</strong></div>
+    <label for="brmTransferAmount">BRM amount to send</label>
+    <input id="brmTransferAmount" type="number" min="2" max="1000000" step="1" value="100" inputmode="numeric">
+    <div class="brm-transfer-quote" aria-live="polite">
+      <div><span>You would send</span><strong id="brmTransferGross">100 BRM</strong></div>
+      <div><span>10% owner fee</span><strong id="brmTransferFee">10 BRM</strong></div>
+      <div><span>Recipient would receive</span><strong id="brmTransferNet">90 BRM</strong></div>
+    </div>
+    <label for="brmTransferRecipient">Recipient member ID</label>
+    <input id="brmTransferRecipient" type="text" placeholder="Available after transfers are approved" disabled>
+    <button class="btn" type="button" disabled aria-disabled="true">Transfers not enabled yet</button>
+    <p class="muted" id="brmTransferNotice" role="status">Planning calculator only. No transfer can be submitted. The 10% fee is illustrative until the rules and payment-provider approvals are complete.</p>
+    <span class="tag">PREVIEW ONLY · REAL TRANSFERS LOCKED</span>
+  </div>
+  <div class="card">
+    <div class="eyebrow">BEFORE TRANSFERS CAN OPEN</div>
+    <h2>Important account and policy checks</h2>
+    <ul>
+      <li>Confirm BRM transferability and redemption rules with the appropriate legal and compliance adviser.</li>
+      <li>Obtain written approval from Square before using any Square product or payment flow in connection with member transfers.</li>
+      <li>Use a permitted, appropriately licensed provider if a regulated money or stored-value service is required.</li>
+      <li>Complete owner authorization, member disclosures, support procedures, and a controlled test before enabling real ledger entries.</li>
+    </ul>
+    <p class="muted">Square states that its payment services are designed for bona fide sales, not person-to-person transfers. Do not use Square checkout to simulate a member-to-member BRM transfer.</p>
+  </div>
+</section>
 <section id="owner" class="panel">
   <div class="card" id="brmRealTradeFeeGate" style="margin:0 0 18px;border:1px solid #8a6a35;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
     <div class="eyebrow">BRMMONEY · OWNER ACCOUNTING</div>
@@ -2144,6 +2191,16 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <p class="muted">The secure 10% trade-fee ledger is prepared in Supabase but remains locked. Real member deductions and owner credits stay off until the transferable-credit rules, provider clearance, and owner account authorization are confirmed.</p>
     <p class="muted">When enabled after clearance, each trade will debit the sender, credit 90% to the recipient, and credit 10% to the configured Owner Zone account in one atomic transaction. Duplicate requests and insufficient balances are rejected. Existing Square product prices and checkout redemptions remain separate.</p>
     <span class="tag">BACKEND PREPARED · TRADING DISABLED</span>
+    <div class="brm-owner-fee-report" id="brmOwnerFeeReport">
+      <div class="eyebrow">OWNER ZONE · FEE REPORT</div>
+      <h3>Member trade-fee report</h3>
+      <div class="brm-owner-report-grid">
+        <div><span>Fee rate</span><strong>10%</strong></div>
+        <div><span>Real trades recorded</span><strong>0 · Not active</strong></div>
+        <div><span>Owner fee credits</span><strong>0 BRM · Not active</strong></div>
+      </div>
+      <p class="muted">This report is a status panel, not a live transaction feed. The backend fee ledger remains disabled; no real owner fee credits have been collected. Once the model is cleared and activated, this panel can be connected to the authenticated Owner Zone ledger.</p>
+    </div>
   </div>
   <button type="button" id="brmProductQuickJump" class="btn" aria-label="Jump directly to BRM TOKEN redemption product management" onclick="document.getElementById('brmRedemptionProductsHeading')?.scrollIntoView({behavior:'smooth',block:'start'});">⚡ Manage redemption products</button>
 
@@ -5386,6 +5443,20 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 })();
 </script>
 
+<script id="brm-transfer-preview-calculator">
+(function(){
+ const amount=document.getElementById('brmTransferAmount'); if(!amount)return;
+ const fmt=n=>Math.floor(n).toLocaleString('en-US')+' BRM';
+ function update(){
+  const gross=Math.max(0,Math.floor(Number(amount.value)||0));
+  const fee=Math.ceil(gross*.10);
+  document.getElementById('brmTransferGross').textContent=fmt(gross);
+  document.getElementById('brmTransferFee').textContent=fmt(fee);
+  document.getElementById('brmTransferNet').textContent=fmt(Math.max(0,gross-fee));
+ }
+ amount.addEventListener('input',update);update();
+})();
+</script>
 </body>
 </html>
 
