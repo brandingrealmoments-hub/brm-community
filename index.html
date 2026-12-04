@@ -1749,6 +1749,44 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 @keyframes marketProductScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.market-product-track{animation:none;overflow-x:auto}}
 @media(max-width:520px){.market-product-tile{width:150px;flex-basis:150px}.market-product-tile img{height:110px}}
+
+/* Compact Owner Zone layout: tighter spacing while preserving every control and feature. */
+#owner.panel{padding:clamp(8px,1.8vw,18px)!important}
+#owner>.card{padding:clamp(10px,1.8vw,18px)!important;gap:8px!important}
+#owner h1{font-size:clamp(1.35rem,3vw,1.8rem)!important;margin:5px 0 7px!important}
+#owner h2{font-size:clamp(1rem,2.3vw,1.22rem)!important;margin:13px 0 5px!important;padding-bottom:4px!important;border-bottom:1px solid #80612b55}
+#owner h3{font-size:.98rem!important;margin:10px 0 5px!important}
+#owner p{font-size:.82rem!important;line-height:1.38!important;margin:4px 0 7px!important}
+#owner label{display:block;font-size:.78rem!important;margin:6px 0 3px!important}
+#owner input,#owner select,#owner textarea{font-size:.84rem!important;min-height:36px!important;padding:7px 9px!important;margin:2px 0 6px!important;border-radius:8px!important}
+#owner textarea{min-height:64px!important}
+#owner button{font-size:.8rem!important;min-height:34px!important;padding:7px 11px!important;margin:3px 5px 5px 0!important;border-radius:8px!important}
+#owner .activity{padding:7px 10px!important;margin:4px 0!important;min-height:0!important;font-size:.8rem!important;border-radius:8px!important}
+#owner .card,#owner .panel{margin-top:8px!important;margin-bottom:8px!important;border-radius:12px!important}
+#owner .owner-zone-header{padding:7px 10px!important}
+#owner .amara-simli-setup,#owner .amara-owner-tools{padding:9px!important;margin:7px 0!important;border-radius:10px!important}
+#owner #amaraGrowth{padding:10px!important;margin:10px 0!important}
+#owner #amaraGrowth .amara-neuro-visual{min-height:0!important;padding:8px!important;gap:8px!important}
+#owner #amaraGrowth .digital-brain{max-width:230px!important;margin:auto!important}
+#owner #amaraGrowth .brain-hologram-svg{max-height:190px!important}
+#owner #amaraGrowth .growth-stats{gap:7px!important;margin:8px 0!important}
+#owner #amaraGrowth .growth-stats>div{padding:8px!important}
+#owner #amaraGrowth .growth-stats strong{font-size:1.15rem!important}
+#owner #squareProductsList,#owner #creditPurchaseReviewsList,#owner #checkoutReservationsList,#owner #expiredCheckoutCleanupResults{font-size:.82rem!important}
+#owner .muted{line-height:1.35!important}
+@media(min-width:760px){
+ #owner>.card{max-width:1120px!important;margin-left:auto!important;margin-right:auto!important}
+ #owner .amara-owner-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #owner .amara-owner-tools p{flex-basis:100%}
+}
+@media(max-width:600px){
+ #owner.panel{padding:6px!important}
+ #owner>.card{padding:9px!important}
+ #owner button{width:auto;max-width:100%;white-space:normal}
+ #owner #amaraGrowth .amara-neuro-visual{display:block!important}
+ #owner #amaraGrowth .digital-brain{max-width:190px!important}
+}
+
 </style>
 <div class="market-showcase-heading">✨ STORE PRODUCTS · AUTO-SCROLLING SHOWCASE</div>
 <div id="marketShowcaseTrack" class="market-showcase-empty">Sign in and load approved products to see your Square catalog featured here.</div>
