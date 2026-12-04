@@ -1754,23 +1754,27 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 <div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Your next favorite is waiting.</h1><p class="muted">Discover approved shop picks and make your BRM TOKEN rewards go further. Browse the community marketplace, find something you love, and enjoy a smoother checkout—your tokens are only deducted after Square confirms your payment.</p>
 <button class="btn secondary" id="loadMarketplaceButton" type="button">✨ Explore the shop</button>
 <p id="marketplaceStatus" class="muted" aria-live="polite">Sign in to unlock the approved shop picks.</p>
-<div class="marketplace-browse-tools"><label class="sr-only" for="marketplaceProductSearch">Search approved products</label><input id="marketplaceProductSearch" type="search" placeholder="Search products, styles, sizes, or SKU…" autocomplete="off"><span id="marketplaceVisibleCount" aria-live="polite">Browse approved items</span></div><div id="marketplaceProducts"></div></div>
-<div class="pet-winner-mini card" id="marketplacePetWinner" style="margin:12px 0;padding:10px;max-width:460px"><strong>🏆 PET PHOTO WINNER</strong><div class="pet-winner-content"><p>Winner will appear here after the pet photo contest ends.</p></div></div>
-<div class="market-product-showcase" id="marketProductShowcase" aria-label="Automatic product showcase">
+<div class="marketplace-browse-tools"><label class="sr-only" for="marketplaceProductSearch">Search approved products</label><input id="marketplaceProductSearch" type="search" placeholder="Search products, styles, sizes, or SKU…" autocomplete="off"><span id="marketplaceVisibleCount" aria-live="polite">Browse approved items</span></div><div class="market-product-showcase" id="marketProductShowcase" aria-label="Automatic product showcase">
 <style>
-.market-product-showcase{position:relative;overflow:hidden;border:1px solid #57d7ff;border-radius:20px;margin:18px 0;background:linear-gradient(120deg,#06172c,#12345a,#06172c);box-shadow:0 0 25px #20b9ff24}
-.market-product-showcase:before,.market-product-showcase:after{content:"";position:absolute;top:0;bottom:0;width:45px;z-index:2;pointer-events:none}
-.market-product-showcase:before{left:0;background:linear-gradient(90deg,#06172c,transparent)}.market-product-showcase:after{right:0;background:linear-gradient(270deg,#06172c,transparent)}
-.market-product-track{display:flex;width:max-content;gap:16px;padding:18px;animation:marketProductScroll 32s linear infinite}
-.market-product-showcase:hover .market-product-track{animation-play-state:paused}
-.market-product-tile{width:190px;flex:0 0 190px;background:#0c2541;border:1px solid #4acfff66;border-radius:14px;overflow:hidden;color:#eaf8ff;box-shadow:0 0 14px #35baff18}
-.market-product-tile img{display:block;width:100%;height:130px;object-fit:cover;background:#132d49}
-.market-product-tile .market-product-name{padding:10px;font-size:13px;font-weight:800;line-height:1.3;min-height:48px}
-.market-product-showcase .market-showcase-heading{padding:14px 18px 0;color:#8ceaff;font-size:11px;letter-spacing:.15em;font-weight:900}
-.market-showcase-empty{padding:25px 18px;color:#c7eaff;text-align:center}
+.market-product-showcase{position:relative;isolation:isolate;overflow:hidden;border:1px solid #b99455;border-radius:24px;margin:16px 0 22px;background:radial-gradient(ellipse at 50% -35%,#496348 0%,#1b3026 42%,#101a16 100%);box-shadow:0 18px 48px #0008,inset 0 1px #fff2}
+.market-product-showcase:before,.market-product-showcase:after{content:"";position:absolute;top:0;bottom:0;width:54px;z-index:2;pointer-events:none}
+.market-product-showcase:before{left:0;background:linear-gradient(90deg,#14271f,transparent)}.market-product-showcase:after{right:0;background:linear-gradient(270deg,#14271f,transparent)}
+.market-product-track{display:flex;width:max-content;gap:18px;padding:18px 20px 22px;animation:marketProductScroll 72s linear infinite;will-change:transform}
+.market-product-showcase:hover .market-product-track,.market-product-showcase:focus-within .market-product-track,.market-product-showcase.is-paused .market-product-track{animation-play-state:paused}
+.market-product-tile{width:224px;flex:0 0 224px;background:linear-gradient(155deg,#fffdf7,#eee5d4);border:1px solid #d5bd8c;border-radius:17px;overflow:hidden;color:#252116;box-shadow:0 10px 24px #0005;transition:transform .25s ease,box-shadow .25s ease}
+.market-product-tile:hover{transform:translateY(-4px);box-shadow:0 16px 30px #0007}
+.market-product-tile img{display:block;width:100%;height:158px;object-fit:contain;background:linear-gradient(135deg,#f8f5ed,#e8e0d1)}
+.market-product-tile .market-product-name{padding:10px 12px 4px;font-size:14px;font-weight:850;line-height:1.3;min-height:42px;color:#211e16}
+.market-product-tile .market-product-category{padding:0 12px;color:#6d5733;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.market-product-tile .market-product-price{padding:7px 12px 13px;color:#25563e;font-size:12px;font-weight:800}
+.market-product-showcase .market-showcase-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px 0}
+.market-product-showcase .market-showcase-heading{color:#e7d19d;font-size:11px;letter-spacing:.16em;font-weight:900}
+.market-product-showcase .market-showcase-subtitle{padding:4px 18px 0;color:#e0e8dd;font-size:12px}
+.market-product-showcase .market-showcase-pause{border:1px solid #c6a66b;background:#19291f;color:#f3dfb2;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer}
+.market-showcase-empty{padding:25px 18px;color:#e7dfca;text-align:center}
 @keyframes marketProductScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.market-product-track{animation:none;overflow-x:auto}}
-@media(max-width:520px){.market-product-tile{width:150px;flex-basis:150px}.market-product-tile img{height:110px}}
+@media(prefers-reduced-motion:reduce){.market-product-track{animation:none;overflow-x:auto;max-width:100%}}
+@media(max-width:520px){.market-product-tile{width:190px;flex-basis:190px}.market-product-tile img{height:138px}.market-product-track{gap:12px;padding:14px 14px 18px}}
 
 /* Compact Owner Zone layout: tighter spacing while preserving every control and feature. */
 #owner.panel{padding:clamp(8px,1.8vw,18px)!important}
@@ -1810,9 +1814,12 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 }
 
 </style>
-<div class="market-showcase-heading">✨ STORE PRODUCTS · AUTO-SCROLLING SHOWCASE</div>
+<div class="market-showcase-top"><div class="market-showcase-heading">✦ THE BRMMONEY FINDS · MEMBER FAVORITES</div><button type="button" class="market-showcase-pause" id="marketShowcasePause" aria-pressed="false">Ⅱ Pause showcase</button></div><div class="market-showcase-subtitle">Take a look around — products glide by slowly. Pause anytime to get a closer look.</div>
 <div id="marketShowcaseTrack" class="market-showcase-empty">Sign in and load approved products to see your Square catalog featured here.</div>
 </div>
+<div id="marketplaceProducts"></div></div>
+<div class="pet-winner-mini card" id="marketplacePetWinner" style="margin:12px 0;padding:10px;max-width:460px"><strong>🏆 PET PHOTO WINNER</strong><div class="pet-winner-content"><p>Winner will appear here after the pet photo contest ends.</p></div></div>
+
 <div class="card brm-video-card" style="margin:18px 0" id="tipCreatorCard">
   <div class="eyebrow">OPTIONAL SUPPORT · SQUARE CHECKOUT</div><h2>Tip the Creator</h2>
   <p>Choose a one-time tip to support the creator. After Square confirms your payment, BRM TOKEN thank-you credits are added to your wallet. Tips are separate from Marketplace prices and BRM TOKEN credit purchases.</p>
@@ -2703,26 +2710,6 @@ async function loadMarketplaceProducts() {
       return;
     }
     marketplaceStatus.textContent = data.products.length + " approved Square product variations available.";
-    const showcaseTrack = document.getElementById("marketShowcaseTrack");
-    if (showcaseTrack) {
-      const showcaseItems = data.products.filter(p => p.image_url);
-      if (showcaseItems.length) {
-        const createTile = (product) => {
-          const tile = document.createElement("div");
-          tile.className = "market-product-tile";
-          const img = document.createElement("img");
-          img.src = product.image_url; img.alt = product.item_name || "Store product"; img.loading = "lazy";
-          const name = document.createElement("div"); name.className = "market-product-name";
-          name.textContent = product.item_name || "Store product";
-          tile.append(img,name); return tile;
-        };
-        showcaseTrack.className = "market-product-track";
-        showcaseTrack.replaceChildren(...showcaseItems.map(createTile), ...showcaseItems.map(createTile));
-      } else {
-        showcaseTrack.className = "market-showcase-empty";
-        showcaseTrack.textContent = "Approved products will appear here once Square product images are available.";
-      }
-    }
     // Group Square variations into one shopper-friendly product card.
     // Use the actual Square catalog category name; never guess a category from the product title.
     const grouped = new Map();
@@ -2739,6 +2726,35 @@ async function loadMarketplaceProducts() {
       variants,
       image_url: variants.find(v => v.image_url)?.image_url || ""
     })).sort((a,b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+    const showcaseTrack = document.getElementById("marketShowcaseTrack");
+    if (showcaseTrack) {
+      const showcaseItems = products.filter(p => p.image_url);
+      if (showcaseItems.length) {
+        const createTile = (product) => {
+          const tile = document.createElement("article"); tile.className = "market-product-tile";
+          const img = document.createElement("img"); img.src = product.image_url; img.alt = product.name || "Store product"; img.loading = "lazy";
+          const name = document.createElement("div"); name.className = "market-product-name"; name.textContent = product.name || "Store product";
+          const category = document.createElement("div"); category.className = "market-product-category"; category.textContent = product.category || "BRMMONEY Marketplace";
+          const first = product.variants?.[0] || {};
+          const tokens = Number(first.brm_price || 0);
+          const price = document.createElement("div"); price.className = "market-product-price";
+          price.textContent = (tokens ? tokens.toLocaleString() + " BRM TOKEN" : "Approved member pick") + (product.variants?.length > 1 ? " · " + product.variants.length + " options" : "");
+          tile.append(img,name,category,price); return tile;
+        };
+        showcaseTrack.className = "market-product-track";
+        showcaseTrack.replaceChildren(...showcaseItems.map(createTile), ...showcaseItems.map(createTile));
+      } else {
+        showcaseTrack.className = "market-showcase-empty";
+        showcaseTrack.textContent = "Approved products will appear here once Square product images are available.";
+      }
+    }
+    const pauseShowcase = document.getElementById("marketShowcasePause");
+    const showcase = document.getElementById("marketProductShowcase");
+    pauseShowcase?.addEventListener("click", () => {
+      const paused = showcase.classList.toggle("is-paused");
+      pauseShowcase.setAttribute("aria-pressed", String(paused));
+      pauseShowcase.textContent = paused ? "▶ Resume showcase" : "Ⅱ Pause showcase";
+    });
     const categories = ["All categories", ...Array.from(new Set(products.map(p => p.category))).sort()];
     const tools = document.querySelector(".marketplace-browse-tools");
     let categorySelect = document.getElementById("marketplaceCategoryFilter");
