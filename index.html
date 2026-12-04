@@ -5198,5 +5198,48 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 }
 </style>
 
+
+<style id="brm-explore-diamond-button">
+/* Jewel-cut diamond finish for the Marketplace Explore the shop button only. */
+#loadMarketplaceButton{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;max-width:100%!important;min-height:48px!important;
+  padding:12px 25px!important;border:1px solid #d9f7ff!important;border-radius:14px!important;
+  color:#123044!important;font-weight:900!important;letter-spacing:.025em!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.8)!important;
+  background:
+    linear-gradient(128deg,transparent 0 16%,rgba(255,255,255,.72) 16.5% 18%,transparent 18.5% 38%,rgba(255,255,255,.48) 38.5% 40%,transparent 40.5%),
+    linear-gradient(145deg,#ffffff 0%,#dffaff 17%,#8ed8ee 34%,#f8ffff 48%,#9bc9f5 63%,#e9fbff 79%,#74c4e4 100%)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.98),inset 0 -3px 5px rgba(35,103,151,.28),0 4px 0 #5599ba,0 7px 16px rgba(20,83,120,.28)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+#loadMarketplaceButton:before{
+  content:""!important;position:absolute!important;z-index:-1!important;inset:2px!important;
+  border-radius:10px!important;pointer-events:none!important;
+  background:linear-gradient(110deg,rgba(255,255,255,.72),transparent 32%,rgba(255,255,255,.2) 52%,transparent 72%,rgba(255,255,255,.55))!important;
+}
+#loadMarketplaceButton:after{
+  content:"✧"!important;position:absolute!important;right:10px!important;top:3px!important;
+  color:rgba(255,255,255,.98)!important;font-size:19px!important;line-height:1!important;
+  text-shadow:0 0 5px #fff,0 0 10px #8bdcf4!important;pointer-events:none!important;
+}
+#loadMarketplaceButton:hover:not(:disabled){
+  filter:brightness(1.06) saturate(1.08)!important;transform:translateY(-1px)!important;
+  box-shadow:inset 0 2px 2px #fff,0 5px 0 #5599ba,0 10px 20px rgba(20,83,120,.32)!important;
+}
+#loadMarketplaceButton:active:not(:disabled){
+  transform:translateY(2px)!important;box-shadow:inset 0 2px 4px rgba(35,103,151,.22),0 2px 0 #5599ba,0 4px 9px rgba(20,83,120,.22)!important;
+}
+#loadMarketplaceButton:focus-visible{outline:3px solid #245f85!important;outline-offset:3px!important}
+#loadMarketplaceButton:disabled{opacity:.72!important;cursor:wait!important}
+@media(max-width:600px){
+  #loadMarketplaceButton{min-height:46px!important;padding:11px 23px!important;font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #loadMarketplaceButton{transition:none!important}
+}
+</style>
+
 </body>
 </html>
