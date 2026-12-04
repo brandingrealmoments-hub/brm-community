@@ -5248,5 +5248,26 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 @media(prefers-reduced-motion:reduce){#loadMarketplaceButton{transition:none!important}}
 </style>
 
+<style id="brm-explore-button-readable-final">
+/* Strong, clear member-facing label; overrides earlier compact mobile rules. */
+.marketplace-paradise-card #loadMarketplaceButton,
+#loadMarketplaceButton{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:20px!important;font-weight:900!important;line-height:1.25!important;
+  letter-spacing:.02em!important;text-align:center!important;
+  text-shadow:0 2px 2px #350008,0 0 3px #350008!important;
+  white-space:nowrap!important;min-height:64px!important;
+  padding-left:62px!important;padding-right:62px!important;
+}
+@media(max-width:600px){
+  .marketplace-paradise-card #loadMarketplaceButton,
+  #loadMarketplaceButton{
+    font-size:18px!important;min-height:60px!important;
+    line-height:1.25!important;padding-left:54px!important;padding-right:54px!important;
+    max-width:calc(100% - 12px)!important;
+  }
+}
+</style>
 </body>
 </html>
