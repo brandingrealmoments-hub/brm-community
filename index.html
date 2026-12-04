@@ -1729,7 +1729,26 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 .marketplace-paradise-card>p.muted{font-weight:600!important}
 @media(prefers-reduced-motion:reduce){.marketplace-paradise-card .eyebrow,.marketplace-paradise-card h1,.marketplace-paradise-card>p.muted{animation:none!important;background-position:50% 50%!important}}
 
-</style><div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Your next favorite is waiting.</h1><p class="muted">Discover approved shop picks and make your BRM TOKEN rewards go further. Browse the community marketplace, find something you love, and enjoy a smoother checkout—your tokens are only deducted after Square confirms your payment.</p>
+</style>
+<style id="marketplace-shopping-categories">
+.marketplace-browse-tools{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;margin:10px 0!important}
+.marketplace-browse-tools input{flex:1 1 220px!important;min-width:0!important}
+#marketplaceProducts{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))!important;gap:14px!important}
+#marketplaceProducts .marketplace-grouped-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;padding:0!important;gap:0!important}
+.marketplace-group-image{width:100%;aspect-ratio:4/3;background:#f1f4f1;overflow:hidden}
+.marketplace-group-image .marketplace-product-image{display:block;width:100%;height:100%;object-fit:contain;background:#f7f8f5}
+.marketplace-grouped-card .marketplace-product-info{padding:11px!important;display:flex;flex-direction:column;gap:6px}
+.marketplace-category-label{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#39705b}
+.marketplace-grouped-card h3{font-size:15px!important;line-height:1.25!important;margin:0!important}
+.marketplace-variant-label{font-size:11px;font-weight:700;margin-top:4px}
+.marketplace-variant-select{width:100%;min-width:0;padding:9px;border:1px solid #bdcbc4;border-radius:9px;background:#fff;color:#17251e;font:inherit;font-size:12px}
+.marketplace-grouped-card .marketplace-price-details{display:grid;gap:5px;padding:8px;background:#f4f7f3;border-radius:9px}
+.marketplace-grouped-card .marketplace-price-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.3}
+.marketplace-grouped-card .marketplace-price-line strong{text-align:right}
+.marketplace-grouped-card .marketplace-choose-button{margin:0 11px 11px!important;width:calc(100% - 22px)!important;white-space:normal!important}
+@media(max-width:560px){#marketplaceProducts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.marketplace-grouped-card .marketplace-product-info{padding:8px!important}.marketplace-grouped-card h3{font-size:12px!important}.marketplace-grouped-card .marketplace-price-line{font-size:10px!important;flex-wrap:wrap}.marketplace-grouped-card .marketplace-choose-button{margin:0 8px 8px!important;width:calc(100% - 16px)!important;padding:7px 5px!important;font-size:10px!important}.marketplace-variant-select{font-size:10px;padding:7px}}
+</style>
+<div class="eyebrow">BRMMONEY MARKETPLACE</div><h1>Your next favorite is waiting.</h1><p class="muted">Discover approved shop picks and make your BRM TOKEN rewards go further. Browse the community marketplace, find something you love, and enjoy a smoother checkout—your tokens are only deducted after Square confirms your payment.</p>
 <button class="btn secondary" id="loadMarketplaceButton" type="button">✨ Explore the shop</button>
 <p id="marketplaceStatus" class="muted" aria-live="polite">Sign in to unlock the approved shop picks.</p>
 <div class="marketplace-browse-tools"><label class="sr-only" for="marketplaceProductSearch">Search approved products</label><input id="marketplaceProductSearch" type="search" placeholder="Search products, styles, sizes, or SKU…" autocomplete="off"><span id="marketplaceVisibleCount" aria-live="polite">Browse approved items</span></div><div id="marketplaceProducts"></div></div>
@@ -2701,94 +2720,134 @@ async function loadMarketplaceProducts() {
         showcaseTrack.textContent = "Approved products will appear here once Square product images are available.";
       }
     }
-    data.products.forEach(product => {
-      const card = document.createElement("article");
-      card.className = "product marketplace-product-card";
-      card.dataset.search = [product.item_name, product.variation_name, product.sku].filter(Boolean).join(" ").toLowerCase();
-      if (product.image_url) {
-        const image = document.createElement("img");
-        image.className = "marketplace-product-image";
-        image.src = product.image_url; image.alt = product.item_name || "Product image"; image.loading = "lazy";
-        card.appendChild(image);
-      } else {
-        const placeholder = document.createElement("div");
-        placeholder.className = "marketplace-product-image marketplace-product-no-image";
-        placeholder.textContent = "BRM";
-        placeholder.setAttribute("aria-label", "Product image unavailable");
-        card.appendChild(placeholder);
-      }
-      const info = document.createElement("div");
-      info.className = "marketplace-product-info";
-      const title = document.createElement("h3");
-      title.textContent = product.item_name || "Square product";
-      info.appendChild(title);
-      if (product.variation_name || product.sku) {
-        const variation = document.createElement("div");
-        variation.className = "marketplace-product-variation";
-        variation.textContent = [product.variation_name, product.sku ? "SKU " + product.sku : ""].filter(Boolean).join(" · ");
-        info.appendChild(variation);
-      }
-      const tag = document.createElement("span");
-      tag.className = "tag marketplace-approved-tag";
-      tag.textContent = "✓ Approved for token redemption";
-      info.appendChild(tag);
-      const squarePriceCents = Number(product.price_cents) || 0;
-      const tokenAmount = Number(product.brm_price) || 0;
-      const tokenValueCents = tokenAmount * 10;
-      const remainingCents = Math.max(0, squarePriceCents - tokenValueCents);
-      const details = document.createElement("div");
-      details.className = "marketplace-price-details";
-      const addPriceLine = (label, value, className) => {
-        const line = document.createElement("div");
-        line.className = "marketplace-price-line" + (className ? " " + className : "");
-        const name = document.createElement("span"); name.textContent = label;
-        const amount = document.createElement("strong"); amount.textContent = value;
-        line.append(name, amount); details.appendChild(line);
+    // Group Square variations into one shopper-friendly product card.
+    const categoryFor = (name) => {
+      const n = (name || "").toLowerCase();
+      if (/sandal|shoe|boot|sneaker|heel|slipper/.test(n)) return "Shoes";
+      if (/dress|top|shirt|bodysuit|cheongsam|costume|skirt|pants|jean|legging|jacket|coat|clothing|apparel/.test(n)) return "Clothing";
+      if (/bag|purse|wallet|crossbody|mask|harness|jewel|necklace|bracelet|earring|accessor/.test(n)) return "Accessories";
+      if (/pillow|tissue|candle|juicer|kitchen|bath|garden|home|decor|house/.test(n)) return "Home & Living";
+      if (/card game|game|book|chocolate|cafe|gift|sticker|toy|craft/.test(n)) return "Games, Gifts & Books";
+      return "Other Finds";
+    };
+    const grouped = new Map();
+    data.products.forEach(p => {
+      const key = (p.item_name || "Square product").trim().toLowerCase();
+      if (!grouped.has(key)) grouped.set(key, []);
+      const variants = grouped.get(key);
+      const signature = [p.variation_name || "Regular", p.sku || "", p.price_cents || "", p.brm_price || ""].join("|").toLowerCase();
+      if (!variants.some(v => [v.variation_name || "Regular", v.sku || "", v.price_cents || "", v.brm_price || ""].join("|").toLowerCase() === signature)) variants.push(p);
+    });
+    const products = Array.from(grouped.values()).map(variants => ({
+      name: variants[0].item_name || "Square product",
+      category: categoryFor(variants[0].item_name),
+      variants,
+      image_url: variants.find(v => v.image_url)?.image_url || ""
+    }));
+    const categories = ["All categories", ...Array.from(new Set(products.map(p => p.category))).sort()];
+    const tools = document.querySelector(".marketplace-browse-tools");
+    let categorySelect = document.getElementById("marketplaceCategoryFilter");
+    if (!categorySelect && tools) {
+      categorySelect = document.createElement("select");
+      categorySelect.id = "marketplaceCategoryFilter";
+      categorySelect.setAttribute("aria-label", "Filter products by category");
+      categorySelect.style.cssText = "min-width:155px;max-width:100%;padding:9px 11px;border:1px solid #b9c9c3;border-radius:10px;background:#fff;color:#18251f;font:inherit";
+      tools.insertBefore(categorySelect, tools.querySelector("#marketplaceVisibleCount"));
+    }
+    if (categorySelect) {
+      categorySelect.replaceChildren(...categories.map((c, i) => {
+        const o = document.createElement("option"); o.value = i ? c : ""; o.textContent = c; return o;
+      }));
+    }
+    const money = cents => "$" + (cents / 100).toFixed(2);
+    const renderPrice = (details, product) => {
+      const square = Number(product.price_cents) || 0;
+      const tokens = Number(product.brm_price) || 0;
+      const credit = tokens * 10;
+      const remaining = Math.max(0, square - credit);
+      details.replaceChildren();
+      const line = (label, value, cls) => {
+        const row = document.createElement("div"); row.className = "marketplace-price-line" + (cls ? " " + cls : "");
+        const a = document.createElement("span"); a.textContent = label;
+        const b = document.createElement("strong"); b.textContent = value;
+        row.append(a,b); details.appendChild(row);
       };
-      addPriceLine("Store price", "$" + (squarePriceCents / 100).toFixed(2), "marketplace-store-price");
-      addPriceLine("BRM TOKEN savings", tokenAmount.toLocaleString() + " tokens · $" + (tokenValueCents / 100).toFixed(2), "marketplace-token-savings");
-      addPriceLine("Item balance", "$" + (remainingCents / 100).toFixed(2), "marketplace-pay-price");
+      line("Square price", money(square), "marketplace-store-price");
+      line("BRM TOKEN savings", tokens.toLocaleString() + " tokens · " + money(credit), "marketplace-token-savings");
+      line("You pay before shipping & tax", money(remaining), "marketplace-pay-price");
+      return { square, tokens, credit, remaining };
+    };
+    products.forEach(group => {
+      const card = document.createElement("article");
+      card.className = "product marketplace-product-card marketplace-grouped-card";
+      card.dataset.search = [group.name, group.category, ...group.variants.flatMap(v => [v.variation_name, v.sku])].filter(Boolean).join(" ").toLowerCase();
+      const imageWrap = document.createElement("div"); imageWrap.className = "marketplace-group-image";
+      if (group.image_url) {
+        const image = document.createElement("img"); image.className = "marketplace-product-image";
+        image.src = group.image_url; image.alt = group.name; image.loading = "lazy"; imageWrap.appendChild(image);
+      } else {
+        const placeholder = document.createElement("div"); placeholder.className = "marketplace-product-image marketplace-product-no-image";
+        placeholder.textContent = "BRM"; placeholder.setAttribute("aria-label", "Product image unavailable"); imageWrap.appendChild(placeholder);
+      }
+      const info = document.createElement("div"); info.className = "marketplace-product-info";
+      const category = document.createElement("small"); category.className = "marketplace-category-label"; category.textContent = group.category;
+      const title = document.createElement("h3"); title.textContent = group.name;
+      const tag = document.createElement("span"); tag.className = "tag marketplace-approved-tag"; tag.textContent = "✓ Approved for BRM TOKEN redemption";
+      info.append(category,title,tag);
+      const variantLabel = document.createElement("label"); variantLabel.className = "marketplace-variant-label"; variantLabel.textContent = group.variants.length > 1 ? "Choose size, color or option" : "Available option";
+      const variantSelect = document.createElement("select"); variantSelect.className = "marketplace-variant-select";
+      variantSelect.setAttribute("aria-label", "Choose a variation for " + group.name);
+      group.variants.forEach((v,i) => {
+        const opt = document.createElement("option"); opt.value = String(i);
+        opt.textContent = [v.variation_name || "Regular", v.sku ? "SKU " + v.sku : ""].filter(Boolean).join(" · ");
+        variantSelect.appendChild(opt);
+      });
+      info.append(variantLabel,variantSelect);
+      const details = document.createElement("div"); details.className = "marketplace-price-details";
       info.appendChild(details);
-      const choose = document.createElement("button");
-      choose.className = "btn marketplace-choose-button";
-      choose.type = "button";
-      choose.textContent = "Choose this item";
-      choose.setAttribute("aria-label", "Choose " + (product.item_name || "this item") + (product.variation_name ? ", " + product.variation_name : ""));
+      let chosen = group.variants[0];
+      let price = renderPrice(details, chosen);
+      variantSelect.addEventListener("change", () => {
+        chosen = group.variants[Number(variantSelect.value)] || group.variants[0];
+        price = renderPrice(details, chosen);
+      });
+      const choose = document.createElement("button"); choose.className = "btn marketplace-choose-button";
+      choose.type = "button"; choose.textContent = "Choose this product";
       choose.addEventListener("click", () => {
-        selectedMarketplaceProduct = product;
+        selectedMarketplaceProduct = chosen;
         marketplacePreflightPassed = false;
         document.getElementById("startMarketplaceCheckoutButton").disabled = true;
         document.getElementById("marketplacePreflightMessage").textContent = "Run the no-charge checkout check for this product and shipping address before continuing.";
         document.getElementById("marketplaceOrderBreakdown").hidden = true;
         document.getElementById("selectedMarketplaceProduct").textContent =
-          (product.item_name || "Square product") +
-          (product.variation_name ? " · " + product.variation_name : "") +
-          (product.sku ? " · SKU " + product.sku : "") +
-          " · Store price $" + (squarePriceCents / 100).toFixed(2) +
-          " · BRM TOKEN savings " + tokenAmount.toLocaleString() + " tokens ($" + (tokenValueCents / 100).toFixed(2) + ")" +
-          " · Item balance $" + (remainingCents / 100).toFixed(2);
+          group.name + (chosen.variation_name ? " · " + chosen.variation_name : "") +
+          (chosen.sku ? " · SKU " + chosen.sku : "") +
+          " · Square price " + money(price.square) +
+          " · BRM TOKEN savings " + price.tokens.toLocaleString() + " tokens (" + money(price.credit) + ")" +
+          " · Item balance " + money(price.remaining);
         marketplaceAddressCard.hidden = false;
         marketplaceCheckoutMessage.textContent = "Enter your U.S. shipping address. Tax will be calculated on the full Square price before BRM TOKEN credits.";
         marketplaceAddressCard.scrollIntoView({ behavior: "smooth", block: "start" });
       });
-      card.append(info, choose);
+      card.append(imageWrap,info,choose);
       marketplaceProducts.appendChild(card);
     });
     const searchInput = document.getElementById("marketplaceProductSearch");
     const visibleCount = document.getElementById("marketplaceVisibleCount");
     const updateMarketplaceFilter = () => {
       const term = (searchInput?.value || "").trim().toLowerCase();
+      const category = categorySelect?.value || "";
       let visible = 0;
       marketplaceProducts.querySelectorAll(".marketplace-product-card").forEach(card => {
-        const match = !term || card.dataset.search.includes(term);
+        const match = (!term || card.dataset.search.includes(term)) &&
+          (!category || card.querySelector(".marketplace-category-label")?.textContent === category);
         card.hidden = !match;
         if (match) visible++;
       });
-      if (visibleCount) visibleCount.textContent = term
-        ? visible + " matching item" + (visible === 1 ? "" : "s") + " · " + data.products.length + " approved"
-        : "Showing all " + data.products.length + " approved items";
+      if (visibleCount) visibleCount.textContent = "Showing " + visible + " of " + products.length + " grouped products";
     };
     searchInput?.addEventListener("input", updateMarketplaceFilter);
+    categorySelect?.addEventListener("change", updateMarketplaceFilter);
     updateMarketplaceFilter();
   } catch (error) {
     marketplaceStatus.textContent = error?.message || "Could not load marketplace.";
