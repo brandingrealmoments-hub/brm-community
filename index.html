@@ -5200,44 +5200,62 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 
 
 <style id="brm-explore-diamond-button">
-/* Jewel-cut diamond finish for the Marketplace Explore the shop button only. */
+/* Elevated crystal-pendant treatment for the Marketplace Explore button only. */
 #loadMarketplaceButton{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  width:auto!important;max-width:100%!important;min-height:48px!important;
-  padding:12px 25px!important;border:1px solid #d9f7ff!important;border-radius:14px!important;
-  color:#123044!important;font-weight:900!important;letter-spacing:.025em!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.8)!important;
+  width:auto!important;max-width:100%!important;min-height:54px!important;
+  padding:13px 42px 13px 25px!important;border:1px solid #f4ffff!important;border-radius:17px!important;
+  color:#123044!important;font-weight:950!important;letter-spacing:.035em!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
   background:
-    linear-gradient(128deg,transparent 0 16%,rgba(255,255,255,.72) 16.5% 18%,transparent 18.5% 38%,rgba(255,255,255,.48) 38.5% 40%,transparent 40.5%),
-    linear-gradient(145deg,#ffffff 0%,#dffaff 17%,#8ed8ee 34%,#f8ffff 48%,#9bc9f5 63%,#e9fbff 79%,#74c4e4 100%)!important;
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.98),inset 0 -3px 5px rgba(35,103,151,.28),0 4px 0 #5599ba,0 7px 16px rgba(20,83,120,.28)!important;
-  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.45) 20%,transparent 48%),
+    linear-gradient(118deg,transparent 0 12%,rgba(255,255,255,.85) 13% 15%,transparent 16% 34%,rgba(255,255,255,.62) 35% 37%,transparent 38% 67%,rgba(255,255,255,.75) 68% 70%,transparent 71%),
+    linear-gradient(145deg,#ffffff 0%,#e8fdff 13%,#9cecff 27%,#faffff 42%,#83c7f2 58%,#f5ffff 73%,#a2e9fa 88%,#ffffff 100%)!important;
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,1),
+    inset 0 -4px 7px rgba(28,91,143,.32),
+    0 0 0 2px rgba(190,244,255,.72),
+    0 0 13px 4px rgba(142,226,255,.58),
+    0 5px 0 #5599ba,
+    0 10px 24px rgba(20,83,120,.38)!important;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
+  animation:brmPendantGlow 2.8s ease-in-out infinite!important;
 }
 #loadMarketplaceButton:before{
   content:""!important;position:absolute!important;z-index:-1!important;inset:2px!important;
-  border-radius:10px!important;pointer-events:none!important;
-  background:linear-gradient(110deg,rgba(255,255,255,.72),transparent 32%,rgba(255,255,255,.2) 52%,transparent 72%,rgba(255,255,255,.55))!important;
+  border-radius:13px!important;pointer-events:none!important;
+  background:
+    linear-gradient(112deg,rgba(255,255,255,.88),transparent 25%,rgba(255,255,255,.28) 48%,transparent 67%,rgba(255,255,255,.78)),
+    linear-gradient(35deg,transparent 42%,rgba(255,255,255,.38) 49%,transparent 56%)!important;
 }
 #loadMarketplaceButton:after{
-  content:"✧"!important;position:absolute!important;right:10px!important;top:3px!important;
-  color:rgba(255,255,255,.98)!important;font-size:19px!important;line-height:1!important;
-  text-shadow:0 0 5px #fff,0 0 10px #8bdcf4!important;pointer-events:none!important;
+  content:"◇ ✦"!important;position:absolute!important;right:10px!important;top:50%!important;
+  transform:translateY(-53%)!important;color:#ffffff!important;font-size:20px!important;
+  font-weight:900!important;letter-spacing:-4px!important;line-height:1!important;
+  -webkit-text-stroke:.45px #72b9df!important;
+  text-shadow:0 0 4px #fff,0 0 9px #62d9ff,0 0 16px #78cfff!important;
+  pointer-events:none!important;
 }
 #loadMarketplaceButton:hover:not(:disabled){
-  filter:brightness(1.06) saturate(1.08)!important;transform:translateY(-1px)!important;
-  box-shadow:inset 0 2px 2px #fff,0 5px 0 #5599ba,0 10px 20px rgba(20,83,120,.32)!important;
+  filter:brightness(1.12) saturate(1.18)!important;transform:translateY(-2px) scale(1.015)!important;
+  box-shadow:inset 0 2px 3px #fff,0 0 0 3px rgba(190,244,255,.85),0 0 20px 7px rgba(142,226,255,.72),0 6px 0 #5599ba,0 13px 27px rgba(20,83,120,.42)!important;
 }
 #loadMarketplaceButton:active:not(:disabled){
-  transform:translateY(2px)!important;box-shadow:inset 0 2px 4px rgba(35,103,151,.22),0 2px 0 #5599ba,0 4px 9px rgba(20,83,120,.22)!important;
+  transform:translateY(2px)!important;animation:none!important;
+  box-shadow:inset 0 2px 5px rgba(35,103,151,.24),0 0 0 1px rgba(190,244,255,.6),0 2px 0 #5599ba,0 5px 11px rgba(20,83,120,.25)!important;
 }
-#loadMarketplaceButton:focus-visible{outline:3px solid #245f85!important;outline-offset:3px!important}
-#loadMarketplaceButton:disabled{opacity:.72!important;cursor:wait!important}
+#loadMarketplaceButton:focus-visible{outline:3px solid #245f85!important;outline-offset:4px!important}
+#loadMarketplaceButton:disabled{opacity:.78!important;cursor:wait!important;animation:none!important}
+@keyframes brmPendantGlow{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 3px rgba(157,232,255,.45))}
+  50%{filter:brightness(1.09) drop-shadow(0 0 10px rgba(157,232,255,.88))}
+}
 @media(max-width:600px){
-  #loadMarketplaceButton{min-height:46px!important;padding:11px 23px!important;font-size:14px!important}
+  #loadMarketplaceButton{min-height:50px!important;padding:12px 39px 12px 22px!important;font-size:14px!important}
 }
 @media(prefers-reduced-motion:reduce){
-  #loadMarketplaceButton{transition:none!important}
+  #loadMarketplaceButton{transition:none!important;animation:none!important}
 }
 </style>
 
