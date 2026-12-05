@@ -74,6 +74,25 @@
     if (state.assets[0] && !assetSelect.value) assetSelect.value = state.assets[0].id;
   }
 
+  function renderReserveChart() {
+    const chart = $("brmLabReserveChart");
+    if (!chart) return;
+    const reserves = state.assets.filter((asset) => ["BRMI", "CRAI", "LSKI"].includes(asset.symbol));
+    const maxReserve = Math.max(1, ...reserves.map((asset) => Number(asset.reserve_brm || 0)));
+    chart.querySelectorAll("[data-chart-symbol]").forEach((group) => {
+      const asset = reserves.find((item) => item.symbol === group.dataset.chartSymbol);
+      const rect = group.querySelector("rect");
+      const value = group.querySelector(".brm-reserve-chart-value");
+      if (!rect || !value) return;
+      const reserve = Number(asset?.reserve_brm || 0);
+      const height = reserve > 0 ? Math.max(8, reserve / maxReserve * 110) : 0;
+      rect.setAttribute("y", String(155 - height));
+      rect.setAttribute("height", String(height));
+      value.textContent = asset ? fmt(reserve) + " BRM" : "Unavailable";
+      value.setAttribute("y", String(Math.max(20, 145 - height)));
+    });
+  }
+
   function renderPositions() {
     const box = $("brmLabHoldings");
     box.replaceChildren();
@@ -203,8 +222,9 @@
     if (statusPill) statusPill.textContent = state.enabled
       ? "LIVE BRM TRADING · PLATFORM RESERVE"
       : "LIVE TRADING OFF · RESERVE MARKETS";
-    $("brmLabReset").hidden = true;
+    if (resetButton) resetButton.hidden = true;
     $("brmLabBuy").disabled = !state.user || !state.enabled || state.busy || !state.assets.length;
+    renderReserveChart();
     renderPositions();
     renderOrders();
     renderQuote();
