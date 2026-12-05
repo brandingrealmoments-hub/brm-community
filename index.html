@@ -1273,6 +1273,17 @@ nav button[data-tab="sponsors"]:hover,nav button[data-tab="sponsors"]:focus-visi
 @media(prefers-reduced-motion:reduce){nav button[data-tab="sponsors"],nav button[data-tab="sponsors"]::after{animation:none!important}}
 </style>
 
+<style id="wallet-nav-shiny-lime">
+/* Give My wallet the same polished, animated CTA treatment in metallic lime green. */
+nav button[data-tab="wallet"]{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(120deg,#f7ffd8 0%,#d5f66c 22%,#83b51c 48%,#efffb0 72%,#a6d52c 100%)!important;color:#263500!important;border:1px solid #f4ffc9!important;font-weight:900!important;letter-spacing:.025em!important;box-shadow:0 4px 14px #a8d83277,0 0 0 1px #e7ff9c66!important;transform:translateY(-1px);animation:walletLimePulse 2.8s ease-in-out infinite}
+nav button[data-tab="wallet"]::before{content:"✦ ";}
+nav button[data-tab="wallet"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#ffffffdf 45%,transparent 70%);transform:translateX(-120%);animation:walletLimeShine 4.2s ease-in-out infinite;pointer-events:none}
+nav button[data-tab="wallet"]:hover,nav button[data-tab="wallet"]:focus-visible{filter:brightness(1.12)!important;transform:translateY(-2px) scale(1.04)!important;box-shadow:0 7px 22px #b9e84a99,0 0 0 2px #f4ffc9bb!important;outline:none}
+@keyframes walletLimePulse{0%,100%{box-shadow:0 4px 14px #a8d83277,0 0 0 1px #e7ff9c66}50%{box-shadow:0 6px 20px #b9e84a99,0 0 0 2px #f4ffc9bb}}
+@keyframes walletLimeShine{0%,20%,100%{transform:translateX(-120%)}48%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){nav button[data-tab="wallet"],nav button[data-tab="wallet"]::after{animation:none!important}}
+</style>
+
 <style id="member-welcome-strong-gold">
 #member .member-welcome-panel{background:linear-gradient(135deg,#b8860b 0%,#f5d76e 35%,#d4af37 68%,#aa7800 100%)!important;border:3px solid #ffe79a!important;box-shadow:0 0 28px rgba(212,175,55,.5),inset 0 0 18px rgba(255,245,190,.35)!important;color:#1b1303!important;}
 #member .member-welcome-caption{color:#1b1303!important;text-shadow:none!important;font-weight:900!important;}
