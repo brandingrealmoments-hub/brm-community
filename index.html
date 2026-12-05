@@ -2149,23 +2149,26 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 <section id="owner" class="panel">
   <div class="card" id="brmRealTradeFeeGate" style="margin:0 0 18px;border:1px solid #8a6a35;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
     <div class="eyebrow">BRMMONEY · OWNER ACCOUNTING</div>
-    <h2>Real BRM trade-fee ledger</h2>
-    <div class="activity"><span>Proposed member trade fee</span><strong>10%</strong></div>
-    <div class="activity"><span>Owner fee credits received</span><strong>Not activated</strong></div>
-    <p class="muted">The secure 10% BRM-only ledger is prepared in Supabase but remains locked. It is designed to move BRM between member accounts internally; it does not charge cards or create Square payments. Real member deductions and owner credits stay off until the transferable-credit rules, applicable compliance checks, and owner account authorization are confirmed.</p>
-    <p class="muted">When enabled after clearance, each trade will debit the sender, credit 90% to the recipient, and credit 10% to the configured Owner Zone account in one atomic transaction. Duplicate requests and insufficient balances are rejected. Existing Square product prices and checkout redemptions remain separate.</p>
-    <span class="tag">BACKEND PREPARED · TRADING DISABLED</span>
-    <div class="brm-owner-fee-report" id="brmOwnerFeeReport">
-      <div class="eyebrow">OWNER ZONE · FEE REPORT</div>
-      <h3>Member trade-fee report</h3>
-      <div class="brm-owner-report-grid">
-        <div><span>Fee rate</span><strong>10%</strong></div>
-        <div><span>Real trades recorded</span><strong>0 · Not active</strong></div>
-        <div><span>Owner fee credits</span><strong>0 BRM · Not active</strong></div>
-      </div>
-      <p class="muted">This report is a status panel, not a live transaction feed. The backend fee ledger remains disabled; no real owner fee credits have been collected. Once the model is cleared and activated, this panel can be connected to the authenticated Owner Zone ledger.</p>
-    </div>
+    <h2>Internal reserve market controls</h2>
+    <div class="activity"><span>Owner fee on completed reserve orders</span><strong>10% BRM</strong></div>
+    <div class="activity"><span>Trading status</span><strong id="ownerMarketTradingStatus">OFF · LOCKED</strong></div>
+    <p class="muted">BRMI, CRAI and LSKI are internal BRM-denominated market units. Every order trades against the BRMMONEY platform reserve, never another member. No cash, cards, Square checkout, external exchange, transfers or cash-out are involved.</p>
+    <p class="muted">When enabled by the verified Owner, the secure reserve order function applies the 10% fee atomically. This switch does not itself place an order or move BRM.</p>
+    <span class="tag" id="ownerMarketTradingTag">LIVE TRADING OFF · RESERVES FUNDED</span>
   </div>
+  <section class="card" id="ownerMarketTradingControls" style="margin:0 0 18px;border:1px solid #8a6a35;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
+    <div class="eyebrow">OWNER ZONE · MARKET LAB</div>
+    <h2>Reserve trading activation</h2>
+    <div class="activity"><span>BRMI reserve</span><strong>10 BRM</strong></div>
+    <div class="activity"><span>CRAI reserve</span><strong>10 BRM</strong></div>
+    <div class="activity"><span>LSKI reserve</span><strong>10 BRM</strong></div>
+    <div class="activity"><span>Owner fee</span><strong>10%</strong></div>
+    <p class="muted">Trading is OFF by default. Turning it ON will allow signed-in members to submit BRM-only orders against the platform reserve. It will not enable member-to-member transfers or card payments.</p>
+    <button class="btn" id="ownerMarketTradingToggleButton" type="button" data-enabled="false">Live trading is OFF</button>
+    <button class="btn secondary" id="ownerMarketTradingRefreshButton" type="button">Refresh trading status</button>
+    <p id="ownerMarketTradingMessage" class="muted" role="status" aria-live="polite">Live trading remains OFF. No member orders have been placed.</p>
+  </section>
+
   <button type="button" id="brmProductQuickJump" class="btn" aria-label="Jump directly to BRM TOKEN redemption product management" onclick="document.getElementById('brmRedemptionProductsHeading')?.scrollIntoView({behavior:'smooth',block:'start'});">⚡ Manage redemption products</button>
 
   <div class="card">
@@ -3815,6 +3818,8 @@ async function updateMemberStatus(user) {
         ownerTab.hidden = false;
         document.querySelector(".owner-assistant-portrait").hidden = false;
         setOwnerMarketplaceStatus(ownerData.marketplaceEnabled === true);
+        setOwnerMarketTradingStatus(ownerData.marketTradingEnabled === true, ownerData.marketFeePercent);
+        refreshOwnerMarketTradingStatus();
         loadOwnerWelcomeRewardCodeStatus();
       }
     } catch (error) {
@@ -4334,6 +4339,68 @@ cleanupApplyButton.addEventListener("click", async () => {
   if (!window.confirm("Cancel only the expired Square checkout links that passed the payment checks, then release their reserved BRM TOKEN credits?")) return;
   await runExpiredCheckoutCleanup(true);
 });
+
+// OWNER-ONLY INTERNAL RESERVE MARKET TRADING SWITCH
+function setOwnerMarketTradingStatus(enabled, feePercent = 10) {
+  const status = document.getElementById("ownerMarketTradingStatus");
+  const tag = document.getElementById("ownerMarketTradingTag");
+  const button = document.getElementById("ownerMarketTradingToggleButton");
+  if (status) status.textContent = enabled ? "ON · RESERVE ORDERS ENABLED" : "OFF · LOCKED";
+  if (tag) tag.textContent = enabled ? "LIVE RESERVE TRADING ON" : "LIVE TRADING OFF · RESERVES FUNDED";
+  if (button) {
+    button.dataset.enabled = enabled ? "true" : "false";
+    button.textContent = enabled ? "Turn live trading OFF" : "Turn live trading ON";
+    button.setAttribute("aria-pressed", enabled ? "true" : "false");
+  }
+  const message = document.getElementById("ownerMarketTradingMessage");
+  if (message && enabled) message.textContent = "Reserve trading is ON. All orders are BRM-only and execute against the BRMMONEY platform reserve. Owner fee: " + Number(feePercent || 10) + "%.";
+}
+async function refreshOwnerMarketTradingStatus() {
+  const message = document.getElementById("ownerMarketTradingMessage");
+  const button = document.getElementById("ownerMarketTradingRefreshButton");
+  if (button) button.disabled = true;
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("owner-status", { method: "GET" });
+    if (error) throw error;
+    if (!data?.isOwner) throw new Error("Verified Owner access is required.");
+    setOwnerMarketTradingStatus(data.marketTradingEnabled === true, data.marketFeePercent);
+    if (message) message.textContent = data.marketTradingEnabled
+      ? "Live reserve trading is ON. The Owner can turn it OFF at any time."
+      : (data.marketAssetsConfigured
+        ? "All three reserves are funded and configured. Live trading remains OFF until you deliberately turn it ON here."
+        : "Market reserves are not fully configured. Trading remains OFF.");
+  } catch (error) {
+    if (message) message.textContent = error?.message || "Could not verify market trading status. Trading remains locked.";
+    setOwnerMarketTradingStatus(false);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+document.getElementById("ownerMarketTradingToggleButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("ownerMarketTradingToggleButton");
+  const message = document.getElementById("ownerMarketTradingMessage");
+  const nextEnabled = button?.dataset.enabled !== "true";
+  const prompt = nextEnabled
+    ? "Turn ON live BRM reserve trading now? Signed-in members will be able to submit real BRM buy and sell orders against the platform reserve. The 10% Owner fee will apply. This can move member BRM when they submit an order."
+    : "Turn OFF live BRM reserve trading now? New orders will be blocked.";
+  if (!window.confirm(prompt)) return;
+  if (button) button.disabled = true;
+  if (message) message.textContent = "Saving Owner trading setting…";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("owner-market-trading-toggle", {
+      body: { enabled: nextEnabled }
+    });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || "Trading setting did not save.");
+    setOwnerMarketTradingStatus(data.enabled === true, data.fee_percent);
+    if (message) message.textContent = data.message || (data.enabled ? "Live reserve trading is ON." : "Live reserve trading is OFF.");
+  } catch (error) {
+    if (message) message.textContent = error?.message || "Could not update trading status.";
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+document.getElementById("ownerMarketTradingRefreshButton")?.addEventListener("click", refreshOwnerMarketTradingStatus);
 
 // OWNER MARKETPLACE SWITCH
 function setOwnerMarketplaceStatus(enabled) {
