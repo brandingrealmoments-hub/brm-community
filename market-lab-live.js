@@ -161,6 +161,30 @@
   }
 
   function render() {
+    const overline = root.querySelector(".brm-card-head .brm-overline");
+    if (overline) overline.textContent = "YOUR LIVE BRM WALLET BALANCE";
+    const positive = root.querySelector(".brm-positive");
+    if (positive) positive.textContent = "Authenticated wallet · platform reserve markets";
+    const marketHeading = root.querySelector(".brm-market-table")?.previousElementSibling?.querySelector("h3");
+    if (marketHeading) marketHeading.textContent = "BRMMONEY reserve markets";
+    const marketTag = root.querySelector(".brm-market-table")?.parentElement?.querySelector(".brm-muted-tag");
+    if (marketTag) marketTag.textContent = "Internal BRM units";
+    const marketDisclaimer = root.querySelector(".brm-market-disclaimer");
+    if (marketDisclaimer) marketDisclaimer.textContent = "These are internal BRM-denominated market units, not cryptocurrencies or external exchange assets. Starting unit price is set by BRMMONEY."; 
+    const orderOverline = root.querySelector(".brm-order-title .brm-overline");
+    if (orderOverline) orderOverline.textContent = "RESERVE ORDER TICKET";
+    const holdingsOverline = root.querySelector(".brm-holdings-card .brm-overline");
+    if (holdingsOverline) holdingsOverline.textContent = "YOUR LIVE POSITIONS";
+    const historyHeading = root.querySelector(".brm-order-history")?.previousElementSibling?.querySelector("h3");
+    if (historyHeading) historyHeading.textContent = "Recent completed reserve orders";
+    const historyOverline = root.querySelector(".brm-order-history")?.previousElementSibling?.querySelector(".brm-overline");
+    if (historyOverline) historyOverline.textContent = "YOUR ACTIVITY";
+    const amountLabel = root.querySelector("label[for=brmLabAmount]");
+    if (amountLabel) amountLabel.firstChild.textContent = $("brmLabBuyTab").classList.contains("active") ? "Buy amount " : "Units to sell ";
+    const feeTotalLabel = root.querySelector(".brm-fee-total span");
+    if (feeTotalLabel) feeTotalLabel.textContent = "Owner fee rate";
+    const safety = root.querySelector(".brm-market-safety");
+    if (safety) safety.innerHTML = "<strong>Market rules:</strong> Internal BRM units only. All completed orders trade against the BRMMONEY platform reserve, never another member. No cash, bank cards, Square payments, external exchange or cash-out is used. Trading stays OFF until the Owner enables it."; 
     $("brmLabPortfolioValue").textContent = fmt(state.balance) + " BRM";
     $("brmLabBalance").textContent = fmt(state.balance) + " BRM available";
     $("brmLabFeeTotal").textContent = "10% per completed order";
