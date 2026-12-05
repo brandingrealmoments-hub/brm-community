@@ -3315,11 +3315,14 @@ async function loadPetPhotoGallery() {
       const clock = left ? Math.floor(left / 3600000) + "h " + Math.floor((left % 3600000) / 60000) + "m remaining" : "";
       let headline = contest?.status === "active" && left > 0
         ? "Contest is live · " + clock
-        : contest?.status === "completed" ? "The latest 8-hour contest has ended." : "Waiting for the first paid entry.";
+        : contest?.status === "completed" ? "The latest 8-hour contest has ended." : "";
       if (contest?.status === "completed" && contest.prize_awarded) headline += " The winner was selected from the highest like count.";
       contestBox.innerHTML = "";
-      const title = document.createElement("strong");
-      title.textContent = headline;
+      if (headline) {
+        const title = document.createElement("strong");
+        title.textContent = headline;
+        contestBox.appendChild(title);
+      }
       const slots = document.createElement("p");
       slots.textContent = paidCount + " of 10 paid photo slots filled";
       const track = document.createElement("div");
