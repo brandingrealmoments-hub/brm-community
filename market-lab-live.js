@@ -161,6 +161,8 @@
   }
 
   function render() {
+    const pageIntro = root.querySelector(".brm-pro-topbar p");
+    if (pageIntro) pageIntro.textContent = "View your live wallet, platform reserve markets, positions and completed orders.";
     const overline = root.querySelector(".brm-card-head .brm-overline");
     if (overline) overline.textContent = "YOUR LIVE BRM WALLET BALANCE";
     const positive = root.querySelector(".brm-positive");
@@ -180,7 +182,11 @@
     const historyOverline = root.querySelector(".brm-order-history")?.previousElementSibling?.querySelector(".brm-overline");
     if (historyOverline) historyOverline.textContent = "YOUR ACTIVITY";
     const amountLabel = root.querySelector("label[for=brmLabAmount]");
-    if (amountLabel) amountLabel.firstChild.textContent = $("brmLabBuyTab").classList.contains("active") ? "Buy amount " : "Units to sell ";
+    if (amountLabel) {
+      amountLabel.firstChild.textContent = $("brmLabBuyTab").classList.contains("active") ? "Buy amount " : "Units to sell ";
+      const amountHint = amountLabel.querySelector("small");
+      if (amountHint) amountHint.textContent = $("brmLabBuyTab").classList.contains("active") ? "(BRM)" : "(internal units)";
+    }
     const feeTotalLabel = root.querySelector(".brm-fee-total span");
     if (feeTotalLabel) feeTotalLabel.textContent = "Owner fee rate";
     const safety = root.querySelector(".brm-market-safety");
