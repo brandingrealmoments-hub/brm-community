@@ -51,13 +51,13 @@
       );
       if (!asset) return;
       button.dataset.brmAsset = asset.id;
-      button.addEventListener("click", () => {
+      button.onclick = () => {
         assetSelect.value = asset.id;
         root.querySelectorAll("[data-brm-asset]").forEach((item) =>
           item.classList.toggle("selected", item === button)
         );
         renderQuote();
-      }, { once: true });
+      };
       const price = button.querySelector(".brm-market-price");
       const change = button.querySelector(".brm-market-change");
       if (price) {
