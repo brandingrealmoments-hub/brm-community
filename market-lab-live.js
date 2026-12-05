@@ -8,7 +8,7 @@
   const fmt = (n, digits = 0) => Number(n || 0).toLocaleString("en-US", {
     minimumFractionDigits: digits, maximumFractionDigits: digits
   });
-  const state = { user: null, assets: [], positions: [], orders: [], balance: 0, feePercent: 10, enabled: false, busy: false };
+  const state = { user: null, assets: [], positions: [], orders: [], history: [], balance: 0, feePercent: 10, enabled: false, busy: false };
 
   const message = $("brmLabMessage");
   const submit = $("brmLabBuy");
@@ -77,20 +77,50 @@
   function renderReserveChart() {
     const chart = $("brmLabReserveChart");
     if (!chart) return;
-    const reserves = state.assets.filter((asset) => ["BRMI", "CRAI", "LSKI"].includes(asset.symbol));
-    const maxReserve = Math.max(1, ...reserves.map((asset) => Number(asset.reserve_brm || 0)));
-    chart.querySelectorAll("[data-chart-symbol]").forEach((group) => {
-      const asset = reserves.find((item) => item.symbol === group.dataset.chartSymbol);
-      const rect = group.querySelector("rect");
-      const value = group.querySelector(".brm-reserve-chart-value");
-      if (!rect || !value) return;
-      const reserve = Number(asset?.reserve_brm || 0);
-      const height = reserve > 0 ? Math.max(8, reserve / maxReserve * 110) : 0;
-      rect.setAttribute("y", String(155 - height));
-      rect.setAttribute("height", String(height));
-      value.textContent = asset ? fmt(reserve) + " BRM" : "Unavailable";
-      value.setAttribute("y", String(Math.max(20, 145 - height)));
+    const history = state.history.slice().sort((a, b) => new Date(a.recorded_at) - new Date(b.recorded_at));
+    const symbols = ["BRMI", "CRAI", "LSKI"];
+    const values = history.map((row) => Number(row.reserve_brm || 0)).filter(Number.isFinite);
+    const note = $("brmLabChartNote");
+    const x0 = 72, x1 = 604, y0 = 34, y1 = 210;
+    const minTime = history.length ? new Date(history[0].recorded_at).getTime() : Date.now();
+    const maxTime = history.length ? new Date(history[history.length - 1].recorded_at).getTime() : minTime;
+    const minValue = values.length ? Math.min(...values) : 0;
+    const maxValue = values.length ? Math.max(...values) : 1;
+    const padding = Math.max((maxValue - minValue) * 0.18, maxValue * 0.015, 1);
+    const low = Math.max(0, minValue - padding);
+    const high = maxValue + padding;
+    const x = (time) => maxTime === minTime ? (x0 + x1) / 2 : x0 + (time - minTime) / (maxTime - minTime) * (x1 - x0);
+    const y = (value) => y1 - (value - low) / (high - low || 1) * (y1 - y0);
+    chart.querySelectorAll("#brmLabChartYAxis text").forEach((label, i) => {
+      const value = high - (high - low) * i / 4;
+      label.textContent = fmt(value);
     });
+    chart.querySelectorAll("[data-line-symbol]").forEach((path) => {
+      const rows = history.filter((row) => row.symbol === path.dataset.lineSymbol);
+      const points = rows.map((row) => [x(new Date(row.recorded_at).getTime()), y(Number(row.reserve_brm))]);
+      path.setAttribute("d", points.length > 1 ? points.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") : "");
+    });
+    const pointsGroup = $("brmLabChartPoints");
+    pointsGroup.replaceChildren();
+    symbols.forEach((symbol) => {
+      const rows = history.filter((row) => row.symbol === symbol);
+      if (!rows.length) return;
+      const row = rows[rows.length - 1];
+      const cx = x(new Date(row.recorded_at).getTime()), cy = y(Number(row.reserve_brm));
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("r", "4.5");
+      dot.setAttribute("fill", symbol === "BRMI" ? "#d7b56d" : symbol === "CRAI" ? "#79b9d2" : "#b69bdc");
+      pointsGroup.appendChild(dot);
+    });
+    const xLabels = $("brmLabChartXAxis");
+    const labels = xLabels.querySelectorAll("text");
+    if (history.length) {
+      labels[0].textContent = new Date(minTime).toLocaleDateString();
+      labels[1].textContent = new Date(maxTime).toLocaleString();
+    }
+    if (note) note.textContent = history.length <= 3
+      ? "Starting reserve snapshots are recorded. The lines will extend as completed reserve trades change actual balances. No estimated or invented prices are shown."
+      : "Each line plots recorded BRM reserve balances over time. New points are added automatically after completed reserve trades.";
   }
 
   function renderPositions() {
@@ -257,7 +287,8 @@
       client.from("brm_market_assets").select("id,symbol,name,price_brm,reserve_brm,reserve_units,enabled").eq("enabled", true).order("symbol"),
       client.from("brm_market_positions").select("asset_id,units,updated_at").eq("user_id", state.user.id),
       client.from("brm_market_orders").select("asset_id,side,gross_brm,owner_fee_brm,net_brm,units,price_brm,created_at").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(10),
-      client.from("brm_trade_settings").select("enabled,fee_percent").eq("id", 1).maybeSingle()
+      client.from("brm_trade_settings").select("enabled,fee_percent").eq("id", 1).maybeSingle(),
+      client.from("brm_market_reserve_history").select("symbol,reserve_brm,recorded_at").in("symbol", ["BRMI","CRAI","LSKI"]).order("recorded_at", { ascending: false }).limit(180)
     ]);
     const failed = results.find((result) => result.error);
     if (failed) {
@@ -273,6 +304,7 @@
     state.orders = results[3].data || [];
     state.enabled = results[4].data?.enabled === true;
     state.feePercent = Number(results[4].data?.fee_percent ?? 10);
+    state.history = (results[5].data || []).slice().reverse();
     renderAssets();
     render();
     setMessage(state.enabled
