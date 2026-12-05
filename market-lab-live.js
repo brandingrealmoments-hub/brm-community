@@ -98,7 +98,12 @@
     chart.querySelectorAll("[data-line-symbol]").forEach((path) => {
       const rows = history.filter((row) => row.symbol === path.dataset.lineSymbol);
       const points = rows.map((row) => [x(new Date(row.recorded_at).getTime()), y(Number(row.reserve_brm))]);
-      path.setAttribute("d", points.length > 1 ? points.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") : "");
+      const linePath = points.length > 1
+        ? points.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")
+        : points.length === 1
+          ? "M" + x0.toFixed(1) + "," + points[0][1].toFixed(1) + " L" + x1.toFixed(1) + "," + points[0][1].toFixed(1)
+          : "";
+      path.setAttribute("d", linePath);
     });
     const pointsGroup = $("brmLabChartPoints");
     pointsGroup.replaceChildren();
@@ -106,7 +111,7 @@
       const rows = history.filter((row) => row.symbol === symbol);
       if (!rows.length) return;
       const row = rows[rows.length - 1];
-      const cx = x(new Date(row.recorded_at).getTime()), cy = y(Number(row.reserve_brm));
+      const cx = rows.length === 1 ? x1 : x(new Date(row.recorded_at).getTime()), cy = y(Number(row.reserve_brm));
       const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("r", "4.5");
       dot.setAttribute("fill", symbol === "BRMI" ? "#d7b56d" : symbol === "CRAI" ? "#79b9d2" : "#b69bdc");
@@ -115,8 +120,9 @@
     const xLabels = $("brmLabChartXAxis");
     const labels = xLabels.querySelectorAll("text");
     if (history.length) {
-      labels[0].textContent = new Date(minTime).toLocaleDateString();
-      labels[1].textContent = new Date(maxTime).toLocaleString();
+      const hasMovement = history.some((row) => history.some((other) => other.symbol === row.symbol && other.reserve_brm !== row.reserve_brm));
+      labels[0].textContent = hasMovement ? new Date(minTime).toLocaleDateString() : "Starting reserve";
+      labels[1].textContent = hasMovement ? new Date(maxTime).toLocaleString() : "Current reserve";
     }
     if (note) note.textContent = history.length <= 3
       ? "Starting reserve snapshots are recorded. The lines will extend as completed reserve trades change actual balances. No estimated or invented prices are shown."
