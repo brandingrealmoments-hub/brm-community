@@ -2157,6 +2157,21 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
   </div>
 </section>
 <section id="owner" class="panel">
+  <nav id="brm-owner-quick-nav" aria-label="Owner Zone quick navigation">
+    <a href="#brmRealTradeFeeGate">Market status</a>
+    <a href="#ownerMarketTradingControls">Trading controls</a>
+    <a href="#amaraSimliSetup">Amara</a>
+    <a href="#amaraGrowth">Learning</a>
+    <a href="#ownerWelcomeRewardCode">Welcome code</a>
+    <a href="#ownerMarketplaceStatus">Marketplace</a>
+    <a href="#squareSandboxCheckButton">Square tests</a>
+    <a href="#syncSquareCatalogButton">Catalog</a>
+    <a href="#brmRedemptionProductsHeading">Redemption products</a>
+    <a href="#previewExpiredCheckoutCleanupButton">Checkout cleanup</a>
+    <a href="#loadCreditPurchaseReviewsButton">Credit reviews</a>
+    <a href="#loadCheckoutReservationsButton">Shipping & tax</a>
+    <a href="#rewardUserId">Issue reward</a>
+  </nav>
   <div class="card" id="brmRealTradeFeeGate" style="margin:0 0 18px;border:1px solid #8a6a35;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
     <div class="eyebrow">BRMMONEY · OWNER ACCOUNTING</div>
     <h2>Internal reserve market controls</h2>
@@ -5491,5 +5506,39 @@ html body #market button#loadMarketplaceButton {
     padding: 10px 7px !important;
     font-size: 15px !important;
   }
+}
+</style>
+
+<style id="brm-owner-black-compact-refresh">
+/* Owner Zone: true black panels, compact spacing, and fast section navigation. */
+#owner{background:#000!important;background-image:none!important;color:#f4eee3!important;padding:10px!important;border:1px solid #252525!important;border-radius:16px!important}
+#owner:before,#owner:after{display:none!important}
+#owner .card,#owner section.card,#owner .amara-simli-setup,#owner #amaraGrowth,
+#owner #brmRealTradeFeeGate,#owner #ownerMarketTradingControls{
+  background:#050505!important;background-image:none!important;color:#f4eee3!important;
+  border:1px solid #292929!important;box-shadow:none!important;border-radius:12px!important;
+}
+#owner .card{padding:15px!important;margin:0 0 10px!important}
+#owner h2{font-size:clamp(18px,2.4vw,23px)!important;margin:5px 0 9px!important}
+#owner h3{font-size:16px!important}
+#owner p{margin:7px 0!important;line-height:1.45!important}
+#owner .activity{padding:8px 0!important;gap:8px!important;border-color:#262626!important}
+#owner .eyebrow{font-size:9px!important;letter-spacing:.14em!important}
+#owner .btn{padding:10px 14px!important;margin:5px 5px 5px 0!important;border-radius:9px!important}
+#owner input,#owner select,#owner textarea{padding:10px!important;margin:4px 0 9px!important;background:#080808!important;color:#f4eee3!important;border:1px solid #383838!important}
+#owner label{margin-top:7px!important;font-size:13px!important}
+#owner .amara-neuro-visual{background:#050505!important;border-color:#303030!important}
+#owner .brain-category-legend>div,#owner .growth-stats>div{background:#080808!important;border-color:#303030!important}
+#brm-owner-quick-nav{position:sticky!important;top:58px!important;z-index:9!important;display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;padding:9px!important;margin:0 0 12px!important;background:#000!important;border:1px solid #292929!important;border-radius:11px!important;scrollbar-width:thin!important}
+#brm-owner-quick-nav a{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;padding:7px 10px!important;border:1px solid #343434!important;border-radius:8px!important;background:#090909!important;color:#e5c783!important;text-decoration:none!important;font-size:11px!important;font-weight:750!important;white-space:nowrap!important}
+#brm-owner-quick-nav a:focus-visible{outline:2px solid #e5c783!important;outline-offset:2px!important}
+#owner [id]{scroll-margin-top:125px!important}
+@media(max-width:600px){
+ #owner{padding:7px!important}
+ #owner .card{padding:12px!important;margin-bottom:8px!important}
+ #brm-owner-quick-nav{top:48px!important;gap:5px!important;padding:7px!important}
+ #brm-owner-quick-nav a{font-size:10px!important;padding:7px 9px!important}
+ #owner .activity{align-items:flex-start!important;font-size:12px!important}
+ #owner .activity strong{text-align:right!important}
 }
 </style>
