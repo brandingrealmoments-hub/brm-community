@@ -2506,7 +2506,7 @@ let selectedChartLine = -1;
 const chartDetails = document.createElement("div");
 chartDetails.id = "communityChartDetails";
 chartDetails.setAttribute("aria-live","polite");
-chartDetails.innerHTML = '<div class="chart-detail-head">Select a glowing data line or legend to inspect it</div><div class="chart-detail-content">Current totals are shown at the latest point. Earlier daily history is not available.</div>';
+chartDetails.innerHTML = '<div class="chart-detail-head">Select a glowing data line or legend to inspect it</div><div class="chart-detail-content">Current totals are shown at the latest point.</div>';
 canvas.insertAdjacentElement("afterend", chartDetails);
 canvas.style.cursor = "pointer";
 canvas.setAttribute("aria-label","Interactive community chart. Click a line or legend to view details.");
