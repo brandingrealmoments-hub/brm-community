@@ -79,54 +79,83 @@
     if (!chart) return;
     const history = state.history.slice().sort((a, b) => new Date(a.recorded_at) - new Date(b.recorded_at));
     const symbols = ["BRMI", "CRAI", "LSKI"];
-    const values = history.map((row) => Number(row.reserve_brm || 0)).filter(Number.isFinite);
-    const note = $("brmLabChartNote");
-    const x0 = 72, x1 = 604, y0 = 34, y1 = 210;
-    const minTime = history.length ? new Date(history[0].recorded_at).getTime() : Date.now();
-    const maxTime = history.length ? new Date(history[history.length - 1].recorded_at).getTime() : minTime;
+    const now = new Date();
+    const weekStart = new Date(now);
+    const day = (weekStart.getDay() + 6) % 7;
+    weekStart.setDate(weekStart.getDate() - day);
+    weekStart.setHours(0, 0, 0, 0);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+    const x0 = 72, x1 = 610, y0 = 34, y1 = 210;
+    const nowMs = now.getTime(), startMs = weekStart.getTime(), endMs = weekEnd.getTime();
+    const x = (time) => x0 + Math.max(0, Math.min(1, (time - startMs) / (endMs - startMs))) * (x1 - x0);
+    const series = symbols.map((symbol) => {
+      const rows = history.filter((row) => row.symbol === symbol && Number.isFinite(Number(row.reserve_brm)));
+      const prior = rows.filter((row) => new Date(row.recorded_at).getTime() < startMs).pop();
+      const currentWeek = rows.filter((row) => {
+        const t = new Date(row.recorded_at).getTime();
+        return t >= startMs && t <= nowMs;
+      });
+      const points = [];
+      if (prior) points.push({ time: startMs, value: Number(prior.reserve_brm) });
+      currentWeek.forEach((row) => points.push({ time: new Date(row.recorded_at).getTime(), value: Number(row.reserve_brm) }));
+      if (!points.length && rows.length) {
+        const first = rows.find((row) => new Date(row.recorded_at).getTime() <= nowMs) || rows[0];
+        points.push({ time: Math.max(startMs, new Date(first.recorded_at).getTime()), value: Number(first.reserve_brm) });
+      }
+      return { symbol, points };
+    });
+    const values = series.flatMap((item) => item.points.map((point) => point.value));
     const minValue = values.length ? Math.min(...values) : 0;
     const maxValue = values.length ? Math.max(...values) : 1;
     const padding = Math.max((maxValue - minValue) * 0.18, maxValue * 0.015, 1);
-    const low = Math.max(0, minValue - padding);
-    const high = maxValue + padding;
-    const x = (time) => maxTime === minTime ? (x0 + x1) / 2 : x0 + (time - minTime) / (maxTime - minTime) * (x1 - x0);
+    const low = Math.max(0, minValue - padding), high = maxValue + padding;
     const y = (value) => y1 - (value - low) / (high - low || 1) * (y1 - y0);
     chart.querySelectorAll("#brmLabChartYAxis text").forEach((label, i) => {
-      const value = high - (high - low) * i / 4;
-      label.textContent = fmt(value);
+      label.textContent = fmt(high - (high - low) * i / 4);
     });
     chart.querySelectorAll("[data-line-symbol]").forEach((path) => {
-      const rows = history.filter((row) => row.symbol === path.dataset.lineSymbol);
-      const points = rows.map((row) => [x(new Date(row.recorded_at).getTime()), y(Number(row.reserve_brm))]);
-      const linePath = points.length > 1
-        ? points.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")
-        : points.length === 1
-          ? "M" + x0.toFixed(1) + "," + points[0][1].toFixed(1) + " L" + x1.toFixed(1) + "," + points[0][1].toFixed(1)
-          : "";
-      path.setAttribute("d", linePath);
+      const item = series.find((entry) => entry.symbol === path.dataset.lineSymbol);
+      const pts = item ? item.points : [];
+      let d = "";
+      if (pts.length) {
+        d = "M" + x(pts[0].time).toFixed(1) + "," + y(pts[0].value).toFixed(1);
+        pts.slice(1).forEach((point) => {
+          const px = x(point.time).toFixed(1);
+          d += " H" + px + " V" + y(point.value).toFixed(1);
+        });
+        d += " H" + x(nowMs).toFixed(1);
+      }
+      path.setAttribute("d", d);
     });
     const pointsGroup = $("brmLabChartPoints");
     pointsGroup.replaceChildren();
-    symbols.forEach((symbol) => {
-      const rows = history.filter((row) => row.symbol === symbol);
-      if (!rows.length) return;
-      const row = rows[rows.length - 1];
-      const cx = rows.length === 1 ? x1 : x(new Date(row.recorded_at).getTime()), cy = y(Number(row.reserve_brm));
+    series.forEach((item) => {
+      if (!item.points.length) return;
+      const last = item.points[item.points.length - 1];
       const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("r", "4.5");
-      dot.setAttribute("fill", symbol === "BRMI" ? "#d7b56d" : symbol === "CRAI" ? "#79b9d2" : "#b69bdc");
+      dot.setAttribute("cx", x(nowMs)); dot.setAttribute("cy", y(last.value)); dot.setAttribute("r", "4.5");
+      dot.setAttribute("fill", item.symbol === "BRMI" ? "#d7b56d" : item.symbol === "CRAI" ? "#79b9d2" : "#b69bdc");
       pointsGroup.appendChild(dot);
     });
-    const xLabels = $("brmLabChartXAxis");
-    const labels = xLabels.querySelectorAll("text");
-    if (history.length) {
-      const hasMovement = history.some((row) => history.some((other) => other.symbol === row.symbol && other.reserve_brm !== row.reserve_brm));
-      labels[0].textContent = hasMovement ? new Date(minTime).toLocaleDateString() : "Starting reserve";
-      labels[1].textContent = hasMovement ? new Date(maxTime).toLocaleString() : "Current reserve";
+    const cursor = $("brmLabChartNow");
+    if (cursor) {
+      const cx = x(nowMs);
+      cursor.setAttribute("x1", cx); cursor.setAttribute("x2", cx);
+      cursor.setAttribute("y1", y0); cursor.setAttribute("y2", y1);
     }
-    if (note) note.textContent = history.length <= 3
-      ? "Starting reserve snapshots are recorded. The lines will extend as completed reserve trades change actual balances. No estimated or invented prices are shown."
-      : "Each line plots recorded BRM reserve balances over time. New points are added automatically after completed reserve trades.";
+    const labels = $("brmLabChartXAxis")?.querySelectorAll("text") || [];
+    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    labels.forEach((label, i) => {
+      if (i >= 7) return;
+      const tick = new Date(weekStart);
+      tick.setDate(tick.getDate() + i);
+      label.textContent = dayNames[i];
+      label.setAttribute("x", x(tick.getTime()));
+      label.setAttribute("text-anchor", i === 0 ? "start" : i === 6 ? "end" : "middle");
+    });
+    const note = $("brmLabChartNote");
+    if (note) note.textContent = "Live weekly timeline · Monday through Sunday, 24/7. The clock advances continuously; each line holds its latest verified reserve balance and steps up or down only when a real reserve update is recorded.";
   }
 
   function renderPositions() {
