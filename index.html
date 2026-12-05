@@ -1251,6 +1251,17 @@ nav button[data-tab="community"]:hover,nav button[data-tab="community"]:focus-vi
 @media(prefers-reduced-motion:reduce){nav button[data-tab="community"],nav button[data-tab="community"]::after{animation:none!important}}
 </style>
 
+<style id="leaderboards-nav-shiny-red">
+/* Give Climb The Leaderboards the same polished, animated CTA treatment in metallic red. */
+nav button[data-tab="earn"]{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(120deg,#ffe8e8 0%,#f49a9a 22%,#a91624 48%,#ffd0d0 72%,#c52a38 100%)!important;color:#39070d!important;border:1px solid #ffe4e4!important;font-weight:900!important;letter-spacing:.025em!important;box-shadow:0 4px 14px #d52d3d66,0 0 0 1px #ffc4c955!important;transform:translateY(-1px);animation:leaderRedPulse 2.8s ease-in-out infinite}
+nav button[data-tab="earn"]::before{content:"✦ ";}
+nav button[data-tab="earn"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#ffffffc9 45%,transparent 70%);transform:translateX(-120%);animation:leaderRedShine 4.2s ease-in-out infinite;pointer-events:none}
+nav button[data-tab="earn"]:hover,nav button[data-tab="earn"]:focus-visible{filter:brightness(1.12)!important;transform:translateY(-2px) scale(1.04)!important;box-shadow:0 7px 22px #e23a4c99,0 0 0 2px #ffe3e6aa!important;outline:none}
+@keyframes leaderRedPulse{0%,100%{box-shadow:0 4px 14px #d52d3d66,0 0 0 1px #ffc4c955}50%{box-shadow:0 6px 20px #e23a4c99,0 0 0 2px #ffe3e6aa}}
+@keyframes leaderRedShine{0%,20%,100%{transform:translateX(-120%)}48%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){nav button[data-tab="earn"],nav button[data-tab="earn"]::after{animation:none!important}}
+</style>
+
 <style id="member-welcome-strong-gold">
 #member .member-welcome-panel{background:linear-gradient(135deg,#b8860b 0%,#f5d76e 35%,#d4af37 68%,#aa7800 100%)!important;border:3px solid #ffe79a!important;box-shadow:0 0 28px rgba(212,175,55,.5),inset 0 0 18px rgba(255,245,190,.35)!important;color:#1b1303!important;}
 #member .member-welcome-caption{color:#1b1303!important;text-shadow:none!important;font-weight:900!important;}
