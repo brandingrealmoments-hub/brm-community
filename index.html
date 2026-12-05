@@ -1240,6 +1240,17 @@ nav button[data-tab="marketlab"]:hover,nav button[data-tab="marketlab"]:focus-vi
 @media(prefers-reduced-motion:reduce){nav button[data-tab="marketlab"],nav button[data-tab="marketlab"]::after{animation:none!important}}
 </style>
 
+<style id="community-nav-shiny-green">
+/* Give Community the same polished, animated CTA treatment in metallic green. */
+nav button[data-tab="community"]{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(120deg,#eaffea 0%,#8fe39a 22%,#16843b 48%,#c8ffd0 72%,#319b50 100%)!important;color:#092b14!important;border:1px solid #e2ffe7!important;font-weight:900!important;letter-spacing:.025em!important;box-shadow:0 4px 14px #35b85b66,0 0 0 1px #bfffc955!important;transform:translateY(-1px);animation:communityGreenPulse 2.8s ease-in-out infinite}
+nav button[data-tab="community"]::before{content:"✦ ";}
+nav button[data-tab="community"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#ffffffc9 45%,transparent 70%);transform:translateX(-120%);animation:communityGreenShine 4.2s ease-in-out infinite;pointer-events:none}
+nav button[data-tab="community"]:hover,nav button[data-tab="community"]:focus-visible{filter:brightness(1.12)!important;transform:translateY(-2px) scale(1.04)!important;box-shadow:0 7px 22px #35c65c99,0 0 0 2px #e3ffe8aa!important;outline:none}
+@keyframes communityGreenPulse{0%,100%{box-shadow:0 4px 14px #35b85b66,0 0 0 1px #bfffc955}50%{box-shadow:0 6px 20px #35c65c99,0 0 0 2px #e3ffe8aa}}
+@keyframes communityGreenShine{0%,20%,100%{transform:translateX(-120%)}48%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){nav button[data-tab="community"],nav button[data-tab="community"]::after{animation:none!important}}
+</style>
+
 <style id="member-welcome-strong-gold">
 #member .member-welcome-panel{background:linear-gradient(135deg,#b8860b 0%,#f5d76e 35%,#d4af37 68%,#aa7800 100%)!important;border:3px solid #ffe79a!important;box-shadow:0 0 28px rgba(212,175,55,.5),inset 0 0 18px rgba(255,245,190,.35)!important;color:#1b1303!important;}
 #member .member-welcome-caption{color:#1b1303!important;text-shadow:none!important;font-weight:900!important;}
