@@ -399,6 +399,23 @@
   if (resetButton) resetButton.hidden = true;
   root.querySelectorAll(".brm-chart-range button").forEach((button) => button.disabled = true);
 
+  // Keep the weekly time cursor moving and refresh verified reserve snapshots.
+  window.setInterval(() => {
+    renderReserveChart();
+  }, 30000);
+  window.setInterval(async () => {
+    if (!state.user) return;
+    const { data, error } = await client.from("brm_market_reserve_history")
+      .select("symbol,reserve_brm,recorded_at")
+      .in("symbol", ["BRMI", "CRAI", "LSKI"])
+      .order("recorded_at", { ascending: false })
+      .limit(180);
+    if (!error) {
+      state.history = (data || []).slice().reverse();
+      renderReserveChart();
+    }
+  }, 60000);
+
   client.auth.onAuthStateChange(() => {
     Promise.resolve().then(refresh);
   });
