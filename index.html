@@ -2341,7 +2341,41 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <a href="#loadCheckoutReservationsButton">Shipping & tax</a>
     <a href="#rewardUserId">Issue reward</a>
     <a href="#brmOwnerAnalytics">Community snapshot</a>
+    <a href="#brmOwnerTreasureMap">Weekly treasure map</a>
   </nav>
+  <section class="card" id="brmOwnerTreasureMap" style="margin:0 0 14px;padding:14px;border:1px solid #d2a14a;border-radius:15px;background:linear-gradient(145deg,#21190d,#090909);color:#f4eee3">
+    <div class="eyebrow">OWNER ONLY · WEEKLY SCAVENGER HUNT</div>
+    <h2 style="margin:4px 0 5px">Your exact treasure object locations</h2>
+    <p class="muted" style="margin:0 0 10px">These are the four live placement points members search each week. The placements stay fixed unless you change the website code, so this map tells you exactly where to look.</p>
+    <p style="margin:0 0 12px;font-size:.82rem;color:#e7c987">Current hunt week (UTC): <strong id="brmOwnerTreasureWeek">Loading…</strong></p>
+    <div class="brm-owner-treasure-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px">
+      <div style="padding:11px;border:1px solid #72572c;border-radius:11px;background:#100e0a">
+        <div style="font-size:1.5rem">🗝️ <strong style="font-size:.95rem">Golden Key</strong></div>
+        <p style="margin:5px 0;font-size:.82rem">Member Sign In → large blue futuristic welcome banner at the top of the page.</p>
+        <code style="font-size:.68rem;color:#e7c987">#member .member-welcome-visual</code>
+        <button class="btn secondary" type="button" data-owner-treasure-tab="member" style="margin-top:8px">Open Member Sign In</button>
+      </div>
+      <div style="padding:11px;border:1px solid #72572c;border-radius:11px;background:#100e0a">
+        <div style="font-size:1.5rem">💎 <strong style="font-size:.95rem">Diamond</strong></div>
+        <p style="margin:5px 0;font-size:.82rem">Marketplace → main Marketplace Paradise introduction/banner card near the top.</p>
+        <code style="font-size:.68rem;color:#e7c987">#market .marketplace-paradise-card</code>
+        <button class="btn secondary" type="button" data-owner-treasure-tab="market" style="margin-top:8px">Open Marketplace</button>
+      </div>
+      <div style="padding:11px;border:1px solid #72572c;border-radius:11px;background:#100e0a">
+        <div style="font-size:1.5rem">⭐ <strong style="font-size:.95rem">Golden Star</strong></div>
+        <p style="margin:5px 0;font-size:.82rem">Community → first wide photo banner at the very top, captioned “Community events and connections”.</p>
+        <code style="font-size:.68rem;color:#e7c987">#community .category-visual:first-child</code>
+        <button class="btn secondary" type="button" data-owner-treasure-tab="community" style="margin-top:8px">Open Community</button>
+      </div>
+      <div style="padding:11px;border:1px solid #72572c;border-radius:11px;background:#100e0a">
+        <div style="font-size:1.5rem">🪙 <strong style="font-size:.95rem">BRM Coin</strong></div>
+        <p style="margin:5px 0;font-size:.82rem">Wallet → large main wallet introduction/hero card at the top of the Wallet page.</p>
+        <code style="font-size:.68rem;color:#e7c987">#wallet &gt; .hero</code>
+        <button class="btn secondary" type="button" data-owner-treasure-tab="wallet" style="margin-top:8px">Open Wallet</button>
+      </div>
+    </div>
+    <p style="margin:11px 0 0;font-size:.76rem;color:#bcae92">Member discovery is saved to their account. You can use this owner map to check every hiding spot; members do not see this owner-only map.</p>
+  </section>
   <section class="card" id="brmOwnerAnalytics" style="margin:0 0 14px;padding:12px 14px;border:1px solid #a98242;border-radius:14px;background:linear-gradient(145deg,#17130d,#080909);color:#f4eee3">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><div class="eyebrow">OWNER ZONE · LIVE BUSINESS SNAPSHOT</div><h2 style="margin:3px 0;font-size:1.12rem">Community & sales overview</h2></div>
@@ -3774,6 +3808,14 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session)loadBrmTreas
 
 document.querySelectorAll("[data-adventure-task]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.adventureTask;let a="ready";if(t==="trivia_daily")a=document.getElementById("brmAdventureTriviaAnswer")?.value||"";if(t==="brain_riddle")a=document.getElementById("brmAdventureRiddleAnswer")?.value||"";claimBrmAdventureTask(t,a.trim());}));
 document.querySelectorAll("[data-adventure-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.adventureTab)));
+
+function updateBrmOwnerTreasureWeek(){
+ const el=document.getElementById("brmOwnerTreasureWeek");if(!el)return;
+ const now=new Date(),utcDay=(now.getUTCDay()+6)%7,weekStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-utcDay));
+ el.textContent=weekStart.toISOString().slice(0,10)+" through "+new Date(weekStart.getTime()+6*86400000).toISOString().slice(0,10);
+}
+document.querySelectorAll("[data-owner-treasure-tab]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.ownerTreasureTab)));
+updateBrmOwnerTreasureWeek();
 
 function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='market'){loadMarketplaceProducts();loadPetPhotoWinnerSpotlight();}if(id==='adventure'){loadBrmAdventureStatus();loadBrmTreasureHuntStatus();}if(id==='community'){loadCommunityStats();loadPetPhotoGallery();}if(id==='leaderboard'||id==='earn')loadPetPhotoWinnerSpotlight();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
