@@ -2176,6 +2176,14 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       Your account will be protected by Supabase authentication.
     </p>
     <p id="memberStatus" class="muted">You are not signed in.</p>
+    <div class="card" id="brmPushMemberCard" style="margin-top:16px;border:1px solid #d7b56d;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
+      <div class="eyebrow">BRMMONEY COMMUNITY ALERTS</div>
+      <h2 style="margin:8px 0">Phone & computer notifications</h2>
+      <p class="muted">Turn on push notifications for community announcements, member rewards and important BRMMONEY updates. Your browser will ask for permission first.</p>
+      <button class="btn" id="brmEnablePushButton" type="button">Turn on notifications</button>
+      <button class="btn secondary" id="brmDisablePushButton" type="button" hidden>Turn off on this device</button>
+      <p id="brmPushMemberStatus" class="muted" role="status" aria-live="polite">Sign in to connect this device to your BRMMONEY account.</p>
+    </div>
   </div>
 </section>
 
@@ -2265,6 +2273,17 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <a href="#loadCheckoutReservationsButton">Shipping & tax</a>
     <a href="#rewardUserId">Issue reward</a>
   </nav>
+  <section class="card" id="brmPushOwnerCard" style="margin:0 0 18px;border:1px solid #d7b56d;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
+    <div class="eyebrow">OWNER ZONE · COMMUNITY ALERTS</div>
+    <h2>Send a push notification</h2>
+    <p class="muted">Send an announcement to members who have enabled notifications on their devices.</p>
+    <label for="brmPushTitle">Notification title</label>
+    <input id="brmPushTitle" type="text" maxlength="90" placeholder="BRMMONEY Community update">
+    <label for="brmPushMessage">Message</label>
+    <textarea id="brmPushMessage" maxlength="220" rows="3" placeholder="Write your community announcement"></textarea>
+    <button class="btn" id="brmSendPushButton" type="button">Send to subscribed members</button>
+    <p id="brmPushOwnerStatus" class="muted" role="status" aria-live="polite">Only the verified owner can send community notifications.</p>
+  </section>
   <div class="card" id="brmRealTradeFeeGate" style="margin:0 0 18px;border:1px solid #8a6a35;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
     <div class="eyebrow">BRMMONEY · OWNER ACCOUNTING</div>
     <h2>Internal reserve market controls</h2>
@@ -5569,6 +5588,136 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 })();
 </script>
 
+<script>
+(function(){
+  const publicKey = "BGBmRqpw5szEDGRGUl7z29OR-Copv9Zo6dsitQKEroWx0jcMX9usHPpex_H61bP1kzmsZp9MlEH7JihpFsjGK8A";
+  const memberCard = document.getElementById("brmPushMemberCard");
+  const enableButton = document.getElementById("brmEnablePushButton");
+  const disableButton = document.getElementById("brmDisablePushButton");
+  const memberStatus = document.getElementById("brmPushMemberStatus");
+  const ownerButton = document.getElementById("brmSendPushButton");
+  const ownerStatus = document.getElementById("brmPushOwnerStatus");
+  let signedInUser = null;
+
+  function decodeKey(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+  }
+
+  async function getRegistration() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      throw new Error("This browser does not support web push notifications.");
+    }
+    return await navigator.serviceWorker.register("/brm-community/sw.js", { scope: "/brm-community/" });
+  }
+
+  async function refreshMemberControls(user) {
+    signedInUser = user || null;
+    if (!memberCard) return;
+    if (!user) {
+      enableButton.disabled = true;
+      disableButton.hidden = true;
+      memberStatus.textContent = "Sign in to connect this device to your BRMMONEY account.";
+      return;
+    }
+    enableButton.disabled = false;
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      memberStatus.textContent = "Push notifications are not supported by this browser. Try Chrome or Edge.";
+      enableButton.disabled = true;
+      return;
+    }
+    if (Notification.permission === "denied") {
+      memberStatus.textContent = "Notifications are blocked in this browser. Change the site permission in your browser settings to turn them on.";
+      disableButton.hidden = true;
+      return;
+    }
+    try {
+      const registration = await getRegistration();
+      const existing = await registration.pushManager.getSubscription();
+      disableButton.hidden = !existing;
+      memberStatus.textContent = existing
+        ? "This device has a notification subscription. Tap Turn on to reconnect it to your account."
+        : "Notifications are off on this device. Tap Turn on notifications when ready.";
+    } catch (error) {
+      memberStatus.textContent = error.message || "This device could not be prepared for notifications.";
+    }
+  }
+
+  enableButton?.addEventListener("click", async () => {
+    if (!signedInUser) { memberStatus.textContent = "Please sign in first."; return; }
+    if (!window.isSecureContext) { memberStatus.textContent = "Open BRMMONEY using its secure HTTPS website address."; return; }
+    enableButton.disabled = true;
+    memberStatus.textContent = "Connecting this device to BRMMONEY notifications...";
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("Notification permission was not granted.");
+      const registration = await getRegistration();
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeKey(publicKey)
+        });
+      }
+      const { data, error } = await supabaseClient.functions.invoke("brm-push", {
+        body: { action: "subscribe", subscription: subscription.toJSON() }
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "The subscription could not be saved.");
+      memberStatus.textContent = "Notifications are on for this device. You can turn them off here at any time.";
+      disableButton.hidden = false;
+    } catch (error) {
+      memberStatus.textContent = error.message || "Could not enable notifications. Please try again.";
+    } finally {
+      enableButton.disabled = false;
+    }
+  });
+
+  disableButton?.addEventListener("click", async () => {
+    try {
+      const registration = await getRegistration();
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const endpoint = subscription.endpoint;
+        const { error } = await supabaseClient.functions.invoke("brm-push", {
+          body: { action: "unsubscribe", endpoint }
+        });
+        if (error) throw error;
+        await subscription.unsubscribe();
+      }
+      disableButton.hidden = true;
+      memberStatus.textContent = "Notifications are turned off on this device.";
+    } catch (error) {
+      memberStatus.textContent = error.message || "Could not turn off notifications.";
+    }
+  });
+
+  ownerButton?.addEventListener("click", async () => {
+    const title = document.getElementById("brmPushTitle").value.trim();
+    const message = document.getElementById("brmPushMessage").value.trim();
+    if (!title || !message) { ownerStatus.textContent = "Enter a title and message first."; return; }
+    ownerButton.disabled = true;
+    ownerStatus.textContent = "Sending your announcement to subscribed devices...";
+    try {
+      const { data, error } = await supabaseClient.functions.invoke("brm-push", {
+        body: { action: "broadcast", title, message, url: "/brm-community/" }
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Notification sending failed.");
+      ownerStatus.textContent = "Notification sent to " + data.sent + " device(s). " + data.removed + " expired subscription(s) cleaned up.";
+      document.getElementById("brmPushMessage").value = "";
+    } catch (error) {
+      ownerStatus.textContent = error.message || "Could not send notifications.";
+    } finally {
+      ownerButton.disabled = false;
+    }
+  });
+
+  supabaseClient.auth.getSession().then(({data}) => refreshMemberControls(data.session?.user || null));
+  supabaseClient.auth.onAuthStateChange((_event, session) => refreshMemberControls(session?.user || null));
+})();
+</script>
 </body>
 </html>
 
