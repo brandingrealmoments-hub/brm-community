@@ -1655,6 +1655,45 @@ nav button[data-tab="member"]:hover,nav button[data-tab="member"]:focus-visible{
 @media(max-width:600px){.brm-adventure-hero{padding:21px;border-radius:18px}.brm-adventure-grid{grid-template-columns:1fr;gap:11px}.brm-adventure-card{padding:17px}.brm-adventure-progress>div:first-child{align-items:flex-start}.brm-adventure-intro{margin-top:22px}.brm-adventure-limit{font-size:.72rem}#brmMainNavigation button[data-tab="adventure"]{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#brmMainNavigation button[data-tab="adventure"],#brmMainNavigation button[data-tab="adventure"]::after{animation:none!important}.brm-adventure-progress-track span{transition:none}}
 </style>
+
+<style id="brm-owner-compact-layout">
+/* Compact Owner Zone: preserve every control while reducing wasted space. */
+#owner { padding: 10px !important; }
+#brm-owner-quick-nav {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+  margin:0 0 10px; padding:8px;
+  border:1px solid rgba(215,181,109,.35); border-radius:12px;
+  background:rgba(12,12,12,.72);
+}
+#brm-owner-quick-nav a {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:5px 8px; border:1px solid rgba(215,181,109,.38);
+  border-radius:999px; font-size:.72rem; line-height:1.2;
+  text-decoration:none; white-space:nowrap;
+}
+#owner > .card, #owner > section.card, #owner > div.card {
+  margin:0 0 8px !important; padding:10px !important;
+  border-radius:12px;
+}
+#owner h2 { margin-top:3px; margin-bottom:7px; font-size:1.05rem; }
+#owner h3 { margin-top:5px; margin-bottom:5px; font-size:.94rem; }
+#owner p { margin-top:5px; margin-bottom:7px; line-height:1.38; }
+#owner .activity { padding:6px 8px; margin:4px 0; }
+#owner label { margin-top:6px; margin-bottom:3px; }
+#owner input, #owner select, #owner textarea { margin-top:3px; margin-bottom:6px; }
+#owner button.btn { margin-top:4px; margin-bottom:4px; }
+#owner .brm-owner-analytics-grid,
+#owner .brm-owner-treasure-grid { gap:7px !important; }
+@media (max-width:600px) {
+  #owner { padding:7px !important; }
+  #brm-owner-quick-nav { gap:4px; padding:6px; }
+  #brm-owner-quick-nav a { padding:5px 7px; font-size:.68rem; }
+  #owner > .card, #owner > section.card, #owner > div.card {
+    padding:8px !important; margin-bottom:7px !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
