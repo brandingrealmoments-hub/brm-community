@@ -5807,7 +5807,7 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
       visitorId = crypto.randomUUID();
       localStorage.setItem("brm_analytics_visitor_id", visitorId);
     }
-    const pagePath = location.pathname + location.search;
+    const pagePath = location.pathname;
     const track = async (identifyOnly) => {
       try {
         const { error } = await supabaseClient.functions.invoke("brm-visitor-track", {
@@ -5816,10 +5816,10 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
         if (error) console.warn("BRMMONEY visitor count could not be recorded.");
       } catch (_) {}
     };
-    track(false);
+    const initialTrack = track(false);
     if (typeof supabaseClient !== "undefined" && supabaseClient.auth) {
       supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) track(true);
+        if (session?.user && event === "SIGNED_IN") initialTrack.then(() => track(true));
       });
     }
   } catch (_) {}
