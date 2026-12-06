@@ -2285,30 +2285,14 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       <button class="btn secondary" id="brmOwnerAnalyticsRefresh" type="button" style="padding:7px 11px;font-size:.82rem">↻ Refresh</button>
     </div>
     <div class="brm-owner-analytics-grid">
-      <div><span>Total members</span><strong id="brmAnalyticsMembers">—</strong><small id="brmAnalyticsNewMembers">New today: —</small></div>
-      <div><span>Paid credit purchases</span><strong id="brmAnalyticsPurchases">—</strong><small id="brmAnalyticsPurchaseRevenue">Confirmed sales: —</small></div>
-      <div><span>BRM credits issued</span><strong id="brmAnalyticsCredits">—</strong><small>Confirmed purchases + approved rewards</small></div>
-      <div><span>Marketplace orders</span><strong id="brmAnalyticsOrders">—</strong><small id="brmAnalyticsMarketplaceRevenue">Completed orders only</small></div>
-      <div><span>Unique visitors</span><strong id="brmAnalyticsVisitors">—</strong><small id="brmAnalyticsVisitorTrend">Today: — · 7 days: —</small></div>
-      <div><span>Visitors not signed up</span><strong id="brmAnalyticsNotSignedUp">—</strong><small>Unique browsers with no linked signup</small></div>
+      <div class="brm-analytics-tile"><span>Total members</span><strong id="brmAnalyticsMembers">—</strong><small id="brmAnalyticsNewMembers">New today: —</small><details class="brm-analytics-detail"><summary>More</summary><div><span>New members · 7 days</span><strong id="brmAnalyticsNew7">—</strong></div></details></div>
+      <div class="brm-analytics-tile"><span>Paid credit purchases</span><strong id="brmAnalyticsPurchases">—</strong><small id="brmAnalyticsPurchaseRevenue">Confirmed sales: —</small><details class="brm-analytics-detail"><summary>More</summary><div><span>Awaiting payment</span><strong id="brmAnalyticsPending">—</strong></div><div><span>Needs manual review</span><strong id="brmAnalyticsReview">—</strong></div></details></div>
+      <div class="brm-analytics-tile"><span>BRM credits issued</span><strong id="brmAnalyticsCredits">—</strong><small>Confirmed purchases + approved rewards</small><details class="brm-analytics-detail"><summary>More</summary><div><span>BRM held in member wallets</span><strong id="brmAnalyticsWallets">—</strong></div><div><span>Completed activities · 30 days</span><strong id="brmAnalyticsActivities">—</strong></div></details></div>
+      <div class="brm-analytics-tile"><span>Marketplace orders</span><strong id="brmAnalyticsOrders">—</strong><small id="brmAnalyticsMarketplaceRevenue">Completed orders only</small><details class="brm-analytics-detail"><summary>More</summary><div><span>Qualified referrals</span><strong id="brmAnalyticsReferrals">—</strong></div><div><span>Donations received</span><strong id="brmAnalyticsDonations">—</strong></div><div><span>Active supporters</span><strong id="brmAnalyticsSupporters">—</strong></div></details></div>
+      <div class="brm-analytics-tile"><span>Unique visitors</span><strong id="brmAnalyticsVisitors">—</strong><small id="brmAnalyticsVisitorTrend">Today: — · 7 days: —</small><details class="brm-analytics-detail"><summary>More</summary><div><span>Page views today</span><strong id="brmAnalyticsPageViewsToday">—</strong></div><div><span>All-time page views</span><strong id="brmAnalyticsPageViewsAll">—</strong></div></details></div>
+      <div class="brm-analytics-tile"><span>Visitors not signed up</span><strong id="brmAnalyticsNotSignedUp">—</strong><small>Unique browsers with no linked signup</small><details class="brm-analytics-detail"><summary>More</summary><div><span>Devices subscribed to notifications</span><strong id="brmAnalyticsPush">—</strong></div></details></div>
     </div>
-    <p style="margin:7px 0 0;color:#b9ad99;font-size:.68rem">Anonymous browser counts only. No visitor names, email addresses, or IP addresses are collected.</p>
-    <details style="margin-top:9px;border-top:1px solid #66502f;padding-top:8px">
-      <summary style="cursor:pointer;color:#e6c16e;font-weight:800;font-size:.88rem">More community numbers</summary>
-      <div class="brm-owner-analytics-more">
-        <div><span>New members · 7 days</span><strong id="brmAnalyticsNew7">—</strong></div>
-        <div><span>Credit purchases awaiting payment</span><strong id="brmAnalyticsPending">—</strong></div>
-        <div><span>Purchases needing review</span><strong id="brmAnalyticsReview">—</strong></div>
-        <div><span>Qualified referrals</span><strong id="brmAnalyticsReferrals">—</strong></div>
-        <div><span>Completed activities · 30 days</span><strong id="brmAnalyticsActivities">—</strong></div>
-        <div><span>Donations received</span><strong id="brmAnalyticsDonations">—</strong></div>
-        <div><span>Active supporters</span><strong id="brmAnalyticsSupporters">—</strong></div>
-        <div><span>BRM credits in member wallets</span><strong id="brmAnalyticsWallets">—</strong></div>
-        <div><span>Devices subscribed to notifications</span><strong id="brmAnalyticsPush">—</strong></div>
-        <div><span>Page views today</span><strong id="brmAnalyticsPageViewsToday">—</strong></div>
-        <div><span>All-time page views</span><strong id="brmAnalyticsPageViewsAll">—</strong></div>
-      </div>
-    </details>
+    <p style="margin:7px 0 0;color:#b9ad99;font-size:.68rem">Visitor counts are anonymous browser estimates. No visitor names, email addresses, or IP addresses are collected.</p>
     <p id="brmOwnerAnalyticsStatus" class="muted" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.78rem">Owner-only data. Tap Refresh to load the latest totals.</p>
   </section>
   <section class="card" id="brmPushOwnerCard" style="margin:0 0 18px;border:1px solid #d7b56d;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
@@ -6009,4 +5993,20 @@ html body #market button#loadMarketplaceButton {
 #brmOwnerAnalytics .brm-owner-analytics-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
 #brmOwnerAnalytics .brm-owner-analytics-more strong{display:block;color:#f0d18a;font-size:.95rem;margin-top:4px;overflow-wrap:anywhere}
 @media(max-width:640px){#brmOwnerAnalytics{padding:10px!important}#brmOwnerAnalytics .brm-owner-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#brmOwnerAnalytics .brm-owner-analytics-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style id="brm-owner-analytics-more-buttons">
+#brmOwnerAnalytics .brm-owner-analytics-grid>div{min-width:0;padding:9px 10px;border:1px solid #574426;border-radius:10px;background:#090a09}
+#brmOwnerAnalytics .brm-analytics-tile>span{display:block;color:#b9ad99;font-size:.72rem;line-height:1.25}
+#brmOwnerAnalytics .brm-analytics-tile>strong{display:block;color:#f0d18a;font-size:1.25rem;line-height:1.25;margin:3px 0;overflow-wrap:anywhere}
+#brmOwnerAnalytics .brm-analytics-tile>small{display:block;color:#b9ad99;font-size:.68rem;line-height:1.25}
+#brmOwnerAnalytics details.brm-analytics-detail{margin-top:7px;padding-top:6px;border-top:1px solid #51432f}
+#brmOwnerAnalytics details.brm-analytics-detail summary{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:4px 9px;border:1px solid #80663a;border-radius:7px;background:#211a12;color:#e6c16e;font-size:.7rem;font-weight:800;cursor:pointer;list-style:none}
+#brmOwnerAnalytics details.brm-analytics-detail summary::-webkit-details-marker{display:none}
+#brmOwnerAnalytics details.brm-analytics-detail summary:after{content:" +";margin-left:3px}
+#brmOwnerAnalytics details.brm-analytics-detail[open] summary:after{content:" −"}
+#brmOwnerAnalytics details.brm-analytics-detail>div{padding:7px 2px 2px}
+#brmOwnerAnalytics details.brm-analytics-detail span{display:block;color:#b9ad99;font-size:.68rem;line-height:1.25}
+#brmOwnerAnalytics details.brm-analytics-detail strong{display:block;color:#f0d18a;font-size:.9rem;margin-top:3px;overflow-wrap:anywhere}
+@media(max-width:640px){#brmOwnerAnalytics .brm-owner-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
