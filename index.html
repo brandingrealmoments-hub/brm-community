@@ -3810,7 +3810,7 @@ async function loadBrmTreasureHuntStatus(){
   const {data,error}=await supabaseClient.rpc("get_brm_treasure_status");if(error)throw error;
   const found=Array.isArray(data?.found_objects)?data.found_objects:[];
   const count=Number(data?.found_count)||0,complete=count===4,claimed=!!data?.claimed;
-  clue.textContent="Find the hidden key, diamond, star and BRM coin across Member Home, Marketplace, Community and Wallet. Tap each object when you spot it.";
+  clue.textContent="Find the four hidden objects in the BRMMONEY Community. Tap each object when you spot it.";
   progress.textContent=count+" of 4 objects found";
   renderBrmTreasureObjects(found,claimed);
   if(claimed){status.textContent="You completed this week's hunt and earned 5 BRM TOKEN. A new hunt opens next week.";button.textContent="Reward collected";return;}
