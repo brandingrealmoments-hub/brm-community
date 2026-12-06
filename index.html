@@ -1610,7 +1610,8 @@ nav button[data-tab="member"]:hover,nav button[data-tab="member"]:focus-visible{
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><span class="pill">Member wallet</span></header>
-<nav aria-label="Main navigation">
+<button type="button" id="brmNavToggle" aria-controls="brmMainNavigation" aria-expanded="true">Hide buttons ▲</button>
+<nav id="brmMainNavigation" aria-label="Main navigation">
 <button class="active" data-tab="member">Member Sign In</button><button data-tab="marketlab">Token Trading</button><button data-tab="community">Community</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="market">Marketplace</button><button data-tab="sponsors">Sponsors</button><button data-tab="wallet">My wallet</button><button data-tab="membermoney">Member Support</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
@@ -5547,6 +5548,23 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 <script src="./market-lab-live.js"></script>
 
 
+
+<script>
+(function(){
+  var toggle=document.getElementById('brmNavToggle');
+  var navigation=document.getElementById('brmMainNavigation');
+  if(!toggle||!navigation||toggle.dataset.ready==='true') return;
+  toggle.dataset.ready='true';
+  toggle.addEventListener('click',function(){
+    var isOpen=toggle.getAttribute('aria-expanded')==='true';
+    toggle.setAttribute('aria-expanded',String(!isOpen));
+    navigation.hidden=isOpen;
+    toggle.textContent=isOpen?'Show buttons ▼':'Hide buttons ▲';
+    toggle.setAttribute('aria-label',isOpen?'Show navigation buttons':'Hide navigation buttons');
+  });
+})();
+</script>
+
 </body>
 </html>
 
@@ -5683,5 +5701,22 @@ html body #market button#loadMarketplaceButton {
 @media (max-width:360px){
   nav[aria-label="Main navigation"]{gap:7px!important;padding-left:10px!important;padding-right:10px!important}
   nav[aria-label="Main navigation"] button{font-size:11px!important;padding:9px 5px!important}
+}
+
+/* Member-controlled compact navigation toggle */
+#brmNavToggle{
+  position:sticky;top:0;z-index:31;
+  display:block;width:calc(100% - 32px);max-width:1180px;
+  min-height:42px;margin:0 auto 8px;padding:9px 16px;
+  border:1px solid #d5b85f;border-radius:14px;
+  background:linear-gradient(135deg,#fff8d9,#e7c75b 48%,#fff1b0);
+  color:#241b08;font-weight:800;font-size:13px;letter-spacing:.02em;
+  box-shadow:0 4px 16px #d6b64a38;cursor:pointer;
+}
+#brmNavToggle:focus-visible{outline:3px solid #2b8cff;outline-offset:3px}
+#brmMainNavigation[hidden]{display:none!important}
+@media(max-width:700px){
+  #brmNavToggle{width:calc(100% - 28px);margin-bottom:6px;min-height:44px}
+  nav#brmMainNavigation{top:50px!important}
 }
 </style>
