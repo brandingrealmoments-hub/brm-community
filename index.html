@@ -2289,7 +2289,10 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
       <div><span>Paid credit purchases</span><strong id="brmAnalyticsPurchases">—</strong><small id="brmAnalyticsPurchaseRevenue">Confirmed sales: —</small></div>
       <div><span>BRM credits issued</span><strong id="brmAnalyticsCredits">—</strong><small>Confirmed purchases + approved rewards</small></div>
       <div><span>Marketplace orders</span><strong id="brmAnalyticsOrders">—</strong><small id="brmAnalyticsMarketplaceRevenue">Completed orders only</small></div>
+      <div><span>Unique visitors</span><strong id="brmAnalyticsVisitors">—</strong><small id="brmAnalyticsVisitorTrend">Today: — · 7 days: —</small></div>
+      <div><span>Visitors not signed up</span><strong id="brmAnalyticsNotSignedUp">—</strong><small>Unique browsers with no linked signup</small></div>
     </div>
+    <p style="margin:7px 0 0;color:#b9ad99;font-size:.68rem">Anonymous browser counts only. No visitor names, email addresses, or IP addresses are collected.</p>
     <details style="margin-top:9px;border-top:1px solid #66502f;padding-top:8px">
       <summary style="cursor:pointer;color:#e6c16e;font-weight:800;font-size:.88rem">More community numbers</summary>
       <div class="brm-owner-analytics-more">
@@ -2302,6 +2305,8 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
         <div><span>Active supporters</span><strong id="brmAnalyticsSupporters">—</strong></div>
         <div><span>BRM credits in member wallets</span><strong id="brmAnalyticsWallets">—</strong></div>
         <div><span>Devices subscribed to notifications</span><strong id="brmAnalyticsPush">—</strong></div>
+        <div><span>Page views today</span><strong id="brmAnalyticsPageViewsToday">—</strong></div>
+        <div><span>All-time page views</span><strong id="brmAnalyticsPageViewsAll">—</strong></div>
       </div>
     </details>
     <p id="brmOwnerAnalyticsStatus" class="muted" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.78rem">Owner-only data. Tap Refresh to load the latest totals.</p>
@@ -5776,7 +5781,12 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
       put("brmAnalyticsSupporters", number(m.activeSupporters));
       put("brmAnalyticsWallets", number(m.outstandingWalletCredits) + " BRM");
       put("brmAnalyticsPush", number(m.notificationDevices) + " devices · " + number(m.membersWithNotifications) + " members");
-      status.textContent = "Updated " + new Date(data.updatedAt || Date.now()).toLocaleString() + ". Totals include confirmed payments only; pending and review items are shown separately.";
+      put("brmAnalyticsVisitors", number(m.uniqueVisitors));
+      put("brmAnalyticsVisitorTrend", "Today: " + number(m.visitorsToday) + " · 7 days: " + number(m.visitorsLast7Days));
+      put("brmAnalyticsNotSignedUp", number(m.visitorsNotRegistered));
+      put("brmAnalyticsPageViewsToday", number(m.pageViewsToday));
+      put("brmAnalyticsPageViewsAll", number(m.totalPageViews));
+      status.textContent = "Updated " + new Date(data.updatedAt || Date.now()).toLocaleString() + ". Visitor counts are anonymous browser estimates; totals include confirmed payments only.";
     } catch (error) {
       status.textContent = error.message || "Could not load the owner snapshot. Please try again.";
     } finally {
@@ -5786,6 +5796,33 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
 
   supabaseClient.auth.getSession().then(({data}) => refreshMemberControls(data.session?.user || null));
   supabaseClient.auth.onAuthStateChange((_event, session) => refreshMemberControls(session?.user || null));
+})();
+</script>
+<script id="brm-anonymous-visitor-tracker">
+(function () {
+  try {
+    if (!window.crypto || !crypto.randomUUID || !window.localStorage) return;
+    let visitorId = localStorage.getItem("brm_analytics_visitor_id");
+    if (!visitorId) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem("brm_analytics_visitor_id", visitorId);
+    }
+    const pagePath = location.pathname + location.search;
+    const track = async (identifyOnly) => {
+      try {
+        const { error } = await supabaseClient.functions.invoke("brm-visitor-track", {
+          body: { visitorId, pagePath, identifyOnly: !!identifyOnly }
+        });
+        if (error) console.warn("BRMMONEY visitor count could not be recorded.");
+      } catch (_) {}
+    };
+    track(false);
+    if (typeof supabaseClient !== "undefined" && supabaseClient.auth) {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) track(true);
+      });
+    }
+  } catch (_) {}
 })();
 </script>
 </body>
