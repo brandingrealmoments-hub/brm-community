@@ -3716,6 +3716,7 @@ function installBrmTreasureObjects(){
   host.append(button,note);
  });
  document.querySelectorAll("[data-brm-treasure-object]").forEach(button=>button.addEventListener("click",()=>collectBrmTreasureObject(button.dataset.brmTreasureObject,button),{once:false}));
+ loadBrmTreasureHuntStatus();
 }
 function renderBrmTreasureObjects(found,claimed){
  const foundSet=new Set(Array.isArray(found)?found:[]);
