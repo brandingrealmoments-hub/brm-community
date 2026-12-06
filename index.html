@@ -968,6 +968,7 @@ footer{background:linear-gradient(90deg,rgba(12,10,8,.72),rgba(32,23,13,.55),rgb
 #membermoney .support-options-stack{display:block!important;position:static!important;width:100%!important;max-width:100%!important;}
 #membermoney .support-options-stack>*{display:block!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;transform:none!important;box-sizing:border-box!important;}
 #membermoney #supporterMembershipCard h2,#membermoney #supporterMembershipCard p,#membermoney #supporterMembershipCard a{position:static!important;float:none!important;transform:none!important;letter-spacing:normal!important;}
+.brm-treasure-live{border:1px solid #f2b64d!important;background:linear-gradient(145deg,#34220e,#17120b)!important;box-shadow:0 0 24px #f2b64d30!important}.brm-treasure-targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.brm-treasure-targets>span{display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 4px;border:1px solid #8c6b35;border-radius:10px;background:#20180d;font-size:22px}.brm-treasure-targets small{font-size:10px;color:#f4dcae}.brm-treasure-progress{display:grid;gap:5px;margin:9px 0}.brm-treasure-progress strong{color:#ffe0a0}.brm-treasure-progress span{font-size:12px;color:#e7d7b9}.brm-treasure-host{position:relative!important}.brm-hidden-treasure-object{position:absolute!important;right:12px!important;bottom:12px!important;z-index:8!important;width:44px!important;height:44px!important;min-width:44px!important;border-radius:50%!important;border:2px solid #f8d27b!important;background:radial-gradient(circle at 35% 25%,#fff6cf,#d89a36 58%,#70450e)!important;color:#281806!important;font-size:23px!important;line-height:1!important;box-shadow:0 3px 15px #0009,0 0 14px #ffc65a88!important;cursor:pointer!important;display:grid!important;place-items:center!important;padding:0!important}.brm-hidden-treasure-object:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}.brm-hidden-treasure-object.is-found{background:linear-gradient(145deg,#b8e7a5,#47864c)!important;border-color:#d9ffd0!important;box-shadow:0 0 12px #70df7a88!important}.brm-treasure-found-note{display:block!important;font-size:11px!important;font-weight:800!important;color:#ffe3a4!important;margin:4px 0 0!important;text-align:right!important;padding-right:10px!important}.brm-hidden-treasure-object.is-found+.brm-treasure-found-note{color:#baf0b2!important}@media(max-width:600px){.brm-hidden-treasure-object{width:40px!important;height:40px!important;min-width:40px!important;font-size:21px!important;right:8px!important;bottom:8px!important}}
 </style>
 <style id="community-welcome-design">
 #community>.category-visual{border-radius:24px;overflow:hidden;margin-bottom:20px;box-shadow:0 15px 38px #0005}#community>.category-visual>img{height:230px;object-fit:cover;width:100%;filter:brightness(.72) saturate(.9)}#community .category-visual-caption{padding:10px 16px;color:#e5d1a6;background:#20170f;letter-spacing:.12em;font-size:12px}
@@ -2245,13 +2246,13 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 <article class="brm-adventure-card"><div class="brm-adventure-icon">📸</div><span class="brm-adventure-label">PHOTO OF THE DAY</span><h3>Community Photo</h3><p>Share a moment, discover member photos, and join photo themes.</p><span class="brm-adventure-coming">Photo of the Day coming soon</span></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🎨</div><span class="brm-adventure-label">CREATIVE STUDIO</span><h3>Make Something</h3><p>Try drawing prompts, design ideas, slogans, and creative challenges.</p><span class="brm-adventure-coming">Creative challenges coming soon</span></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🐾</div><span class="brm-adventure-label">PET CLUB</span><h3>Pets in the Spotlight</h3><p>Meet community pets, like photos, and follow the 48-hour spotlight contest.</p><button class="brm-adventure-link" type="button" data-adventure-tab="community">Visit Pet Club</button></article>
-<article class="brm-adventure-card brm-adventure-live brm-treasure-live"><div class="brm-adventure-icon">🔎</div><span class="brm-adventure-label">WEEKLY TREASURE HUNT · LIVE</span><h3>Find the Clue</h3><p id="brmTreasureClue">Loading this week’s mystery…</p><div class="brm-adventure-reward">+5 BRM TOKEN</div><label class="brm-adventure-answer-label" for="brmTreasureAnswer">Your guess</label><input id="brmTreasureAnswer" class="brm-adventure-answer" type="text" maxlength="60" placeholder="Enter your answer" autocomplete="off"><button class="brm-adventure-action" id="brmTreasureSubmit" type="button" disabled>Submit a guess</button><small class="brm-adventure-card-status" id="brmTreasureStatus" role="status" aria-live="polite">Sign in to play. You get 3 guesses each week.</small><small class="brm-adventure-card-status" id="brmTreasureAttempts">3 guesses available</small></article>
+<article class="brm-adventure-card brm-adventure-live brm-treasure-live"><div class="brm-adventure-icon">🧭</div><span class="brm-adventure-label">WEEKLY TREASURE HUNT · LIVE</span><h3>Community Scavenger Hunt</h3><p id="brmTreasureClue">Explore the BRMMONEY Community and find all four hidden objects. No questions or typing answers.</p><div class="brm-treasure-targets" aria-label="Find these four objects"><span>🗝️ <small>Key</small></span><span>💎 <small>Diamond</small></span><span>⭐ <small>Star</small></span><span>🪙 <small>Coin</small></span></div><div class="brm-adventure-reward">+5 BRM TOKEN</div><div class="brm-treasure-progress"><strong id="brmTreasureAttempts">0 of 4 objects found</strong><span id="brmTreasureStatus" role="status" aria-live="polite">Sign in, then search Member Home, Wallet, Marketplace and Community.</span></div><button class="brm-adventure-action" id="brmTreasureSubmit" type="button" disabled>Claim 5 BRM TOKEN</button></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🎵</div><span class="brm-adventure-label">MUSIC & ENTERTAINMENT</span><h3>Listen & Discover</h3><p>Music and entertainment activities with eligible listening rewards are being prepared.</p><span class="brm-adventure-coming">Music challenges coming soon</span></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🏆</div><span class="brm-adventure-label">COMMUNITY TOURNAMENTS</span><h3>Climb the Leaderboards</h3><p>See community standings and join friendly competitions.</p><button class="brm-adventure-link" type="button" data-adventure-tab="earn">View Leaderboards</button></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🛍️</div><span class="brm-adventure-label">SHOPPING REWARDS</span><h3>Marketplace Bonuses</h3><p>Browse eligible Square products and use BRM TOKEN toward your order.</p><button class="brm-adventure-link" type="button" data-adventure-tab="market">Visit Marketplace</button></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">💛</div><span class="brm-adventure-label">GOOD DEEDS</span><h3>Spread Kindness</h3><p>Take part in positive community challenges and acts of kindness.</p><span class="brm-adventure-coming">Verified kindness challenges coming soon</span></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🤝</div><span class="brm-adventure-label">INVITE & EARN</span><h3>Bring a Friend</h3><p>Invite someone to join. Referral rewards are issued only after a qualifying purchase.</p><button class="brm-adventure-link" type="button" data-adventure-tab="wallet">Open My Wallet</button></article>
-</div><p class="brm-adventure-footnote">Daily challenge rewards are capped at 5 BRM TOKEN per member per UTC day. Rewards are added to the signed-in member's wallet after the server validates the answer. The weekly Treasure Hunt offers 5 BRM for a correct answer, with up to 3 guesses per member. All activity rewards share the 5 BRM daily cap. Other categories will receive verified challenges as they launch. No cash-out or transfers.</p>
+</div><p class="brm-adventure-footnote">Daily challenge rewards are capped at 5 BRM TOKEN per member per UTC day. Rewards are added to the signed-in member's wallet after the server validates the answer. The weekly visual Treasure Hunt offers 5 BRM for finding four hidden objects across the Member Home, Wallet, Marketplace and Community pages. No questions or typed answers. If the daily 5 BRM limit has already been used, the reward can be claimed the next day. All activity rewards share the 5 BRM daily cap. Other categories will receive verified challenges as they launch. No cash-out or transfers.</p>
 </section>
 
 <section id="marketlab" class="panel brm-pro-market">
@@ -3700,37 +3701,74 @@ async function claimBrmAdventureTask(task,answer){
   await loadBrmAdventureStatus();
  }catch(e){console.error("Adventure reward claim failed:",e);if(status)status.textContent="The reward could not be confirmed. Please try again.";button.disabled=false;button.textContent=old;}
 }
+const brmTreasureObjects=[
+ {panel:"#member .member-welcome-visual",id:"golden_key",icon:"🗝️",name:"Golden Key"},
+ {panel:"#market .marketplace-paradise-card",id:"diamond",icon:"💎",name:"Diamond"},
+ {panel:"#community .category-visual",id:"star",icon:"⭐",name:"Golden Star"},
+ {panel:"#wallet .hero",id:"coin",icon:"🪙",name:"BRM Coin"}
+];
+function installBrmTreasureObjects(){
+ brmTreasureObjects.forEach(item=>{
+  const host=document.querySelector(item.panel);if(!host||host.querySelector('[data-brm-treasure-object="'+item.id+'"]'))return;
+  host.classList.add("brm-treasure-host");
+  const button=document.createElement("button");button.type="button";button.className="brm-hidden-treasure-object";button.dataset.brmTreasureObject=item.id;button.textContent=item.icon;button.title="Hidden "+item.name+" — tap to collect";button.setAttribute("aria-label","Collect the hidden "+item.name);
+  const note=document.createElement("small");note.className="brm-treasure-found-note";note.dataset.brmTreasureNote=item.id;note.setAttribute("aria-live","polite");
+  host.append(button,note);
+ });
+ document.querySelectorAll("[data-brm-treasure-object]").forEach(button=>button.addEventListener("click",()=>collectBrmTreasureObject(button.dataset.brmTreasureObject,button),{once:false}));
+}
+function renderBrmTreasureObjects(found,claimed){
+ const foundSet=new Set(Array.isArray(found)?found:[]);
+ document.querySelectorAll("[data-brm-treasure-object]").forEach(button=>{
+  const id=button.dataset.brmTreasureObject,done=foundSet.has(id),note=document.querySelector('[data-brm-treasure-note="'+id+'"]');
+  button.classList.toggle("is-found",done);button.disabled=done||claimed;button.textContent=done?"✓":(brmTreasureObjects.find(x=>x.id===id)?.icon||"🔎");
+  button.setAttribute("aria-label",done?"Already collected": "Collect hidden "+(brmTreasureObjects.find(x=>x.id===id)?.name||"object"));
+  if(note)note.textContent=done?"Collected":(claimed?"Hunt completed":"");
+ });
+}
 async function loadBrmTreasureHuntStatus(){
- const clue=document.getElementById("brmTreasureClue"),status=document.getElementById("brmTreasureStatus"),attempts=document.getElementById("brmTreasureAttempts"),button=document.getElementById("brmTreasureSubmit");
- if(!clue||!status||!attempts||!button)return;
+ const clue=document.getElementById("brmTreasureClue"),status=document.getElementById("brmTreasureStatus"),progress=document.getElementById("brmTreasureAttempts"),button=document.getElementById("brmTreasureSubmit");
+ if(!clue||!status||!progress||!button)return;
  button.disabled=true;
  try{
   const {data:sessionData}=await supabaseClient.auth.getSession();
-  if(!sessionData?.session){status.textContent="Sign in to play. You get 3 guesses each week.";attempts.textContent="3 guesses available";clue.textContent="A new mystery clue is ready each week.";return;}
+  if(!sessionData?.session){status.textContent="Sign in, then search Member Home, Wallet, Marketplace and Community.";progress.textContent="0 of 4 objects found";renderBrmTreasureObjects([],false);button.textContent="Find all 4 objects";return;}
   const {data,error}=await supabaseClient.rpc("get_brm_treasure_status");if(error)throw error;
-  clue.textContent=data?.clue||"This week's clue is being prepared.";
-  attempts.textContent=(data?.attempts_left??3)+" of 3 guesses remaining this week.";
-  if(data?.claimed){status.textContent="You solved this week's hunt and earned 5 BRM. Come back next week!";button.textContent="Treasure found";return;}
-  if(Number(data?.attempts_left)<=0){status.textContent="All 3 guesses have been used. A new hunt opens next week.";button.textContent="Hunt complete";return;}
-  status.textContent="Solve the clue to earn 5 BRM. One weekly reward per member.";
-  button.disabled=false;
+  const found=Array.isArray(data?.found_objects)?data.found_objects:[];
+  const count=Number(data?.found_count)||0,complete=count===4,claimed=!!data?.claimed;
+  clue.textContent="Find the hidden key, diamond, star and BRM coin across Member Home, Marketplace, Community and Wallet. Tap each object when you spot it.";
+  progress.textContent=count+" of 4 objects found";
+  renderBrmTreasureObjects(found,claimed);
+  if(claimed){status.textContent="You completed this week's hunt and earned 5 BRM TOKEN. A new hunt opens next week.";button.textContent="Reward collected";return;}
+  if(complete){status.textContent="All four objects found! Claim your 5 BRM TOKEN reward.";button.textContent="Claim 5 BRM TOKEN";button.disabled=false;return;}
+  status.textContent="Keep exploring! "+(4-count)+" hidden object"+(4-count===1?" remains.":"s remain.")+" Tap each one to collect it.";
+  button.textContent="Find all 4 objects";
  }catch(error){console.warn("Treasure Hunt status unavailable:",error);status.textContent="Could not load the weekly hunt. Please refresh.";button.disabled=true;}
 }
-async function submitBrmTreasureGuess(){
- const input=document.getElementById("brmTreasureAnswer"),button=document.getElementById("brmTreasureSubmit"),status=document.getElementById("brmTreasureStatus");
- if(!input||!button||!status)return;
- const answer=input.value.trim();if(!answer){status.textContent="Enter your guess first.";return;}
+async function collectBrmTreasureObject(objectId,button){
+ if(!button||button.disabled)return;
+ button.disabled=true;
+ try{
+  const {data,error}=await supabaseClient.rpc("collect_brm_treasure_object",{p_object_id:objectId});if(error)throw error;
+  if(!data?.success){const status=document.getElementById("brmTreasureStatus");if(status)status.textContent=data?.error||"Could not collect that object. Please sign in and try again.";button.disabled=false;return;}
+  const note=document.querySelector('[data-brm-treasure-note="'+objectId+'"]');
+  if(note)note.textContent=data.new_object?"Collected!":"Already collected";
+  await loadBrmTreasureHuntStatus();
+  if(data.complete&&data.reward_result?.success){const status=document.getElementById("brmTreasureStatus");if(status)status.textContent="You found all four objects! 5 BRM TOKEN has been added to your wallet.";await loadBrmAdventureStatus();}
+  else if(data.complete&&data.reward_result?.reward_pending){const status=document.getElementById("brmTreasureStatus");if(status)status.textContent=data.reward_result.error;const claim=document.getElementById("brmTreasureSubmit");if(claim)claim.disabled=false;}
+ }catch(error){console.error("Treasure object collection failed:",error);const status=document.getElementById("brmTreasureStatus");if(status)status.textContent="That object could not be collected. Please sign in and try again.";button.disabled=false;}
+}
+async function claimBrmTreasureReward(){
+ const button=document.getElementById("brmTreasureSubmit"),status=document.getElementById("brmTreasureStatus");if(!button||!status)return;
  button.disabled=true;button.textContent="Checking…";
  try{
-  const {data,error}=await supabaseClient.rpc("claim_brm_treasure_reward",{p_answer:answer});if(error)throw error;
-  status.textContent=data?.success?"You found the treasure! 5 BRM TOKEN has been added to your wallet.":(data?.error||"That guess could not be checked.");
-  if(data?.success){input.value="";button.textContent="Treasure found";}
-  else button.textContent="Submit a guess";
-  await loadBrmTreasureHuntStatus();await loadBrmAdventureStatus();
- }catch(error){console.error("Treasure Hunt guess failed:",error);status.textContent="Your guess could not be checked. Please try again.";button.textContent="Submit a guess";button.disabled=false;}
+  const {data,error}=await supabaseClient.rpc("claim_brm_treasure_reward");if(error)throw error;
+  if(data?.success){status.textContent="Success! 5 BRM TOKEN has been added to your wallet.";button.textContent="Reward collected";await loadBrmTreasureHuntStatus();await loadBrmAdventureStatus();return;}
+  status.textContent=data?.error||"Your reward is not ready yet.";button.textContent="Claim 5 BRM TOKEN";button.disabled=!(data?.reward_pending||data?.complete);
+ }catch(error){console.error("Treasure reward claim failed:",error);status.textContent="The reward could not be confirmed. Please try again.";button.textContent="Claim 5 BRM TOKEN";button.disabled=false;}
 }
-document.getElementById("brmTreasureSubmit")?.addEventListener("click",submitBrmTreasureGuess);
-document.getElementById("brmTreasureAnswer")?.addEventListener("keydown",event=>{if(event.key==="Enter")submitBrmTreasureGuess();});
+document.getElementById("brmTreasureSubmit")?.addEventListener("click",claimBrmTreasureReward);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installBrmTreasureObjects);else installBrmTreasureObjects();
 
 document.querySelectorAll("[data-adventure-task]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.adventureTask;let a="ready";if(t==="trivia_daily")a=document.getElementById("brmAdventureTriviaAnswer")?.value||"";if(t==="brain_riddle")a=document.getElementById("brmAdventureRiddleAnswer")?.value||"";claimBrmAdventureTask(t,a.trim());}));
 document.querySelectorAll("[data-adventure-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.adventureTab)));
