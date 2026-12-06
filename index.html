@@ -3878,7 +3878,7 @@ function loadBrmYouTubePlayerApi(onReady){
 async function startBrmSongListening(){
  const button=document.getElementById("brmSongTriviaStart"),status=document.getElementById("brmSongTriviaStatus");
  if(!button||!status)return;
- if(brmSongSessionId&&brmSongClipEnded){await claimBrmAdventureTask("trivia_daily",brmSongSessionId);return;}
+ if(brmSongClipEnded){button.disabled=true;button.textContent="Completed today";status.textContent="You have used today’s one listen and reward. Come back tomorrow.";return;}
  if(brmSongSessionId&&brmSongPlayerReady){brmSongPlayer.playVideo();button.disabled=true;button.textContent="Listening…";return;}
  button.disabled=true;button.textContent="Preparing today’s track…";status.textContent="Setting up your secure daily listening session.";
  try{
@@ -3892,7 +3892,7 @@ async function startBrmSongListening(){
     onStateChange(event){
      if(event.data===1){button.disabled=true;button.textContent="Listening…";status.textContent="Your 30-second track is playing. Keep listening until it ends.";}
      if(event.data===2){button.disabled=false;button.textContent="Resume clip";status.textContent="Your clip is paused. Resume it to finish the 30 seconds.";}
-     if(event.data===0&&brmSongPlayer&&brmSongPlayer.getCurrentTime()>=29){brmSongClipEnded=true;button.disabled=false;button.textContent="Verifying your reward…";status.textContent="The full clip finished. Verifying your +2 BRM TOKEN reward…";claimBrmAdventureTask("trivia_daily",brmSongSessionId);}
+     if(event.data===0&&brmSongPlayer&&brmSongPlayer.getCurrentTime()>=29&&!brmSongClipEnded){brmSongClipEnded=true;button.disabled=true;button.textContent="Reward processing…";status.textContent="The 30-second listen is complete. Your one daily reward is being verified.";const playerToRemove=brmSongPlayer;brmSongPlayer=null;brmSongPlayerReady=false;setTimeout(()=>{try{playerToRemove.destroy();}catch(e){}const host=document.getElementById("brmSongTriviaPlayer");if(host)host.innerHTML='<div style="height:190px;display:flex;align-items:center;justify-content:center;color:#d8f35b;font-weight:700;text-align:center;padding:16px">Daily listen completed<br>Come back tomorrow for another track.</div>';},0);claimBrmAdventureTask("trivia_daily",brmSongSessionId);}
     }
    }});
   });
