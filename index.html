@@ -1594,6 +1594,18 @@ nav button[data-tab="membermoney"]:hover,nav button[data-tab="membermoney"]:focu
 @media(prefers-reduced-motion:reduce){nav button[data-tab="membermoney"],nav button[data-tab="membermoney"]::after{animation:none!important}}
 </style>
 
+
+<style id="member-signin-nav-shiny-yellow">
+/* Match the Token Trading navigation CTA with a bright metallic yellow finish. */
+nav button[data-tab="member"]{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(120deg,#fffbd1 0%,#ffe45c 22%,#d5a900 48%,#fff3a6 72%,#f2c51b 100%)!important;color:#3b2b00!important;border:1px solid #fff6bd!important;font-weight:900!important;letter-spacing:.025em!important;box-shadow:0 4px 14px #f2c51b77,0 0 0 1px #fff0a866!important;transform:translateY(-1px);animation:memberSigninYellowPulse 2.8s ease-in-out infinite}
+nav button[data-tab="member"]::before{content:"✦ ";}
+nav button[data-tab="member"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#ffffffdf 45%,transparent 70%);transform:translateX(-120%);animation:memberSigninYellowShine 3.8s ease-in-out infinite;pointer-events:none}
+nav button[data-tab="member"]:hover,nav button[data-tab="member"]:focus-visible{filter:brightness(1.08);transform:translateY(-2px) scale(1.025);box-shadow:0 7px 22px #f5d54acc,0 0 0 2px #fff6bd!important}
+@keyframes memberSigninYellowPulse{0%,100%{box-shadow:0 4px 14px #f2c51b77,0 0 0 1px #fff0a866}50%{box-shadow:0 6px 20px #ffe45caa,0 0 0 2px #fff6bd}}
+@keyframes memberSigninYellowShine{0%,20%,100%{transform:translateX(-120%)}48%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){nav button[data-tab="member"],nav button[data-tab="member"]::after{animation:none!important}}
+</style>
+
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
