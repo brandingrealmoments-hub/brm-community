@@ -1,0 +1,18 @@
+{
+  "name": "BRMMONEY Community",
+  "short_name": "BRMMONEY",
+  "start_url": "/brm-community/",
+  "scope": "/brm-community/",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#17140f",
+  "description": "BRMMONEY Community member wallet and updates.",
+  "icons": [
+    {
+      "src": "/brm-community/assets/branding-real-moments-emblem.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
