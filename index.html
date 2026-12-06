@@ -1610,8 +1610,8 @@ nav button[data-tab="member"]:hover,nav button[data-tab="member"]:focus-visible{
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
 <header><div class="brand"><img class="brand-emblem" src="assets/branding-real-moments-emblem.webp" alt="Branding Real Moments emblem"><div>BRMMONEY<small>COMMUNITY</small></div></div><a class="pill" href="https://youtu.be/LYtNaXZbYPM?si=dpJLrciSEBCH-zmj" target="_blank" rel="noopener noreferrer" aria-label="Watch BRMMONEY on YouTube">▶ WATCH BRMMONEY ON YOUTUBE</a></header>
-<button type="button" id="brmNavToggle" aria-controls="brmMainNavigation" aria-expanded="true">Hide buttons ▲</button>
-<nav id="brmMainNavigation" aria-label="Main navigation">
+<button type="button" id="brmNavToggle" aria-controls="brmMainNavigation" aria-expanded="false" aria-label="Show navigation buttons">Show buttons ▼</button>
+<nav id="brmMainNavigation" aria-label="Main navigation" hidden>
 <button class="active" data-tab="member">Member Sign In</button><button data-tab="marketlab">Token Trading</button><button data-tab="community">Community</button><button data-tab="earn">Climb The Leaderboards</button><button data-tab="market">Marketplace</button><button data-tab="sponsors">Sponsors</button><button data-tab="wallet">My wallet</button><button data-tab="membermoney">Member Support</button>
 <button data-tab="owner" id="ownerTab" hidden>Owner Zone 🔒</button>
 </nav>
@@ -5555,6 +5555,10 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
   var navigation=document.getElementById('brmMainNavigation');
   if(!toggle||!navigation||toggle.dataset.ready==='true') return;
   toggle.dataset.ready='true';
+  navigation.hidden=true;
+  toggle.setAttribute('aria-expanded','false');
+  toggle.textContent='Show buttons ▼';
+  toggle.setAttribute('aria-label','Show navigation buttons');
   toggle.addEventListener('click',function(){
     var isOpen=toggle.getAttribute('aria-expanded')==='true';
     toggle.setAttribute('aria-expanded',String(!isOpen));
