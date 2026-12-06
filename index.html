@@ -3449,13 +3449,17 @@ async function loadPetPhotoGallery() {
       const clock = left ? Math.floor(left / 3600000) + "h " + Math.floor((left % 3600000) / 60000) + "m remaining" : "";
       let headline = contest?.status === "active" && left > 0
         ? "Contest is live · " + clock
-        : contest?.status === "completed" ? "The latest 8-hour contest has ended." : "";
+        : contest?.status === "completed" ? "The latest 48-hour contest has ended." : "";
       if (contest?.status === "completed" && contest.prize_awarded) headline += " The winner was selected from the highest like count.";
       contestBox.innerHTML = "";
       if (headline) {
         const title = document.createElement("strong");
         title.textContent = headline;
         contestBox.appendChild(title);
+      } else {
+        const waiting = document.createElement("strong");
+        waiting.textContent = "Waiting for the first confirmed $5 entry. The shared 48-hour clock has not started.";
+        contestBox.appendChild(waiting);
       }
       const slots = document.createElement("p");
       slots.textContent = paidCount + " of 10 paid photo slots filled";
@@ -3466,7 +3470,7 @@ async function loadPetPhotoGallery() {
       track.appendChild(fill);
       const prize = document.createElement("p");
       prize.textContent = "Grand prize: 100 BRM TOKEN ($10 value) for the most-liked photo.";
-      contestBox.append(title, slots, track, prize);
+      contestBox.append(slots, track, prize);
       if (contest?.status === "active" && left > 0) {
         const expiry = document.createElement("small");
         expiry.className = "muted";
