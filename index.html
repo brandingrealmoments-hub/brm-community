@@ -3726,7 +3726,7 @@ async function submitBrmTreasureGuess(){
   status.textContent=data?.success?"You found the treasure! 5 BRM TOKEN has been added to your wallet.":(data?.error||"That guess could not be checked.");
   if(data?.success){input.value="";button.textContent="Treasure found";}
   else button.textContent="Submit a guess";
-  await loadBrmTreasureHuntStatus();
+  await loadBrmTreasureHuntStatus();await loadBrmAdventureStatus();
  }catch(error){console.error("Treasure Hunt guess failed:",error);status.textContent="Your guess could not be checked. Please try again.";button.textContent="Submit a guess";button.disabled=false;}
 }
 document.getElementById("brmTreasureSubmit")?.addEventListener("click",submitBrmTreasureGuess);
