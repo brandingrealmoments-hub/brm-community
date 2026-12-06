@@ -1582,6 +1582,18 @@ nav button{font-size:.76rem!important;padding:6px 9px!important;min-height:30px!
 #brmOwnerFeeReport .brm-owner-report-grid strong{margin-top:6px;color:#e7d2a6}
 @media(max-width:600px){#brmOwnerFeeReport .brm-owner-report-grid{grid-template-columns:1fr}}
 </style>
+
+<style id="member-support-nav-shiny-white">
+/* Give Member Support the same polished animated CTA finish in bright white. */
+nav button[data-tab="membermoney"]{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:linear-gradient(120deg,#ffffff 0%,#f5f7fa 22%,#c7ced8 48%,#ffffff 72%,#e3e8ef 100%)!important;color:#202733!important;border:1px solid #ffffff!important;font-weight:900!important;letter-spacing:.025em!important;box-shadow:0 4px 14px #dce5f080,0 0 0 1px #ffffffaa!important;transform:translateY(-1px);animation:memberSupportWhitePulse 2.8s ease-in-out infinite}
+nav button[data-tab="membermoney"]::before{content:"✦ ";}
+nav button[data-tab="membermoney"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#ffffff 45%,transparent 70%);transform:translateX(-120%);animation:memberSupportWhiteShine 3.8s ease-in-out infinite;pointer-events:none}
+nav button[data-tab="membermoney"]:hover,nav button[data-tab="membermoney"]:focus-visible{filter:brightness(1.08);transform:translateY(-2px) scale(1.025);box-shadow:0 7px 22px #e7edf8cc,0 0 0 2px #ffffff!important}
+@keyframes memberSupportWhitePulse{0%,100%{box-shadow:0 4px 14px #dce5f080,0 0 0 1px #ffffffaa}50%{box-shadow:0 6px 20px #e7edf8cc,0 0 0 2px #ffffff}}
+@keyframes memberSupportWhiteShine{0%,20%,100%{transform:translateX(-120%)}48%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){nav button[data-tab="membermoney"],nav button[data-tab="membermoney"]::after{animation:none!important}}
+</style>
+
 </head>
 <body>
 <div class="notice"><span>BRMMONEY COMMUNITY WALLET</span><span>Square-hosted checkout · Credits after confirmed payment</span></div>
