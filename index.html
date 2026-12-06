@@ -3732,7 +3732,7 @@ async function loadBrmTreasureHuntStatus(){
  button.disabled=true;
  try{
   const {data:sessionData}=await supabaseClient.auth.getSession();
-  if(!sessionData?.session){status.textContent="Sign in, then search Member Home, Wallet, Marketplace and Community.";progress.textContent="0 of 4 objects found";renderBrmTreasureObjects([],false);button.textContent="Find all 4 objects";return;}
+  if(!sessionData?.session){status.textContent="Sign in, then search Member Home, Wallet, Marketplace and Community.";progress.textContent="0 of 4 objects found";renderBrmTreasureObjects([],false);document.querySelectorAll("[data-brm-treasure-object]").forEach(objectButton=>objectButton.disabled=true);button.textContent="Find all 4 objects";return;}
   const {data,error}=await supabaseClient.rpc("get_brm_treasure_status");if(error)throw error;
   const found=Array.isArray(data?.found_objects)?data.found_objects:[];
   const count=Number(data?.found_count)||0,complete=count===4,claimed=!!data?.claimed;
@@ -3769,6 +3769,7 @@ async function claimBrmTreasureReward(){
 }
 document.getElementById("brmTreasureSubmit")?.addEventListener("click",claimBrmTreasureReward);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installBrmTreasureObjects);else installBrmTreasureObjects();
+supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session)loadBrmTreasureHuntStatus();else document.querySelectorAll("[data-brm-treasure-object]").forEach(objectButton=>objectButton.disabled=true);});
 
 document.querySelectorAll("[data-adventure-task]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.adventureTask;let a="ready";if(t==="trivia_daily")a=document.getElementById("brmAdventureTriviaAnswer")?.value||"";if(t==="brain_riddle")a=document.getElementById("brmAdventureRiddleAnswer")?.value||"";claimBrmAdventureTask(t,a.trim());}));
 document.querySelectorAll("[data-adventure-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.adventureTab)));
