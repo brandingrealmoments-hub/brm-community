@@ -2277,7 +2277,35 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
     <a href="#loadCreditPurchaseReviewsButton">Credit reviews</a>
     <a href="#loadCheckoutReservationsButton">Shipping & tax</a>
     <a href="#rewardUserId">Issue reward</a>
+    <a href="#brmOwnerAnalytics">Community snapshot</a>
   </nav>
+  <section class="card" id="brmOwnerAnalytics" style="margin:0 0 14px;padding:12px 14px;border:1px solid #a98242;border-radius:14px;background:linear-gradient(145deg,#17130d,#080909);color:#f4eee3">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><div class="eyebrow">OWNER ZONE · LIVE BUSINESS SNAPSHOT</div><h2 style="margin:3px 0;font-size:1.12rem">Community & sales overview</h2></div>
+      <button class="btn secondary" id="brmOwnerAnalyticsRefresh" type="button" style="padding:7px 11px;font-size:.82rem">↻ Refresh</button>
+    </div>
+    <div class="brm-owner-analytics-grid">
+      <div><span>Total members</span><strong id="brmAnalyticsMembers">—</strong><small id="brmAnalyticsNewMembers">New today: —</small></div>
+      <div><span>Paid credit purchases</span><strong id="brmAnalyticsPurchases">—</strong><small id="brmAnalyticsPurchaseRevenue">Confirmed sales: —</small></div>
+      <div><span>BRM credits issued</span><strong id="brmAnalyticsCredits">—</strong><small>Confirmed purchases + approved rewards</small></div>
+      <div><span>Marketplace orders</span><strong id="brmAnalyticsOrders">—</strong><small id="brmAnalyticsMarketplaceRevenue">Completed orders only</small></div>
+    </div>
+    <details style="margin-top:9px;border-top:1px solid #66502f;padding-top:8px">
+      <summary style="cursor:pointer;color:#e6c16e;font-weight:800;font-size:.88rem">More community numbers</summary>
+      <div class="brm-owner-analytics-more">
+        <div><span>New members · 7 days</span><strong id="brmAnalyticsNew7">—</strong></div>
+        <div><span>Credit purchases awaiting payment</span><strong id="brmAnalyticsPending">—</strong></div>
+        <div><span>Purchases needing review</span><strong id="brmAnalyticsReview">—</strong></div>
+        <div><span>Qualified referrals</span><strong id="brmAnalyticsReferrals">—</strong></div>
+        <div><span>Completed activities · 30 days</span><strong id="brmAnalyticsActivities">—</strong></div>
+        <div><span>Donations received</span><strong id="brmAnalyticsDonations">—</strong></div>
+        <div><span>Active supporters</span><strong id="brmAnalyticsSupporters">—</strong></div>
+        <div><span>BRM credits in member wallets</span><strong id="brmAnalyticsWallets">—</strong></div>
+        <div><span>Devices subscribed to notifications</span><strong id="brmAnalyticsPush">—</strong></div>
+      </div>
+    </details>
+    <p id="brmOwnerAnalyticsStatus" class="muted" role="status" aria-live="polite" style="margin:8px 0 0;font-size:.78rem">Owner-only data. Tap Refresh to load the latest totals.</p>
+  </section>
   <section class="card" id="brmPushOwnerCard" style="margin:0 0 18px;border:1px solid #d7b56d;background:linear-gradient(145deg,#211b13,#11100e);color:#f4eee3">
     <div class="eyebrow">OWNER ZONE · COMMUNITY ALERTS</div>
     <h2>Send a push notification</h2>
@@ -5719,6 +5747,43 @@ body:has(#owner.panel.active) #owner #brmProductQuickJump{display:inline-flex;al
     }
   });
 
+  const ownerAnalyticsButton = document.getElementById("brmOwnerAnalyticsRefresh");
+  ownerAnalyticsButton?.addEventListener("click", async () => {
+    const status = document.getElementById("brmOwnerAnalyticsStatus");
+    ownerAnalyticsButton.disabled = true;
+    status.textContent = "Loading secure community totals...";
+    try {
+      const { data, error } = await supabaseClient.functions.invoke("owner-analytics", { body: {} });
+      if (error) throw error;
+      if (!data?.success || !data.metrics) throw new Error(data?.error || "Analytics are not available.");
+      const m = data.metrics;
+      const number = value => new Intl.NumberFormat().format(Number(value || 0));
+      const money = cents => new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(Number(cents || 0) / 100);
+      const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      put("brmAnalyticsMembers", number(m.totalMembers));
+      put("brmAnalyticsNewMembers", "New today: " + number(m.newToday) + " · 7 days: " + number(m.newLast7Days));
+      put("brmAnalyticsPurchases", number(m.paidCreditPurchases));
+      put("brmAnalyticsPurchaseRevenue", "Confirmed sales: " + money(m.creditPurchaseRevenueCents));
+      put("brmAnalyticsCredits", number(m.brmCreditsIssued) + " BRM");
+      put("brmAnalyticsOrders", number(m.completedMarketplaceOrders));
+      put("brmAnalyticsMarketplaceRevenue", money(m.marketplaceCardRevenueCents) + " card portion · " + number(m.marketplaceBrmRedeemed) + " BRM used");
+      put("brmAnalyticsNew7", number(m.newLast7Days));
+      put("brmAnalyticsPending", number(m.pendingCreditPurchases));
+      put("brmAnalyticsReview", number(m.manualReviewPurchases));
+      put("brmAnalyticsReferrals", number(m.qualifiedReferrals));
+      put("brmAnalyticsActivities", number(m.activitiesLast30Days));
+      put("brmAnalyticsDonations", number(m.paidDonations) + " · " + money(m.donationRevenueCents));
+      put("brmAnalyticsSupporters", number(m.activeSupporters));
+      put("brmAnalyticsWallets", number(m.outstandingWalletCredits) + " BRM");
+      put("brmAnalyticsPush", number(m.notificationDevices) + " devices · " + number(m.membersWithNotifications) + " members");
+      status.textContent = "Updated " + new Date(data.updatedAt || Date.now()).toLocaleString() + ". Totals include confirmed payments only; pending and review items are shown separately.";
+    } catch (error) {
+      status.textContent = error.message || "Could not load the owner snapshot. Please try again.";
+    } finally {
+      ownerAnalyticsButton.disabled = false;
+    }
+  });
+
   supabaseClient.auth.getSession().then(({data}) => refreshMemberControls(data.session?.user || null));
   supabaseClient.auth.onAuthStateChange((_event, session) => refreshMemberControls(session?.user || null));
 })();
@@ -5896,4 +5961,15 @@ html body #market button#loadMarketplaceButton {
   #brmNavToggle{position:sticky!important;top:0!important}
   nav#brmMainNavigation{top:58px!important}
 }
+</style>
+
+<style id="brm-owner-analytics-compact">
+#brmOwnerAnalytics .brm-owner-analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}
+#brmOwnerAnalytics .brm-owner-analytics-grid>div,#brmOwnerAnalytics .brm-owner-analytics-more>div{min-width:0;padding:9px 10px;border:1px solid #574426;border-radius:10px;background:#090a09}
+#brmOwnerAnalytics .brm-owner-analytics-grid span,#brmOwnerAnalytics .brm-owner-analytics-more span{display:block;color:#b9ad99;font-size:.72rem;line-height:1.25}
+#brmOwnerAnalytics .brm-owner-analytics-grid strong{display:block;color:#f0d18a;font-size:1.25rem;line-height:1.25;margin:3px 0;overflow-wrap:anywhere}
+#brmOwnerAnalytics .brm-owner-analytics-grid small{display:block;color:#b9ad99;font-size:.68rem;line-height:1.25}
+#brmOwnerAnalytics .brm-owner-analytics-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+#brmOwnerAnalytics .brm-owner-analytics-more strong{display:block;color:#f0d18a;font-size:.95rem;margin-top:4px;overflow-wrap:anywhere}
+@media(max-width:640px){#brmOwnerAnalytics{padding:10px!important}#brmOwnerAnalytics .brm-owner-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#brmOwnerAnalytics .brm-owner-analytics-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
