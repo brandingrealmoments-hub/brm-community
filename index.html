@@ -2302,7 +2302,7 @@ background-size:400% 100%!important;animation:brmRainbowFlow 7s linear infinite!
 <div class="brm-adventure-intro"><div><span class="eyebrow">12 WAYS TO JOIN IN</span><h2>Choose your next adventure</h2><p>Three quick daily challenges are live now. More community games and events are grouped here so members can find everything in one place.</p></div><span class="brm-adventure-limit">Daily reward limit · 5 BRM</span></div>
 <div class="brm-adventure-grid">
 <article class="brm-adventure-card brm-adventure-live"><div class="brm-adventure-icon">☀️</div><span class="brm-adventure-label">DAILY MISSION</span><h3>Daily Check-In</h3><p>Stop by each day and collect your check-in reward.</p><div class="brm-adventure-reward">+1 BRM TOKEN</div><button class="brm-adventure-action" type="button" data-adventure-task="daily_checkin">Claim today's check-in</button><small class="brm-adventure-card-status" data-adventure-status="daily_checkin">Once per day</small></article>
-<article class="brm-adventure-card brm-adventure-live"><div class="brm-adventure-icon">🎧</div><span class="brm-adventure-label">LISTENING TRIVIA · DAILY</span><h3>Daily Song Challenge</h3><p>Listen closely to the 30-second clip. A different song and question are selected at random when the challenge loads.</p><div class="brm-adventure-question" id="brmSongTriviaQuestion">Listen to the clip. Which BRMMONEY song are you hearing?</div><div class="brm-song-clip-wrap"><iframe id="brmSongTriviaPlayer" title="30-second BRMMONEY song preview" width="100%" height="190" src="https://www.youtube-nocookie.com/embed/LYtNaXZbYPM?start=0&amp;end=30&amp;rel=0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><small>Clip plays from the beginning and is limited to the first 30 seconds.</small></div><fieldset class="brm-song-trivia-options"><legend>Which song is playing?</legend><label><input type="radio" name="brmSongTriviaChoice" value="Cardi Parti"> Cardi Parti</label><label><input type="radio" name="brmSongTriviaChoice" value="Boss Talk"> Boss Talk</label></fieldset><div class="brm-adventure-reward">+2 BRM TOKEN</div><button class="brm-adventure-action" type="button" data-adventure-task="trivia_daily">Submit listening answer</button><small class="brm-adventure-card-status" data-adventure-status="trivia_daily">One correct answer per day</small></article>
+<article class="brm-adventure-card brm-adventure-live"><div class="brm-adventure-icon">🎧</div><span class="brm-adventure-label">30-SECOND LISTENING REWARD · DAILY</span><h3>Daily Song Challenge</h3><p>Choose the daily track and listen to the complete 30-second clip. Your +2 BRM TOKEN reward is added automatically when the clip finishes. One track per member each day.</p><div class="brm-song-clip-wrap"><div id="brmSongTriviaPlayer" title="30-second BRMMONEY song preview" style="width:100%;height:190px;background:#101010;border-radius:12px;overflow:hidden"></div><small>The player starts at the beginning. Playback controls and keyboard seeking are disabled.</small></div><div class="brm-adventure-reward">+2 BRM TOKEN</div><button class="brm-adventure-action" id="brmSongTriviaStart" type="button" data-adventure-task="trivia_daily">Start today’s listening reward</button><small class="brm-adventure-card-status" id="brmSongTriviaStatus" data-adventure-status="trivia_daily" role="status" aria-live="polite">One full 30-second track per day</small></article>
 <article class="brm-adventure-card brm-adventure-live"><div class="brm-adventure-icon">🧩</div><span class="brm-adventure-label">BRAIN GAMES</span><h3>Daily Riddle</h3><p>Test your thinking with a classic riddle.</p><div class="brm-adventure-question">I speak without a mouth and hear without ears. What am I?</div><label class="brm-adventure-answer-label" for="brmAdventureRiddleAnswer">Your answer</label><input id="brmAdventureRiddleAnswer" class="brm-adventure-answer" type="text" maxlength="40" placeholder="Type your answer" autocomplete="off"><div class="brm-adventure-reward">+2 BRM TOKEN</div><button class="brm-adventure-action" type="button" data-adventure-task="brain_riddle">Submit answer</button><small class="brm-adventure-card-status" data-adventure-status="brain_riddle">One correct answer per day</small></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">📸</div><span class="brm-adventure-label">PHOTO OF THE DAY</span><h3>Community Photo</h3><p>Share a moment, discover member photos, and join photo themes.</p><span class="brm-adventure-coming">Photo of the Day coming soon</span></article>
 <article class="brm-adventure-card"><div class="brm-adventure-icon">🎨</div><span class="brm-adventure-label">CREATIVE STUDIO</span><h3>Make Something</h3><p>Try drawing prompts, design ideas, slogans, and creative challenges.</p><span class="brm-adventure-coming">Creative challenges coming soon</span></article>
@@ -3867,19 +3867,44 @@ document.getElementById("brmTreasureSubmit")?.addEventListener("click",claimBrmT
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installBrmTreasureObjects);else installBrmTreasureObjects();
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session)loadBrmTreasureHuntStatus();else document.querySelectorAll("[data-brm-treasure-object]").forEach(objectButton=>objectButton.disabled=true);});
 
-const brmSongTriviaTracks=[{id:"LYtNaXZbYPM",title:"Cardi Parti"},{id:"LAGlZM0R14E",title:"Boss Talk"}];
-const brmSongTriviaPrompts=["Listen closely. Which BRMMONEY track is playing in this clip?","Identify the song you hear in this 30-second preview.","Which of the two BRMMONEY songs is featured in the audio above?","Tune in to the preview. What is the title of this track?"];
-function setupBrmSongTrivia(){
- const track=brmSongTriviaTracks[Math.floor(Math.random()*brmSongTriviaTracks.length)];
- const prompt=brmSongTriviaPrompts[Math.floor(Math.random()*brmSongTriviaPrompts.length)];
- const player=document.getElementById("brmSongTriviaPlayer"),question=document.getElementById("brmSongTriviaQuestion");
- if(player)player.src="https://www.youtube-nocookie.com/embed/"+track.id+"?start=0&end=30&rel=0";
- if(question)question.textContent=prompt;
- const card=document.querySelector('[data-adventure-task="trivia_daily"]');
- if(card)card.dataset.songTriviaExpected=track.id+":"+track.title;
+let brmSongSessionId=null,brmSongPlayer=null,brmSongPlayerReady=false,brmSongClipEnded=false,brmSongTrackId=null;
+function loadBrmYouTubePlayerApi(onReady){
+ if(window.YT&&window.YT.Player){onReady();return;}
+ window.onYouTubeIframeAPIReady=onReady;
+ if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){
+  const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.async=true;document.head.appendChild(script);
+ }
 }
-setupBrmSongTrivia();
-document.querySelectorAll("[data-adventure-task]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.adventureTask;let a="ready";if(t==="trivia_daily"){const selected=document.querySelector('input[name="brmSongTriviaChoice"]:checked');const expected=b.dataset.songTriviaExpected||"";if(!selected){const status=document.getElementById("brmAdventureStatus");if(status)status.textContent="Choose the song you heard in the 30-second clip first.";return;}a=expected.split(":")[0]+":"+selected.value;}if(t==="brain_riddle")a=document.getElementById("brmAdventureRiddleAnswer")?.value||"";claimBrmAdventureTask(t,a.trim());}));
+async function startBrmSongListening(){
+ const button=document.getElementById("brmSongTriviaStart"),status=document.getElementById("brmSongTriviaStatus");
+ if(!button||!status)return;
+ if(brmSongSessionId&&brmSongClipEnded){await claimBrmAdventureTask("trivia_daily",brmSongSessionId);return;}
+ if(brmSongSessionId&&brmSongPlayerReady){brmSongPlayer.playVideo();button.disabled=true;button.textContent="Listening…";return;}
+ button.disabled=true;button.textContent="Preparing today’s track…";status.textContent="Setting up your secure daily listening session.";
+ try{
+  const {data,error}=await supabaseClient.rpc("start_brm_song_listening");if(error)throw error;
+  if(!data?.success){status.textContent=data?.error||"Today’s listening reward is not available.";button.textContent="Completed today";return;}
+  brmSongSessionId=data.session_id;brmSongTrackId=data.track_id;
+  loadBrmYouTubePlayerApi(()=>{
+   if(brmSongPlayer)return;
+   brmSongPlayer=new YT.Player("brmSongTriviaPlayer",{height:"190",width:"100%",videoId:brmSongTrackId,playerVars:{autoplay:0,controls:0,disablekb:1,fs:0,rel:0,playsinline:1,modestbranding:1,enablejsapi:1},events:{
+    onReady(event){event.target.cueVideoById({videoId:brmSongTrackId,startSeconds:0,endSeconds:30});brmSongPlayerReady=true;button.disabled=false;button.textContent="Play 30-second clip";status.textContent="Your track is ready. Tap Play, then let the full 30 seconds finish.";},
+    onStateChange(event){
+     if(event.data===1){button.disabled=true;button.textContent="Listening…";status.textContent="Your 30-second track is playing. Keep listening until it ends.";}
+     if(event.data===2){button.disabled=false;button.textContent="Resume clip";status.textContent="Your clip is paused. Resume it to finish the 30 seconds.";}
+     if(event.data===0&&brmSongPlayer&&brmSongPlayer.getCurrentTime()>=29){brmSongClipEnded=true;button.disabled=false;button.textContent="Verifying your reward…";status.textContent="The full clip finished. Verifying your +2 BRM TOKEN reward…";claimBrmAdventureTask("trivia_daily",brmSongSessionId);}
+    }
+   }});
+  });
+ }catch(error){console.error("Daily song session could not start:",error);status.textContent=error.message||"Could not start the listening session. Please try again.";button.disabled=false;button.textContent="Try listening again";}
+}
+document.querySelectorAll("[data-adventure-task]").forEach(b=>b.addEventListener("click",()=>{
+ const t=b.dataset.adventureTask;
+ if(t==="trivia_daily"){startBrmSongListening();return;}
+ let a="ready";
+ if(t==="brain_riddle")a=document.getElementById("brmAdventureRiddleAnswer")?.value||"";
+ claimBrmAdventureTask(t,a.trim());
+}));
 document.querySelectorAll("[data-adventure-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.adventureTab)));
 
 function updateBrmOwnerTreasureWeek(){
