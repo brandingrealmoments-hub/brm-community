@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>Private Income Dashboard</title>
+<meta name="theme-color" content="#101827"><title>Income Command Center | Owner Sign-In Protected</title>
 <style>
 :root{--bg:#0b1220;--panel:#121e30;--panel2:#17263b;--line:#2a3a50;--text:#f3f6fb;--muted:#a9b7c9;--accent:#76e0bd;--accent2:#9bb7ff;--danger:#ff9c9c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a3150 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -24,7 +24,7 @@ a{color:var(--accent2);overflow-wrap:anywhere}.footer{color:#8292a8;text-align:c
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">IN</div><div><h1>Income Command Center</h1><p class="sub">Private opportunity tracker · faceless-first · work from home</p></div></div><div class="row"><span class="pill">Private access</span><button id="logout" class="ghost hidden">Sign out</button></div></header>
+<header class="top"><div class="brand"><div class="logo">IN</div><div><h1>Income Command Center</h1><p class="sub">Private opportunity tracker · faceless-first · work from home</p></div></div><div class="row"><span class="pill">Owner sign-in protected</span><button id="logout" class="ghost hidden">Sign out</button></div></header>
 <section id="loginPanel" class="panel login"><h2>Sign in to your dashboard</h2><p class="muted">Only the approved account can enter. We'll email you a secure sign-in link.</p><div class="field"><label for="email">Authorized email</label><input id="email" type="email" value="mccurtyd400@gmail.com" autocomplete="email"></div><button id="sendLink" style="width:100%">Email me a sign-in link</button><div id="loginMsg" class="notice hidden" aria-live="polite"></div><p class="small muted">No password needed. Never share your sign-in email or link.</p></section>
 <section id="app" class="hidden">
 <div class="stats">
@@ -34,7 +34,7 @@ a{color:var(--accent2);overflow-wrap:anywhere}.footer{color:#8292a8;text-align:c
 <div class="stat"><span>Recorded earnings</span><strong id="statEarned">$0</strong></div>
 </div>
 <nav class="tabs" aria-label="Dashboard sections">
-<button class="active" data-tab="overview">Overview</button><button data-tab="opportunities">Opportunities</button><button data-tab="applications">Application tracker</button><button data-tab="work">AI Workbench</button><button data-tab="scripts">Phone scripts</button><button data-tab="updates">Daily updates</button>
+<button class="active" data-tab="overview">Overview</button><button data-tab="opportunities">Opportunities</button><button data-tab="applications">Application tracker</button><button data-tab="work">AI Workbench</button><button data-tab="scripts">Scripts & portfolio</button><button data-tab="updates">Daily updates</button>
 </nav>
 <section id="tab-overview" class="tabbody">
 <div class="grid"><div class="panel"><div class="sectionhead"><h2>Today's focus</h2><span class="tag">No face / no camera</span></div><p class="muted">Prioritize remote roles and client services that can be done behind the scenes. Phone-based work is welcome when a clear script is available.</p><ul class="muted"><li>Check new leads and verify the employer before applying.</li><li>Save good matches, then track follow-ups.</li><li>Do not pay to apply, buy starter kits, or share banking codes.</li><li>Approve every application or commitment before it is sent.</li></ul></div>
@@ -90,7 +90,7 @@ a{color:var(--accent2);overflow-wrap:anywhere}.footer{color:#8292a8;text-align:c
 <div class="panel" style="margin-top:14px"><div class="sectionhead"><h2>Work queue</h2></div><div id="workList" class="stack"></div></div>
 </section>
 <section id="tab-scripts" class="tabbody hidden">
-<div class="panel"><div class="sectionhead"><h2>Phone scripts & prompts</h2><span class="small muted">Use these as guides; personalize the details truthfully.</span></div><div id="scriptsList" class="stack"></div></div>
+<div class="panel"><div class="sectionhead"><h2>Scripts, prompts & portfolio samples</h2><span class="small muted">Open editable portfolio pieces or copy saved scripts.</span></div><div id="scriptsList" class="stack"></div></div>
 <div class="panel" style="margin-top:14px"><h2 style="margin-top:0">Add your own script</h2><form id="scriptForm"><div class="field"><label>Script title</label><input name="title" required></div><div class="field"><label>Category</label><select name="category"><option>Phone</option><option>Interview</option><option>Client outreach</option><option>Follow-up</option><option>Voicemail</option></select></div><div class="field"><label>Script text</label><textarea name="content" required></textarea></div><button type="submit">Save script</button></form></div>
 </section>
 <section id="tab-updates" class="tabbody hidden">
@@ -99,7 +99,7 @@ a{color:var(--accent2);overflow-wrap:anywhere}.footer{color:#8292a8;text-align:c
 </section>
 </section>
 <div id="appMsg" class="notice hidden" role="status"></div>
-<p class="footer">Private dashboard · Data is protected by account-based database rules. Never pay money to unlock a job or share one-time bank/security codes.</p>
+<p class="footer">The dashboard page is publicly hosted; saved records are restricted by owner-only database policies. Never pay money to unlock a job or share one-time bank/security codes.</p>
 </main>
 <script>
 const SUPABASE_URL='https://xsmmjtbzplxswzaxufqx.supabase.co';
@@ -149,7 +149,7 @@ function render(){
 function oppCard(o){return '<article class="item"><div class="row between"><div><h3>'+esc(o.title)+'</h3><p>'+esc(o.company||'Company not listed')+' · '+esc(o.opportunity_type)+'</p></div><span class="tag">'+esc(o.status)+'</span></div><p>'+esc(o.compensation||'Pay not listed')+(o.pay_frequency?' · '+esc(o.pay_frequency):'')+' · '+esc(o.location||'Location not listed')+'</p><p class="small">'+(o.requires_phone?'Phone work · ':'')+(o.camera_required?'Camera required · ':'Camera not marked required')+'</p>'+(o.notes?'<p>'+esc(o.notes)+'</p>':'')+(o.url?'<p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Open listing</a></p>':'')+'<div class="item-actions"><button class="secondary" onclick="makeApplication(\''+o.id+'\')">Track application</button><button class="ghost" onclick="changeOpp(\''+o.id+'\')">Change status</button><button class="danger" onclick="removeRow(\'income_opportunities\',\''+o.id+'\')">Delete</button></div></article>'}
 function appCard(a){return '<article class="item"><div class="row between"><div><h3>'+esc(a.role||'Application')+'</h3><p>'+esc(a.company)+'</p></div><span class="tag">'+esc(a.status)+'</span></div><p>Potential: '+money(a.expected_amount)+' · Earned: '+money(a.earned_amount)+(a.applied_at?' · Applied: '+esc(a.applied_at):'')+'</p>'+(a.next_step?'<p>Next: '+esc(a.next_step)+'</p>':'')+(a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="item-actions"><button class="ghost" onclick="changeApp(\''+a.id+'\')">Update status</button><button class="danger" onclick="removeRow(\'income_applications\',\''+a.id+'\')">Delete</button></div></article>'}
 function workCard(w){return '<article class="item"><div class="row between"><h3>'+esc(w.project_title)+'</h3><span class="tag">'+esc(w.status)+'</span></div><p>'+esc(w.client_name)+' · '+esc(w.ai_permission_status)+' · '+esc(w.approval_status)+'</p><p><strong>Deliverables:</strong> '+esc(w.deliverables)+'</p>'+(w.ai_work_plan?'<p><strong>AI work plan:</strong> '+esc(w.ai_work_plan)+'</p>':'')+(w.user_required_tasks?'<p><strong>Your tasks:</strong> '+esc(w.user_required_tasks)+'</p>':'')+(w.due_date?'<p>Due: '+esc(w.due_date)+'</p>':'')+(w.agreed_amount!==null?'<p>Agreed amount: '+money(w.agreed_amount)+'</p>':'')+(w.review_notes?'<p><strong>Review:</strong> '+esc(w.review_notes)+'</p>':'')+'</article>'}
-function scriptCard(s){return '<article class="item"><div class="row between"><h3>'+esc(s.title)+'</h3><span class="tag">'+esc(s.category)+'</span></div><p>'+esc(s.content)+'</p><div class="item-actions"><button class="secondary" onclick="copyText(\''+s.id+'\')">Copy script</button><button class="danger" onclick="removeRow(\'income_scripts\',\''+s.id+'\')">Delete</button></div><textarea id="script-'+s.id+'" class="hidden">'+esc(s.content)+'</textarea></article>'}
+function scriptCard(s){const designUrl=s.title.includes('2-Week Social Content Calendar')?'https://www.canva.com/d/Uqd8N5IP8VAtjUP':s.title.includes('Monthly Social Performance Report')?'https://www.canva.com/d/Ld7KYNFoGc61_Ou':'';return '<article class="item"><div class="row between"><h3>'+esc(s.title)+'</h3><span class="tag">'+esc(s.category)+'</span></div><p>'+esc(s.content)+'</p>'+(designUrl?'<p><a href="'+designUrl+'" target="_blank" rel="noopener">Open editable Canva portfolio sample</a></p>':'')+'<div class="item-actions"><button class="secondary" onclick="copyText(\\''+s.id+'\\')">Copy script</button><button class="danger" onclick="removeRow(\\'income_scripts\\',\\''+s.id+'\\')">Delete</button></div><textarea id="script-'+s.id+'" class="hidden">'+esc(s.content)+'</textarea></article>'}
 function updateCard(u){return '<article class="item"><h3>'+esc(u.update_date)+'</h3><p>'+esc(u.summary)+'</p>'+(u.next_actions?'<p><strong>Next:</strong> '+esc(u.next_actions)+'</p>':'')+'<div class="item-actions"><button class="danger" onclick="removeRow(\'income_daily_updates\',\''+u.id+'\')">Delete</button></div></article>'}
 function starterScript(title,category,content){return '<article class="item"><div class="row between"><h3>'+esc(title)+'</h3><span class="tag">'+esc(category)+'</span></div><p>'+esc(content)+'</p><div class="item-actions"><button class="secondary" onclick="copyStarter(\''+encodeURIComponent(content)+'\')">Copy script</button></div></article>'}
 window.copyStarter=async s=>{await navigator.clipboard.writeText(decodeURIComponent(s));message($('appMsg'),'Script copied.')};
