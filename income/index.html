@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Private Income Dashboard</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#17263b;--line:#2a3a50;--text:#f3f6fb;--muted:#a9b7c9;--accent:#76e0bd;--accent2:#9bb7ff;--danger:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a3150 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:22px 16px 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#76e0bd,#9bb7ff);display:grid;place-items:center;color:#0b1220;font-weight:900;font-size:20px}
+h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.7px}.sub{color:var(--muted);margin:3px 0 0}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}
+.panel{background:rgba(18,30,48,.94);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 32px #0002}.login{max-width:470px;margin:9vh auto}.login h2{margin-top:0}
+input,select,textarea{width:100%;background:#0c1727;border:1px solid #34465f;border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;min-width:0}textarea{min-height:95px;resize:vertical}label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}.field{margin-bottom:13px}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#092019;font-weight:750;font:inherit;cursor:pointer}button.secondary{background:#23354e;color:var(--text);border:1px solid #40536c}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.danger{background:#492b36;color:#ffd8dc;border:1px solid #75414e}button:disabled{opacity:.55;cursor:wait}
+.hidden{display:none!important}.notice{padding:11px 13px;border-radius:10px;background:#193449;color:#c9efff;margin:12px 0}.error{background:#492b36;color:#ffd8dc}.success{background:#183d35;color:#c9ffeb}
+.tabs{display:flex;gap:8px;overflow:auto;padding:3px 0 14px;margin-bottom:14px}.tabs button{white-space:nowrap;background:#142238;color:var(--muted);border:1px solid var(--line)}.tabs button.active{background:var(--accent);color:#092019;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stack{display:grid;gap:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px}.item{background:#0e1a2b;border:1px solid var(--line);border-radius:13px;padding:14px}.item h3{font-size:16px;margin:0 0 4px}.item p{margin:5px 0;color:var(--muted);white-space:pre-wrap}.tag{font-size:11px;color:#c7d8ff;background:#22334f;border-radius:99px;padding:4px 8px}.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.item-actions button{font-size:12px;padding:7px 10px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.check{display:flex;gap:8px;align-items:center}.check input{width:auto}
+.sectionhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.sectionhead h2{margin:0;font-size:21px}.empty{color:var(--muted);text-align:center;padding:25px 12px;border:1px dashed #40536c;border-radius:13px}
+a{color:var(--accent2);overflow-wrap:anywhere}.footer{color:#8292a8;text-align:center;font-size:12px;margin-top:24px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:15px 12px 40px}.panel{padding:15px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">IN</div><div><h1>Income Command Center</h1><p class="sub">Private opportunity tracker · faceless-first · work from home</p></div></div><div class="row"><span class="pill">Private access</span><button id="logout" class="ghost hidden">Sign out</button></div></header>
+<section id="loginPanel" class="panel login"><h2>Sign in to your dashboard</h2><p class="muted">Only the approved account can enter. We'll email you a secure sign-in link.</p><div class="field"><label for="email">Authorized email</label><input id="email" type="email" value="mccurtyd400@gmail.com" autocomplete="email"></div><button id="sendLink" style="width:100%">Email me a sign-in link</button><div id="loginMsg" class="notice hidden" aria-live="polite"></div><p class="small muted">No password needed. Never share your sign-in email or link.</p></section>
+<section id="app" class="hidden">
+<div class="stats">
+<div class="stat"><span>New opportunities</span><strong id="statNew">0</strong></div>
+<div class="stat"><span>Applications in progress</span><strong id="statApps">0</strong></div>
+<div class="stat"><span>Potential earnings</span><strong id="statPotential">$0</strong></div>
+<div class="stat"><span>Recorded earnings</span><strong id="statEarned">$0</strong></div>
+</div>
+<nav class="tabs" aria-label="Dashboard sections">
+<button class="active" data-tab="overview">Overview</button><button data-tab="opportunities">Opportunities</button><button data-tab="applications">Application tracker</button><button data-tab="scripts">Phone scripts</button><button data-tab="updates">Daily updates</button>
+</nav>
+<section id="tab-overview" class="tabbody">
+<div class="grid"><div class="panel"><div class="sectionhead"><h2>Today's focus</h2><span class="tag">No face / no camera</span></div><p class="muted">Prioritize remote roles and client services that can be done behind the scenes. Phone-based work is welcome when a clear script is available.</p><ul class="muted"><li>Check new leads and verify the employer before applying.</li><li>Save good matches, then track follow-ups.</li><li>Do not pay to apply, buy starter kits, or share banking codes.</li><li>Approve every application or commitment before it is sent.</li></ul></div>
+<div class="panel"><div class="sectionhead"><h2>Income pipeline</h2></div><div id="pipeline" class="stack muted">Your saved activity will appear here.</div></div></div>
+<div class="panel" style="margin-top:14px"><div class="sectionhead"><h2>Latest opportunities</h2><button class="secondary" data-goto="opportunities">Open opportunity list</button></div><div id="recentOpportunities" class="stack"></div></div>
+</section>
+<section id="tab-opportunities" class="tabbody hidden">
+<div class="panel"><div class="sectionhead"><h2>Add an opportunity</h2><span class="small muted">Paste a lead from your daily scout or add one you find</span></div>
+<form id="oppForm"><div class="formgrid">
+<div class="field"><label>Role / service title *</label><input name="title" required placeholder="Customer support representative"></div>
+<div class="field"><label>Company / client</label><input name="company" placeholder="Company name"></div>
+<div class="field"><label>Opportunity type</label><select name="opportunity_type"><option>Remote job</option><option>Freelance client</option><option>Contract work</option><option>Paid research / task</option><option>Other</option></select></div>
+<div class="field"><label>Pay / compensation</label><input name="compensation" placeholder="$18–$22/hr or $150/project"></div>
+<div class="field"><label>Pay frequency</label><select name="pay_frequency"><option value="">Not sure</option><option>Hourly</option><option>Weekly</option><option>Biweekly</option><option>Monthly</option><option>Per project</option><option>Commission</option></select></div>
+<div class="field"><label>Location</label><input name="location" placeholder="Remote / US"></div>
+<div class="field"><label>Application / listing link</label><input name="url" type="url" placeholder="https://..."></div>
+<div class="field"><label>Current status</label><select name="status"><option>New</option><option>Reviewing</option><option>Saved</option><option>Applied</option><option>Not a fit</option></select></div>
+<div class="field check"><input name="requires_phone" type="checkbox" id="phone"><label for="phone">Phone work is required</label></div>
+<div class="field check"><input name="camera_required" type="checkbox" id="camera"><label for="camera">Camera / face required</label></div>
+<div class="field full"><label>Notes / scam checks / next step</label><textarea name="notes" placeholder="Why it looks promising, requirements to verify, recruiter details..."></textarea></div>
+</div><button type="submit">Save opportunity</button></form></div>
+<div class="panel" style="margin-top:14px"><div class="sectionhead"><h2>Saved opportunities</h2><select id="oppFilter" style="max-width:180px"><option value="">All statuses</option><option>New</option><option>Reviewing</option><option>Saved</option><option>Applied</option><option>Not a fit</option></select></div><div id="opportunitiesList" class="stack"></div></div>
+</section>
+<section id="tab-applications" class="tabbody hidden">
+<div class="panel"><div class="sectionhead"><h2>Track an application or client lead</h2></div>
+<form id="appForm"><div class="formgrid">
+<div class="field"><label>Company / client *</label><input name="company" required></div><div class="field"><label>Role / project</label><input name="role"></div>
+<div class="field"><label>Status</label><select name="status"><option>Planning</option><option>Applied</option><option>Follow-up</option><option>Interview</option><option>Offer</option><option>Rejected</option><option>Withdrawn</option><option>Hired</option></select></div>
+<div class="field"><label>Date applied</label><input name="applied_at" type="date"></div>
+<div class="field"><label>Potential amount ($)</label><input name="expected_amount" type="number" min="0" step="0.01" placeholder="0"></div>
+<div class="field"><label>Earned amount ($)</label><input name="earned_amount" type="number" min="0" step="0.01" value="0"></div>
+<div class="field full"><label>Next step / follow-up</label><input name="next_step" placeholder="Call recruiter Friday / send portfolio"></div>
+<div class="field full"><label>Notes</label><textarea name="notes"></textarea></div>
+</div><button type="submit">Save tracker entry</button></form></div>
+<div class="panel" style="margin-top:14px"><div class="sectionhead"><h2>Applications & client pipeline</h2></div><div id="applicationsList" class="stack"></div></div>
+</section>
+<section id="tab-scripts" class="tabbody hidden">
+<div class="panel"><div class="sectionhead"><h2>Phone scripts & prompts</h2><span class="small muted">Use these as guides; personalize the details truthfully.</span></div><div id="scriptsList" class="stack"></div></div>
+<div class="panel" style="margin-top:14px"><h2 style="margin-top:0">Add your own script</h2><form id="scriptForm"><div class="field"><label>Script title</label><input name="title" required></div><div class="field"><label>Category</label><select name="category"><option>Phone</option><option>Interview</option><option>Client outreach</option><option>Follow-up</option><option>Voicemail</option></select></div><div class="field"><label>Script text</label><textarea name="content" required></textarea></div><button type="submit">Save script</button></form></div>
+</section>
+<section id="tab-updates" class="tabbody hidden">
+<div class="panel"><h2 style="margin-top:0">Daily scout notes</h2><p class="muted">Add a short summary from your daily opportunity report. The scheduled scout currently reports in ChatGPT; it does not automatically write into this dashboard.</p><form id="updateForm"><div class="field"><label>What was found today?</label><textarea name="summary" required placeholder="New remote roles, client leads, pay ranges, and any concerns..."></textarea></div><div class="field"><label>Next actions</label><textarea name="next_actions" placeholder="Review two listings, prepare a call, follow up..."></textarea></div><button type="submit">Save daily update</button></form></div>
+<div class="panel" style="margin-top:14px"><div class="sectionhead"><h2>Saved updates</h2></div><div id="updatesList" class="stack"></div></div>
+</section>
+</section>
+<div id="appMsg" class="notice hidden" role="status"></div>
+<p class="footer">Private dashboard · Data is protected by account-based database rules. Never pay money to unlock a job or share one-time bank/security codes.</p>
+</main>
+<script>
+const SUPABASE_URL='https://xsmmjtbzplxswzaxufqx.supabase.co';
+const SUPABASE_KEY='sb_publishable_MJCc4EAAIHkiIzjk2xn1Ng_naRtEoI4';
+const OWNER='mccurtyd400@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let rows={opportunities:[],applications:[],scripts:[],updates:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(n||0));
+function message(el,msg,error=false){el.textContent=msg;el.classList.remove('hidden','error','success');if(error)el.classList.add('error');else el.classList.add('success')}
+function clearMessage(el){el.classList.add('hidden')}
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function nav(tab){document.querySelectorAll('.tabbody').forEach(x=>x.classList.add('hidden'));$('tab-'+tab).classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
+async function signedIn(session){
+ const user=session?.user;
+ if(!user || user.email?.toLowerCase()!==OWNER){await db.auth.signOut();$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden');return}
+ $('loginPanel').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');await loadAll();
+}
+async function refreshSession(){const {data:{session}}=await db.auth.getSession();if(session)await signedIn(session)}
+$('sendLink').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(email!==OWNER){message($('loginMsg'),'This email is not authorized for this private dashboard.',true);return}
+ $('sendLink').disabled=true;$('sendLink').textContent='Sending...';
+ const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.href}});
+ $('sendLink').disabled=false;$('sendLink').textContent='Email me a sign-in link';
+ if(error)message($('loginMsg'),error.message,true);else message($('loginMsg'),'Secure sign-in link sent. Open the email on this device, then return to this dashboard. If it says the redirect URL is not allowed, the dashboard URL must be added to Supabase Auth redirect settings.');
+};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+db.auth.onAuthStateChange((_event,session)=>{if(session)signedIn(session);else{$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('logout').classList.add('hidden')}});
+async function load(table){const {data,error}=await db.from(table).select('*').order(table==='income_daily_updates'?'update_date':'created_at',{ascending:false});if(error)throw error;return data||[]}
+async function loadAll(){try{[rows.opportunities,rows.applications,rows.scripts,rows.updates]=await Promise.all([load('income_opportunities'),load('income_applications'),load('income_scripts'),load('income_daily_updates')]);render()}catch(e){message($('appMsg'),'Could not load dashboard data: '+e.message,true)}}
+function itemEmpty(target,msg){$(target).innerHTML='<div class="empty">'+esc(msg)+'</div>'}
+function render(){
+ $('statNew').textContent=rows.opportunities.filter(x=>x.status==='New').length;
+ $('statApps').textContent=rows.applications.filter(x=>['Planning','Applied','Follow-up','Interview','Offer'].includes(x.status)).length;
+ $('statPotential').textContent=money(rows.applications.reduce((a,x)=>a+Number(x.expected_amount||0),0));
+ $('statEarned').textContent=money(rows.applications.reduce((a,x)=>a+Number(x.earned_amount||0),0));
+ const recent=rows.opportunities.slice(0,4);$('recentOpportunities').innerHTML=recent.length?recent.map(oppCard).join(''):('<div class="empty">No saved opportunities yet. Add a lead from your daily scout.</div>');
+ $('pipeline').innerHTML='<div class="row between"><span>Saved leads</span><strong>'+rows.opportunities.length+'</strong></div><div class="row between"><span>Interviews / offers</span><strong>'+rows.applications.filter(x=>['Interview','Offer'].includes(x.status)).length+'</strong></div><div class="row between"><span>Hired / completed</span><strong>'+rows.applications.filter(x=>x.status==='Hired').length+'</strong></div><div class="row between"><span>Daily notes</span><strong>'+rows.updates.length+'</strong></div>';
+ const f=$('oppFilter').value;const ops=rows.opportunities.filter(x=>!f||x.status===f);$('opportunitiesList').innerHTML=ops.length?ops.map(oppCard).join(''):'<div class="empty">No opportunities match this filter.</div>';
+ $('applicationsList').innerHTML=rows.applications.length?rows.applications.map(appCard).join(''):'<div class="empty">No applications tracked yet.</div>';
+ $('scriptsList').innerHTML=rows.scripts.length?rows.scripts.map(scriptCard).join(''):[starterScript('First phone screen','Phone','Hi, my name is [name]. I’m calling about the [role] opening. I’d like to confirm whether the position is still open, whether it is fully remote, and what the next step is. I’m especially interested in understanding the schedule, pay range, and whether any camera-on work is required.'),starterScript('Ask about legitimacy','Phone','Before I share sensitive information, could you please tell me the company’s full legal name, official website, the job ID, and where this role is listed on your company careers page? I do not pay application, equipment, training, or background-check fees to an individual.'),starterScript('Follow-up after applying','Follow-up','Hello, this is [name]. I recently applied for [role] on [date]. I’m calling to confirm that my application was received and to ask whether there is an estimated timeline for next steps. Thank you for your time.')].join('');
+ $('updatesList').innerHTML=rows.updates.length?rows.updates.map(updateCard).join(''):'<div class="empty">No daily notes saved yet.</div>';
+}
+function oppCard(o){return '<article class="item"><div class="row between"><div><h3>'+esc(o.title)+'</h3><p>'+esc(o.company||'Company not listed')+' · '+esc(o.opportunity_type)+'</p></div><span class="tag">'+esc(o.status)+'</span></div><p>'+esc(o.compensation||'Pay not listed')+(o.pay_frequency?' · '+esc(o.pay_frequency):'')+' · '+esc(o.location||'Location not listed')+'</p><p class="small">'+(o.requires_phone?'Phone work · ':'')+(o.camera_required?'Camera required · ':'Camera not marked required')+'</p>'+(o.notes?'<p>'+esc(o.notes)+'</p>':'')+(o.url?'<p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Open listing</a></p>':'')+'<div class="item-actions"><button class="secondary" onclick="makeApplication(\''+o.id+'\')">Track application</button><button class="ghost" onclick="changeOpp(\''+o.id+'\')">Change status</button><button class="danger" onclick="removeRow(\'income_opportunities\',\''+o.id+'\')">Delete</button></div></article>'}
+function appCard(a){return '<article class="item"><div class="row between"><div><h3>'+esc(a.role||'Application')+'</h3><p>'+esc(a.company)+'</p></div><span class="tag">'+esc(a.status)+'</span></div><p>Potential: '+money(a.expected_amount)+' · Earned: '+money(a.earned_amount)+(a.applied_at?' · Applied: '+esc(a.applied_at):'')+'</p>'+(a.next_step?'<p>Next: '+esc(a.next_step)+'</p>':'')+(a.notes?'<p>'+esc(a.notes)+'</p>':'')+'<div class="item-actions"><button class="ghost" onclick="changeApp(\''+a.id+'\')">Update status</button><button class="danger" onclick="removeRow(\'income_applications\',\''+a.id+'\')">Delete</button></div></article>'}
+function scriptCard(s){return '<article class="item"><div class="row between"><h3>'+esc(s.title)+'</h3><span class="tag">'+esc(s.category)+'</span></div><p>'+esc(s.content)+'</p><div class="item-actions"><button class="secondary" onclick="copyText(\''+s.id+'\')">Copy script</button><button class="danger" onclick="removeRow(\'income_scripts\',\''+s.id+'\')">Delete</button></div><textarea id="script-'+s.id+'" class="hidden">'+esc(s.content)+'</textarea></article>'}
+function updateCard(u){return '<article class="item"><h3>'+esc(u.update_date)+'</h3><p>'+esc(u.summary)+'</p>'+(u.next_actions?'<p><strong>Next:</strong> '+esc(u.next_actions)+'</p>':'')+'<div class="item-actions"><button class="danger" onclick="removeRow(\'income_daily_updates\',\''+u.id+'\')">Delete</button></div></article>'}
+function starterScript(title,category,content){return '<article class="item"><div class="row between"><h3>'+esc(title)+'</h3><span class="tag">'+esc(category)+'</span></div><p>'+esc(content)+'</p><div class="item-actions"><button class="secondary" onclick="copyStarter(\''+encodeURIComponent(content)+'\')">Copy script</button></div></article>'}
+window.copyStarter=async s=>{await navigator.clipboard.writeText(decodeURIComponent(s));message($('appMsg'),'Script copied.')};
+window.copyText=async id=>{await navigator.clipboard.writeText($('script-'+id).value);message($('appMsg'),'Script copied.')};
+window.removeRow=async(table,id)=>{if(!confirm('Delete this saved item?'))return;const {error}=await db.from(table).delete().eq('id',id);if(error)message($('appMsg'),error.message,true);else await loadAll()};
+window.changeOpp=async id=>{const item=rows.opportunities.find(x=>x.id===id);const status=prompt('Enter status: New, Reviewing, Saved, Applied, or Not a fit',item.status);if(!status)return;if(!['New','Reviewing','Saved','Applied','Not a fit'].includes(status)){message($('appMsg'),'Choose one of the listed statuses.',true);return}const {error}=await db.from('income_opportunities').update({status}).eq('id',id);if(error)message($('appMsg'),error.message,true);else await loadAll()};
+window.changeApp=async id=>{const item=rows.applications.find(x=>x.id===id);const status=prompt('Enter status: Planning, Applied, Follow-up, Interview, Offer, Rejected, Withdrawn, or Hired',item.status);if(!status)return;if(!['Planning','Applied','Follow-up','Interview','Offer','Rejected','Withdrawn','Hired'].includes(status)){message($('appMsg'),'Choose one of the listed statuses.',true);return}const {error}=await db.from('income_applications').update({status}).eq('id',id);if(error)message($('appMsg'),error.message,true);else await loadAll()};
+window.makeApplication=id=>{const o=rows.opportunities.find(x=>x.id===id);nav('applications');$('appForm').elements.company.value=o.company||'';$('appForm').elements.role.value=o.title||'';$('appForm').elements.notes.value=o.url?'Listing: '+o.url+'\n'+(o.notes||''):(o.notes||'');window.scrollTo({top:0,behavior:'smooth'})};
+$('oppFilter').onchange=render;
+$('oppForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=formData(f);d.requires_phone=f.elements.requires_phone.checked;d.camera_required=f.elements.camera_required.checked;const {error}=await db.from('income_opportunities').insert(d);if(error)message($('appMsg'),error.message,true);else{f.reset();await loadAll();message($('appMsg'),'Opportunity saved.')}};
+$('appForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=formData(f);d.expected_amount=d.expected_amount?Number(d.expected_amount):null;d.earned_amount=Number(d.earned_amount||0);d.applied_at=d.applied_at||null;const {error}=await db.from('income_applications').insert(d);if(error)message($('appMsg'),error.message,true);else{f.reset();await loadAll();message($('appMsg'),'Tracker entry saved.')}};
+$('scriptForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;const {error}=await db.from('income_scripts').insert(formData(f));if(error)message($('appMsg'),error.message,true);else{f.reset();await loadAll();message($('appMsg'),'Script saved.')}};
+$('updateForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;const {error}=await db.from('income_daily_updates').insert(formData(f));if(error)message($('appMsg'),error.message,true);else{f.reset();await loadAll();message($('appMsg'),'Daily update saved.')}};
+refreshSession();
+</script></body></html>
