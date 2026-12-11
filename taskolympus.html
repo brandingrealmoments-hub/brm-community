@@ -143,7 +143,7 @@ async function startMfaEnrollment(){
   }
   listed=await sb.auth.mfa.listFactors();if(listed.error)throw listed.error;
   if((listed.data.totp||[]).length)throw Error("An authenticator factor is still registered. Sign out, sign back in, and retry setup.");
-  const enrolled=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"TASKOLYMPUS Founder Authenticator"});
+  const enrolled=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"TASKOLYMPUS Founder Authenticator "+new Date().toISOString()});
   if(enrolled.error)throw enrolled.error;
   mfaFactorId=enrolled.data.id;
   $("mfaQr").src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(enrolled.data.totp.qr_code);
