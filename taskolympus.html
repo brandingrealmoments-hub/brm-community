@@ -122,6 +122,26 @@ async function showMfaGate(user){
 async function startMfaEnrollment(){
  $("mfaEnroll").disabled=true;
  try{
+  // Reconcile an existing factor before attempting to create another one.
+  let listed=await sb.auth.mfa.listFactors();if(listed.error)throw listed.error;
+  const factors=listed.data.totp||[];
+  const verified=factors.find(x=>x.status==="verified");
+  if(verified){
+   mfaFactorId=verified.id;
+   const challenge=await sb.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
+   mfaChallengeId=challenge.data.id;
+   $("mfaEnrollPanel").classList.add("hidden");
+   $("mfaCodePanel").classList.remove("hidden");
+   mfaMessage("An authenticator is already registered. Enter its current 6-digit code to continue.");
+   $("mfaEnroll").classList.add("hidden");
+   return;
+  }
+  // Remove unfinished enrollments left by interrupted setup attempts.
+  for(const factor of factors.filter(x=>x.status!=="verified")){
+   const removed=await sb.auth.mfa.unenroll({factorId:factor.id});if(removed.error)throw removed.error;
+  }
+  listed=await sb.auth.mfa.listFactors();if(listed.error)throw listed.error;
+  if((listed.data.totp||[]).length)throw Error("An authenticator factor is still registered. Sign out, sign back in, and retry setup.");
   const enrolled=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"TASKOLYMPUS Founder Authenticator"});
   if(enrolled.error)throw enrolled.error;
   mfaFactorId=enrolled.data.id;
@@ -132,7 +152,7 @@ async function startMfaEnrollment(){
   const challenge=await sb.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
   mfaChallengeId=challenge.data.id;
   $("mfaCodePanel").classList.remove("hidden");
-  mfaMessage("Scan the QR code or enter the setup key, then type the 6-digit code shown by your authenticator app.");
+  mfaMessage("Scan the NEW QR code or enter its NEW setup key, then type the current 6-digit code from your authenticator app.");
  }catch(e){mfaMessage(e.message||"Authenticator setup failed. Please try again.",true);$("mfaEnroll").disabled=false}
 }
 async function verifyMfa(){
