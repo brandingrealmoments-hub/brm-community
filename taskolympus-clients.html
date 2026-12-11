@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TASKOLYMPUS · Private Client Inbox</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--line:#66552f;--gold:#e9c574;--muted:#aeb8ca}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#080d19,#101a2a 60%,#090e19);color:#f6f0e3;font:15px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:22px 14px}.head,.card{border:1px solid rgba(233,197,116,.45);border-radius:14px;background:linear-gradient(145deg,#192438,#0e1727);padding:16px;margin-bottom:14px}
+h1,h2{font-family:Georgia,serif;color:#f0d99f}h1{font-size:23px;margin:3px 0}.muted,small{color:var(--muted)}.notice{padding:12px;border:1px solid #927642;background:#282317;color:#f2dfb3;border-radius:9px;margin:12px 0}.ok{border-color:#32634e;background:#10251d;color:#b8efd1}.err{border-color:#78444b;background:#28171b;color:#ffc0c0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:6px;margin:10px 0}label{font-size:12px;color:#d2bd8e}input,textarea,select{width:100%;background:#090f1c;color:white;border:1px solid #59617a;border-radius:8px;padding:10px;font:inherit}textarea{min-height:75px}.btn{background:linear-gradient(180deg,#293952,#1a2940);color:#f4e9cf;border:1px solid #7b6944;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tag{border:1px solid #65738a;border-radius:20px;padding:4px 8px;font-size:11px}.entry{border-top:1px solid #46536a;padding-top:12px;margin-top:12px;overflow-wrap:anywhere}.entry p{color:#c1cada;font-size:13px;white-space:pre-wrap}.hidden{display:none!important}a{color:#f0d18a}
+@media(max-width:640px){.grid{grid-template-columns:1fr}main{padding:12px}}
+</style></head><body><main>
+<header class="head"><div class="muted">Ω · THE FOUNDER'S CITADEL</div><h1>Private Client Application Inbox</h1><p class="muted">Owner-only review. This page never sends messages, accepts contracts, or starts work.</p><div class="actions"><a class="btn" href="taskolympus.html">Back to TASKOLYMPUS</a><button class="btn" id="refresh">Refresh inbox</button><button class="btn" id="signout">Sign out</button></div></header>
+<div id="status" class="notice">Checking Founder session and authenticator security…</div><section id="list" class="hidden"></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(function(){
+const sb=supabase.createClient("https://xsmmjtbzplxswzaxufqx.supabase.co","sb_publishable_MJCc4EAAIHkiIzjk2xn1Ng_naRtEoI4");
+const OWNER="1f237aaa-e313-4e26-a8dd-1fef6c6055f8",EMAIL="mccurtyd400@gmail.com";
+const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows=[];
+function message(t,kind="notice"){ $("status").className="notice "+kind;$("status").textContent=t; }
+function date(v){return v?new Date(v).toLocaleString():"—";}
+function render(){
+ $("list").classList.remove("hidden");
+ if(!rows.length){$("list").innerHTML='<div class="card">No client requests have been received yet. The public intake page is still staged; do not distribute its link until launch approval.</div>';return;}
+ $("list").innerHTML=rows.map(r=>'<article class="card"><div class="actions"><span class="tag">'+esc(r.status)+'</span><span class="tag">AI permission: '+esc(r.ai_assistance_permission)+'</span><span class="tag">Contact consent: '+(r.contact_consent?"yes":"no")+'</span></div><h2>'+esc(r.client_name)+' · '+esc(r.service_requested)+'</h2><p class="muted">'+esc(r.company_name||"No company provided")+' · '+esc(date(r.created_at))+'</p><p><b>Email:</b> '+esc(r.client_email)+' · <b>Phone:</b> '+esc(r.client_phone||"not provided")+'</p><p><b>Budget:</b> '+esc(r.budget_range||"not specified")+' · <b>Deadline:</b> '+esc(r.desired_deadline||"not specified")+'</p><p><b>Website:</b> '+(r.website_url?'<a href="'+esc(r.website_url)+'" target="_blank" rel="noopener">Open supplied website</a>':"not provided")+'</p><div class="entry"><b>Project details</b><p>'+esc(r.project_details)+'</p></div><div class="field"><label>REVIEW STATUS</label><select data-status="'+esc(r.id)+'">'+["new","reviewing","accepted","declined","closed"].map(s=>'<option value="'+s+'" '+(r.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></div><div class="field"><label>PRIVATE FOUNDER NOTES (not sent to client)</label><textarea data-notes="'+esc(r.id)+'" maxlength="4000">'+esc(r.internal_notes||"")+'</textarea></div><div class="actions"><button class="btn" data-save="'+esc(r.id)+'">Save review</button></div><small>Consent recorded: '+esc(date(r.consent_recorded_at))+' · Saving status/notes sends no message and creates no agreement.</small></article>').join("");
+}
+async function load(){
+ message("Loading private applications…");
+ const {data,error}=await sb.functions.invoke("taskolympus-client-admin",{body:{action:"list"}});
+ if(error)throw error;if(!data?.ok)throw Error(data?.error||"Could not load inbox.");
+ rows=data.applications||[];render();message(rows.length+" private request(s) loaded. No client was contacted and no project was accepted.","ok");
+}
+async function gate(){
+ try{
+  const s=await sb.auth.getSession();if(!s.data.session){message("Sign in through the main TASKOLYMPUS page first, then return here.","err");return;}
+  const u=await sb.auth.getUser();if(!u.data.user||u.data.user.id!==OWNER||String(u.data.user.email||"").toLowerCase()!==EMAIL){await sb.auth.signOut();message("This account is not authorized for Founder access.","err");return;}
+  const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.error)throw a.error;
+  if(a.data.currentLevel!=="aal2"){message("Complete authenticator verification in the main TASKOLYMPUS page, then return to this inbox.","err");return;}
+  await load();
+ }catch(e){message(e.message||"Secure inbox unavailable. Return to TASKOLYMPUS and sign in again.","err");}
+}
+$("refresh").onclick=async()=>{try{await load()}catch(e){message(e.message||"Refresh failed.","err")}};
+$("signout").onclick=async()=>{await sb.auth.signOut();location.href="taskolympus.html"};
+$("list").onclick=async e=>{const b=e.target.closest("[data-save]");if(!b)return;const id=b.dataset.save;b.disabled=true;try{
+ const status=$("list").querySelector('[data-status="'+id+'"]').value,notes=$("list").querySelector('[data-notes="'+id+'"]').value;
+ const {data,error}=await sb.functions.invoke("taskolympus-client-admin",{body:{action:"update",id,status,internal_notes:notes}});
+ if(error)throw error;if(!data?.ok)throw Error(data?.error||"Update failed.");await load();
+ }catch(err){message(err.message||"Could not save review.","err")}finally{b.disabled=false}};
+gate();
+})();
+</script></body></html>
