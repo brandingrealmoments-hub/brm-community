@@ -146,7 +146,7 @@ async function startMfaEnrollment(){
   const enrolled=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"TASKOLYMPUS Founder Authenticator "+new Date().toISOString()});
   if(enrolled.error)throw enrolled.error;
   mfaFactorId=enrolled.data.id;
-  $("mfaQr").src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(enrolled.data.totp.qr_code);
+  const qr=enrolled.data.totp.qr_code||"";$("mfaQr").src=qr.startsWith("data:image/")?qr:"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(qr);
   $("mfaQr").classList.remove("hidden");
   $("mfaSecret").textContent=enrolled.data.totp.secret;
   $("mfaEnrollPanel").classList.remove("hidden");
