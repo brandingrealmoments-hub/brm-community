@@ -121,9 +121,9 @@ async function showMfaGate(user){
   $("mfaCodePanel").classList.remove("hidden");
   mfaMessage("Enter the current 6-digit code from your authenticator app to open the Founder control center.");
  }else{
-  for(const factor of (listed.data.totp||[]).filter(x=>x.status==="unverified")){const removed=await sb.auth.mfa.unenroll({factorId:factor.id});if(removed.error)throw removed.error;}
-  $("mfaEnroll").classList.remove("hidden");
-  mfaMessage("Your Founder account needs a verified authenticator app before private TASKOLYMPUS records can open.");
+  $("mfaEnroll").classList.add("hidden");
+  mfaMessage("No verified authenticator is registered. Creating a fresh setup QR code now…");
+  await startMfaEnrollment();
  }
 }
 async function startMfaEnrollment(){
@@ -160,7 +160,7 @@ async function startMfaEnrollment(){
   mfaChallengeId=challenge.data.id;
   $("mfaCodePanel").classList.remove("hidden");
   mfaMessage("Scan the NEW QR code or enter its NEW setup key, then type the current 6-digit code from your authenticator app.");
- }catch(e){mfaMessage(e.message||"Authenticator setup failed. Please try again.",true);$("mfaEnroll").disabled=false}
+ }catch(e){mfaMessage(e.message||"Authenticator setup failed. Please try again.",true);$("mfaEnroll").disabled=false;$("mfaEnroll").classList.remove("hidden")}
 }
 async function verifyMfa(){
  const code=$("mfaCode").value.replace(/\D/g,"");
