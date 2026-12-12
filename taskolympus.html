@@ -189,6 +189,14 @@ async function session(){
  if(!x.data.session){$("app").classList.add("hidden");$("mfaGate").classList.add("hidden");$("login").classList.remove("hidden");return}
  let u=await sb.auth.getUser();
  if(!u.data.user||u.data.user.id!==OWNER){await sb.auth.signOut();$("app").classList.add("hidden");$("mfaGate").classList.add("hidden");$("login").classList.remove("hidden");$("loginMsg").textContent="This account is not authorized.";return}
+ // Enforce the same MFA assurance requirement as the Production Workbench.
+ // Never display Founder records or claim Founder verification at AAL1.
+ const assurance=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(assurance.error)throw assurance.error;
+ if(assurance.data.currentLevel!=="aal2"){
+  await showMfaGate(u.data.user);
+  return;
+ }
  $("login").classList.add("hidden");$("mfaGate").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=u.data.user.email;$("out").classList.remove("hidden");await load()
 }
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;try{let r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(r.data.user.id!==OWNER){await sb.auth.signOut();throw Error("This account is not authorized for Founder access.")}await session()}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").className="notice err"}finally{$("loginBtn").disabled=false}};
