@@ -61,20 +61,6 @@ footer{text-align:center;color:#8793a9;font:11px Georgia,serif;letter-spacing:.1
 .hero-art{margin:0 0 18px;border:1px solid rgba(233,197,116,.62);border-radius:16px;overflow:hidden;background:#080d19;box-shadow:0 14px 40px #0008;position:relative}.hero-art img{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;object-position:center}.hero-art:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #080d1980,inset 0 -24px 38px #080d19aa}@media(max-width:520px){.hero-art{margin-bottom:12px}.hero-art img{max-height:230px}}
 </style></head><body><main class="wrap"><header class="head"><div class="brand"><div class="sigil">Ω</div><div><div class="eyebrow">THE OLYMPIAN FOUNDER'S SEAT</div><h1>TASKOLYMPUS</h1><div class="sub">The Citadel · Private Empire Control Center</div></div></div><div><span id="who" class="sub"></span> <button id="out" class="btn hidden">Sign out</button></div></header>
 <section class="hero-art" id="taskolympus-greek-hero" aria-label="Greek mythology command center artwork"><img src="assets/467a5d437afbf4142dd5282436add7448b701ca8a0c0f0435843fadc6fc404c7.png" alt="Greek mythology inspired TASKOLYMPUS command center artwork"></section><section id="login" class="panel login"><div class="eyebrow">RESTRICTED ACCESS</div><h2>Founder sign in</h2><p class="sub">Only the authorized Founder account can view private records.</p><div id="loginMsg" class="notice hidden"></div><form id="loginForm"><div class="field"><label>EMAIL</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn primary" id="loginBtn">Sign in securely</button></form><small>Use your existing account. Public registration is disabled.</small></section>
-<section id="mfaGate" class="panel login hidden" aria-live="polite">
-<div class="eyebrow">SECOND FACTOR REQUIRED</div><h2>Founder identity verification</h2>
-<p id="mfaMessage" class="notice">Checking your authenticator setup…</p>
-<div id="mfaEnrollPanel" class="hidden">
-<p class="sub">Use an authenticator app such as Google Authenticator, Microsoft Authenticator, or 1Password. Scan this QR code, or enter the setup key manually.</p>
-<img id="mfaQr" class="mfa-qr hidden" alt="Authenticator setup QR code">
-<div class="field"><label>MANUAL SETUP KEY</label><code id="mfaSecret" class="mfa-secret"></code></div>
-</div>
-<div id="mfaCodePanel" class="hidden">
-<div class="field"><label>6-DIGIT AUTHENTICATOR CODE</label><input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456"></div>
-<button id="mfaVerify" class="btn primary">Verify and continue</button>
-</div>
-<div class="actions"><button id="mfaEnroll" class="btn primary hidden">Set up authenticator app</button><button id="mfaSignOut" class="btn">Sign out</button></div>
-</section>
 <section id="app" class="hidden"><div id="notice" class="notice">Loading…</div><div class="metrics"><div class="metric"><strong id="nBranches">—</strong><span>Configured branches</span></div><div class="metric"><strong id="nRoles">—</strong><span>Active Immortals</span></div><div class="metric"><strong id="nFlows">—</strong><span>Workflow templates</span></div><div class="metric"><strong id="nTasks">—</strong><span>Queued tasks</span></div><div class="metric"><strong id="nApprovals">—</strong><span>Pending approvals</span></div></div><nav class="tabs" id="tabs"><button class="tab on" data-view="branches">Branches</button><button class="tab" data-view="tasks">Task queue</button><button class="tab" data-view="approvals">Approvals</button><button class="tab" data-view="roles">Immortals Roles</button><button class="tab" data-view="workers">Immortal Command</button><button class="tab" data-view="flows">Workflows</button><button class="tab" data-view="audit">Audit trail</button><button class="tab" data-view="clients">Client applications</button><button class="tab" data-view="funding-watch">Funding Watch</button><a class="tab" href="income-sources.html" style="text-decoration:none">Income sources</a><a class="tab" href="income-workbench.html" style="text-decoration:none">Production workbench</a></nav>
 <section id="funding-watch" class="hidden"><div class="row"><div><h2>Funding Watch</h2><small>Five accounts to monitor · no automatic payments are authorized here</small></div><span class="tag">Monitor only</span></div><p class="funding-intro">Use this compact panel to watch possible operating costs for TASKOLYMPUS and Upwork. You do not need to fund every account. Check actual usage and account notices before paying. Prices and plan details can change; links open each provider’s official billing or pricing page.</p><div class="funding-grid"><article class="funding-card"><h3>1 · Upwork Connects</h3><div class="cost">Basic plan: $0/month · extra Connects: $0.15 each</div><p>Only buy Connects if you choose to submit more proposals after your available balance is used. Connects are not required to keep the account open or receive payouts. Check the purchase page before buying; Connects are sold in bundles.</p><a href="https://www.upwork.com/nx/plans/membership/" target="_blank" rel="noopener">Open Upwork Connects / membership</a></article><article class="funding-card"><h3>2 · OpenAI API usage</h3><div class="cost">Usage-based · prepaid initial minimum $5</div><p>Potential TASKOLYMPUS AI operating cost when its OpenAI API workflow runs. Before adding credits, inspect usage and billing. Auto-reload is enabled by default during prepaid setup—turn it off if you do not want automatic purchases. Do not fund until the deployed provider and usage are confirmed.</p><a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener">Open OpenAI API billing</a></article><article class="funding-card"><h3>3 · Supabase backend</h3><div class="cost">Free: $0 · Pro: from $25/month</div><p>Hosts TASKOLYMPUS authentication, database, and functions. Stay on Free while it meets the project’s needs. Free projects may pause after one week of inactivity; consider Pro only if reliability or capacity requires it.</p><a href="https://supabase.com/dashboard/project/xsmmjtbzplxswzaxufqx/settings/billing" target="_blank" rel="noopener">Open this project’s billing</a></article><article class="funding-card"><h3>4 · GitHub</h3><div class="cost">Free plan: $0</div><p>Stores the code and hosts the public GitHub Pages site for free repositories. No upgrade is needed just to keep the current public Pages site online. Paid plans and add-ons are optional.</p><a href="https://github.com/settings/billing" target="_blank" rel="noopener">Open GitHub billing</a></article><article class="funding-card"><h3>5 · Upwork Freelancer Plus</h3><div class="cost">Optional: $19.99/month · Basic: $0</div><p>Optional membership, not a requirement to work or receive earnings. Stay on Basic unless the extra Connects and features clearly justify the monthly charge. This is separate from buying Connects.</p><a href="https://www.upwork.com/pricing/freelancer" target="_blank" rel="noopener">Compare Upwork plans</a></article></div><div class="notice" style="margin-top:12px">Spending rule: do not add a payment method, buy credits, subscribe, or enable auto-reload just because a balance page suggests it. Review the amount, purpose, and expected benefit first. Upwork’s service fee is deducted from earnings under the contract terms; it is not a deposit to keep the account open.</div><p class="funding-meta">Reviewed against official provider pages on December 11, 2026. Prices and terms can change. This panel is a watchlist, not a live billing integration and does not read balances or make payments.</p></section><section id="branches"><div class="row"><div><h2>Empire structure</h2><small>Root organization and 10 configured branches</small></div><button class="btn primary" id="newTask">+ Create task</button></div><div id="branchGrid" class="grid"></div></section>
 <section id="tasks" class="hidden"><div class="row"><h2>Task queue</h2><button class="btn primary" id="newTask2">+ Create task</button></div><div id="taskList" class="list"></div></section>
@@ -103,97 +89,12 @@ async function workerStatus(){try{
  if(!refreshed.data.session)throw Error("Sign in again.");
  let r=await sb.functions.invoke("taskolympus-worker",{body:{action:"status"}});if(r.error)throw r.error;let s=r.data||{};let p=await sb.functions.invoke("taskolympus-worker",{body:{action:"provider_check"}});let a=p.data||{};let auth=a.authenticated===true?"API authentication confirmed (no generation requested)":a.http_status===401?"API key rejected (401)":a.http_status===403?"API key lacks permission (403)":a.http_status===429?"Provider rate/quota restriction (429)":a.error||"API authentication not confirmed";$("runtimeStatus").textContent="Provider: "+(s.provider_configured?"OpenAI secret detected":"OpenAI secret missing")+" · "+auth+" · Profiles: "+s.enabled_profiles+"/"+s.profiles+" enabled · Active roles: "+s.active_roles+" · Active branches: "+(s.active_branches??0)+" · Active workflows: "+(s.active_workflows??0)+" · Runnable branches: "+(s.runnable_branches??0)+" · "+(s.execution_ready?"Ready for manually approved tasks":"Not ready yet");$("runtimeStatus").className="notice "+(a.authenticated===true?"ok":"err")}catch(e){$("runtimeStatus").textContent="Immortal status unavailable: "+(e.message||"Sign in again.");$("runtimeStatus").className="notice err"}}
 async function load(){try{let r=await sb.functions.invoke("taskolympus-control",{body:{action:"overview"}});if(r.error)throw r.error;if(!r.data?.ok)throw Error(r.data?.error||"Overview unavailable");d=r.data;render();await workerStatus();note("Founder identity verified. Private records loaded. Immortal Command is deployed; each run still requires an approved task and a manual Run action.","ok")}catch(e){note(e.message||"Unable to load control data. Sign in again.","err")}}
-let mfaFactorId="",mfaChallengeId="";
-function mfaMessage(message,isError=false){$("mfaMessage").textContent=message;$("mfaMessage").className="notice "+(isError?"err":"")}
-async function showMfaGate(user){
- $("login").classList.add("hidden");$("app").classList.add("hidden");$("mfaGate").classList.remove("hidden");$("who").textContent=user.email||"Founder";$("out").classList.add("hidden");
- $("mfaEnrollPanel").classList.add("hidden");$("mfaCodePanel").classList.add("hidden");$("mfaEnroll").classList.add("hidden");$("mfaQr").classList.add("hidden");$("mfaCode").value="";
- mfaFactorId="";mfaChallengeId="";
- const listed=await sb.auth.mfa.listFactors();if(listed.error)throw listed.error;
- const verified=(listed.data.totp||[]).find(x=>x.status==="verified");
- if(verified){
-  mfaFactorId=verified.id;
-  const challenge=await sb.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
-  mfaChallengeId=challenge.data.id;
-  $("mfaCodePanel").classList.remove("hidden");
-  mfaMessage("Enter the current 6-digit code from your authenticator app to open the Founder control center.");
- }else{
-  $("mfaEnroll").classList.add("hidden");
-  mfaMessage("No verified authenticator is registered. Creating a fresh setup QR code now…");
-  await startMfaEnrollment();
- }
-}
-async function startMfaEnrollment(){
- $("mfaEnroll").disabled=true;
- try{
-  // Reconcile an existing factor before attempting to create another one.
-  let listed=await sb.auth.mfa.listFactors();if(listed.error)throw listed.error;
-  const factors=listed.data.totp||[];
-  const verified=factors.find(x=>x.status==="verified");
-  if(verified){
-   mfaFactorId=verified.id;
-   const challenge=await sb.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
-   mfaChallengeId=challenge.data.id;
-   $("mfaEnrollPanel").classList.add("hidden");
-   $("mfaCodePanel").classList.remove("hidden");
-   mfaMessage("An authenticator is already registered. Enter its current 6-digit code to continue.");
-   $("mfaEnroll").classList.add("hidden");
-   return;
-  }
-  // Remove unfinished enrollments left by interrupted setup attempts.
-  for(const factor of factors.filter(x=>x.status!=="verified")){
-   const removed=await sb.auth.mfa.unenroll({factorId:factor.id});if(removed.error)throw removed.error;
-  }
-  listed=await sb.auth.mfa.listFactors();if(listed.error)throw listed.error;
-  if((listed.data.totp||[]).length)throw Error("An authenticator factor is still registered. Sign out, sign back in, and retry setup.");
-  const enrolled=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"TASKOLYMPUS Founder Authenticator "+new Date().toISOString()});
-  if(enrolled.error)throw enrolled.error;
-  mfaFactorId=enrolled.data.id;
-  const qr=enrolled.data.totp.qr_code||"";$("mfaQr").src=qr.startsWith("data:image/")?qr:"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(qr);
-  $("mfaQr").classList.remove("hidden");
-  $("mfaSecret").textContent=enrolled.data.totp.secret;
-  $("mfaEnrollPanel").classList.remove("hidden");
-  const challenge=await sb.auth.mfa.challenge({factorId:mfaFactorId});if(challenge.error)throw challenge.error;
-  mfaChallengeId=challenge.data.id;
-  $("mfaCodePanel").classList.remove("hidden");
-  mfaMessage("Scan the NEW QR code or enter its NEW setup key, then type the current 6-digit code from your authenticator app.");
- }catch(e){mfaMessage(e.message||"Authenticator setup failed. Please try again.",true);$("mfaEnroll").disabled=false;$("mfaEnroll").classList.remove("hidden")}
-}
-async function verifyMfa(){
- const code=$("mfaCode").value.replace(/\D/g,"");
- if(!mfaFactorId||!mfaChallengeId||code.length!==6){mfaMessage("Enter the six-digit code from your authenticator app.",true);return}
- $("mfaVerify").disabled=true;
- try{
-  const verified=await sb.auth.mfa.verify({factorId:mfaFactorId,challengeId:mfaChallengeId,code});
-  if(verified.error)throw verified.error;
-  const level=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(level.error)throw level.error;
-  if(level.data.currentLevel!=="aal2")throw Error("The authenticator code was not confirmed at the required security level.");
-  // Persist and obtain a fresh JWT after MFA verification so Edge Functions receive the aal2 claim.
-  const refreshed=await sb.auth.refreshSession();
-  if(refreshed.error)throw refreshed.error;
-  if(!refreshed.data.session)throw Error("MFA was verified, but a refreshed secure session was not returned. Sign in again.");
-  const confirmed=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(confirmed.error)throw confirmed.error;
-  if(confirmed.data.currentLevel!=="aal2")throw Error("The refreshed session does not meet the required MFA security level.");
-  $("mfaGate").classList.add("hidden");
-  await session();
- }catch(e){mfaMessage(e.message||"Code verification failed. Check your authenticator clock and try again.",true);$("mfaCode").value=""}
- finally{$("mfaVerify").disabled=false}
-}
-$("mfaEnroll").onclick=startMfaEnrollment;
-$("mfaVerify").onclick=verifyMfa;
-$("mfaSignOut").onclick=async()=>{await sb.auth.signOut();$("mfaGate").classList.add("hidden");$("login").classList.remove("hidden");$("loginMsg").textContent="You have signed out."};
 async function session(){
  let x=await sb.auth.getSession();
- if(!x.data.session){$("app").classList.add("hidden");$("mfaGate").classList.add("hidden");$("login").classList.remove("hidden");return}
+ if(!x.data.session){$("app").classList.add("hidden");$("login").classList.remove("hidden");return}
  let u=await sb.auth.getUser();
- if(!u.data.user||u.data.user.id!==OWNER){await sb.auth.signOut();$("app").classList.add("hidden");$("mfaGate").classList.add("hidden");$("login").classList.remove("hidden");$("loginMsg").textContent="This account is not authorized.";return}
- // Enforce the same verified authenticator assurance required by the other Founder dashboards.
- const assurance=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
- if(assurance.error)throw assurance.error;
- if(assurance.data.currentLevel!=="aal2"){await showMfaGate(u.data.user);return}
- $("login").classList.add("hidden");$("mfaGate").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=u.data.user.email;$("out").classList.remove("hidden");await load()
+ if(!u.data.user||u.data.user.id!==OWNER){await sb.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden");$("loginMsg").textContent="This account is not authorized.";return}
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=u.data.user.email;$("out").classList.remove("hidden");await load()
 }
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("loginBtn").disabled=true;try{let r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(r.data.user.id!==OWNER){await sb.auth.signOut();throw Error("This account is not authorized for Founder access.")}await session()}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").className="notice err"}finally{$("loginBtn").disabled=false}};
 $("copyClientLink").onclick=async()=>{const link="https://brandingrealmoments-hub.github.io/brm-community/client-apply.html";try{await navigator.clipboard.writeText(link);note("Client application link copied.","ok")}catch(e){note("Client application link: "+link,"ok")}};
