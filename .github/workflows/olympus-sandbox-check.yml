@@ -1,0 +1,53 @@
+name: Olympus sandbox checks
+
+on:
+  pull_request:
+    paths:
+      - "olympus-exchange.html"
+      - ".github/workflows/olympus-sandbox-check.yml"
+  push:
+    branches:
+      - "feature/olympus-mayhem-prototype"
+    paths:
+      - "olympus-exchange.html"
+      - ".github/workflows/olympus-sandbox-check.yml"
+
+jobs:
+  static-sandbox-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate application module syntax and sandbox boundaries
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('olympus-exchange.html', 'utf8');
+          const match = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+          if (!match) throw new Error('Supabase application module not found');
+          fs.writeFileSync('/tmp/olympus-exchange.mjs', match[1]);
+          const required = [
+            ['Supabase publishable client', 'createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)'],
+            ['paper-order RPC', 'olympus_execute_paper_order'],
+            ['all 1,000 simulated agents', 'for(let j=0;j<1000;j++)'],
+            ['paper-only disclosure', 'SANDBOX · PAPER TRADING'],
+            ['signed-in reset protection', 'if(!window.olympusSession){cash=10000;holdings={}}'],
+            ['order-size cap', 'amount>10000']
+          ];
+          for (const [label, needle] of required) {
+            if (!html.includes(needle)) throw new Error('Missing check: ' + label);
+          }
+          if (html.includes('service_role') || html.includes('sb_secret_')) {
+            throw new Error('A privileged Supabase secret must never be shipped to the browser');
+          }
+          if (html.includes('\\\\n<section')) {
+            throw new Error('Stray escaped newline before the paper trading panel');
+          }
+          console.log('Static sandbox assertions passed.');
+          NODE
+          node --check /tmp/olympus-exchange.mjs
