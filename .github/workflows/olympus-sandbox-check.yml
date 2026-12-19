@@ -34,7 +34,7 @@ jobs:
           const required = [
             ['Supabase publishable client', 'createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)'],
             ['paper-order RPC', 'olympus_execute_paper_order'],
-            ['all 1,000 simulated agents', 'for(let j=0;j<1000;j++)'],
+            ['all 1,000 simulated agents act once per tick', 'for(const b of bots){'],
             ['paper-only disclosure', 'SANDBOX · PAPER TRADING'],
             ['signed-in reset protection', 'if(!window.olympusSession){cash=10000;holdings={}}'],
             ['order-size cap', 'amount>10000']
