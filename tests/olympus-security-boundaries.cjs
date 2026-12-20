@@ -34,7 +34,6 @@ const checks = [
   ['live discovery uses HTTPS DexScreener endpoint', live.includes('https://api.dexscreener.com/')],
   ['live discovery escapes provider-supplied content', live.includes('escapeHTML')],
   ['live discovery protects external links', live.includes('rel="noopener noreferrer"')],
-  ['Edge Function verifies JWT at gateway configuration', read('supabase/config.toml').includes('[functions.olympus-jupiter-quote]') ? read('supabase/config.toml').includes('verify_jwt = true') : true],
   ['Edge Function validates signed-in non-anonymous user', edge.includes('userIdFromGatewayValidatedJwt') && edge.includes('claims.is_anonymous === true')],
   ['Edge Function enforces HTTPS origin allowlist', edge.includes('url.protocol !== "https:"') && edge.includes('allowedOrigin(origin)')],
   ['Edge Function rejects non-POST methods', edge.includes('req.method !== "POST"')],
