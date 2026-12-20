@@ -6,17 +6,17 @@ const { chromium } = require('playwright');
 
 (async () => {
   const html = fs.readFileSync('olympus-exchange.html', 'utf8');
-  const style = html.match(/<style>([\\s\\S]*?)<\\/style>/)?.[1] || '';
-  const body = html.match(/<body>([\\s\\S]*?)<\\/body>/)?.[1];
-  const module = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1];
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
+  const body = html.match(/<body>([\s\S]*?)<\/body>/)?.[1];
+  const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(body && module, 'full exchange body and app module must exist');
-  const app = module.replace(/^import \\{ createClient \\} from '[^']+';?\\s*/, 'const createClient = () => window.__mockSupabase;\\n');
+  const app = module.replace(/^import \{ createClient \} from '[^']+';?\s*/, 'const createClient = () => window.__mockSupabase;\n');
   assert.notEqual(app, module, 'Supabase CDN import must be replaced with the test double');
 
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.setContent('<style>' + style + '</style>' + body.replace(/<script[\\s\\S]*?<\\/script>/g, ''));
+    await page.setContent('<style>' + style + '</style>' + body.replace(/<script[\s\S]*?<\/script>/g, ''));
     await page.evaluate(() => {
       window.__mockSupabase = {
         auth: {
