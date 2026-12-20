@@ -28,7 +28,12 @@ for (const label of [
   'duplicate_idempotency_keys',
   'non_paper_or_invalid_orders',
   'unvalidated_constraints',
-  'function_security_configuration'
+  'function_security_configuration',
+  'rls_table_coverage',
+  'rls_policy_coverage',
+  'client_table_privileges',
+  'index_health',
+  'rpc_execute_acl'
 ]) {
   assert.ok(sql.includes(label), 'Missing verification: ' + label);
 }
