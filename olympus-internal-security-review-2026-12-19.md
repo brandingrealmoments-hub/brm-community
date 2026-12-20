@@ -39,3 +39,15 @@ The GitHub Actions workflow checks syntax and safety invariants. It is not a ful
 
 ## Current result
 The reviewed draft is safer than the previous draft because its live wallet-signing module has been disabled. It is still a sandbox prototype, not a finished or production-ready exchange. No merge, public deployment, token mint, wallet signature, fee collection, or spending occurred during this review.
+
+
+## Follow-up implementation — staged read-only Solana integration
+
+After the review above, the draft branch was updated with a limited Stage 1 integration:
+- Added explicit, user-initiated connection/disconnection for detected Phantom or Solflare browser wallets. The page displays only the public wallet address.
+- Added a manual Jupiter Swap API v2 `GET /order` quote request for SOL → USDC without a `taker` parameter. Per Jupiter's current API documentation, omitting `taker` returns a quote without an assembled transaction.
+- Added client-side amount validation and a conservative request interval for keyless API rate limits.
+- No transaction is assembled, signed, submitted, or executed. No platform/referral fee is configured or collected. The Sagi mint remains uncreated.
+- Updated static CI assertions to require this read-only stage and reject transaction submission/signing code.
+
+This follow-up is source-level implementation only. Wallet connection and live quote behavior have not yet been browser-tested on desktop/mobile, and the GitHub Actions run for the new commits has not yet been confirmed. Do not describe Stage 1 as production-ready. Stage 2 remains transaction threat modelling, browser/device testing, Supabase review, and independent security review before any real swap capability is considered.
