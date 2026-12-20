@@ -121,6 +121,16 @@ The rehearsal is **not passed** until all of the following are evidenced:
 - Any remote migration-history repair, migration replay, schema DDL, data mutation, project reset, or project restore.
 - Any minting, live trading, transaction signing/submission, fee collection, liquidity, or custody changes.
 
+## Current Development advisor notes
+
+The live Supabase Security Issues check returned these findings:
+
+- **Warning — leaked-password protection disabled.** The Auth feature is currently off. This was not changed because it may be plan-gated and no paid upgrade or Auth configuration change was approved.
+- **Warning — two authenticated-callable SECURITY DEFINER RPCs.** These are the intended paper-order and quote-rate-limit RPC entry points. Both verify `auth.uid()`, use a fixed empty `search_path`, and are granted to `authenticated` for the app's paper-only workflow. Do not revoke or change them without redesigning and re-testing the client flow; obtain independent security review.
+- **Informational — quote-rate-limit table has RLS but no client policy.** This is intentional: the client has no direct table privileges, and access is mediated by the authenticated RPC.
+
+The health checks returned no health issues. These findings remain open; they are not represented as resolved.
+
 ## Current outcome
 
 **Catalog inspection:** completed read-only.  
