@@ -23,7 +23,6 @@ section.innerHTML = `
   <small class="muted">Powered by <a href="https://developers.jup.ag/docs/swap/index" target="_blank" rel="noopener noreferrer">Jupiter Swap API v2</a> · Solana mainnet · No automated bot trading.</small>
 `;
 const host = document.querySelector('.layout > div');
-const feed = document.getElementById('liveTokenDiscovery') || document.getElementById('feed')?.closest('.panel');
 if (host) host.appendChild(section);
 
 const $ = id => document.getElementById(id);
@@ -57,6 +56,20 @@ function fromBase64(value) {
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
 }
+function parseTokenUnits(value, decimals) {
+  const text = String(value).trim();
+  if (!/^\\d+(?:\\.\\d*)?$/.test(text)) throw new Error('Enter a positive decimal token amount.');
+  const [whole, fraction = ''] = text.split('.');
+  if (fraction.length > decimals) throw new Error('This token supports at most ' + decimals + ' decimal places.');
+  return BigInt(whole) * (10n ** BigInt(decimals)) + BigInt((fraction.padEnd(decimals, '0') || '0'));
+}
+function formatTokenUnits(raw, decimals) {
+  const amount = BigInt(raw);
+  const scale = 10n ** BigInt(decimals);
+  const whole = amount / scale;
+  const fraction = (amount % scale).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return whole.toString() + (fraction ? '.' + fraction : '');
+}
 async function mintInfo(value) {
   const key = new PublicKey(value.trim());
   const result = await connection.getParsedAccountInfo(key, 'confirmed');
@@ -88,7 +101,7 @@ async function getOrder() {
   if (inputMint.key === outputMint.key) throw new Error('Choose two different token mints.');
   const amount = Number($('swapAmount').value);
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1e12) throw new Error('Enter a valid token amount greater than zero.');
-  const rawAmount = BigInt(Math.floor(amount * (10 ** inputMint.decimals)));
+  const rawAmount = parseTokenUnits($('swapAmount').value, inputMint.decimals);
   if (rawAmount <= 0n) throw new Error('Amount is too small for this token precision.');
   const params = new URLSearchParams({
     inputMint: inputMint.key,
@@ -104,13 +117,13 @@ async function getOrder() {
 }
 function renderQuote(order) {
   const d = order.data;
-  const out = Number(d.outAmount) / (10 ** order.outputMint.decimals);
+  const out = formatTokenUnits(d.outAmount, order.outputMint.decimals);
   const impact = d.priceImpactPct ?? d.priceImpact ?? 'not provided';
   const fee = d.platformFee?.amount
     ? (d.platformFee.feeBps ?? 0) + ' bps platform fee (' + d.platformFee.amount + ' smallest units of ' + (d.platformFee.feeMint || 'unknown mint') + ')'
     : 'No Olympus referral fee configured';
   $('swapQuoteResult').textContent =
-    'LIVE QUOTE — ' + order.amount + ' token units in; estimated ' + out.toLocaleString(undefined,{maximumFractionDigits:8}) +
+    'LIVE QUOTE — ' + $('swapAmount').value + ' token units in; estimated ' + out +
     ' token units out. Router: ' + (d.router || 'Jupiter') + '. Price impact: ' + impact +
     '. Fee detail: ' + fee + '. Check the mint addresses and wallet popup before signing.';
   latestOrder = order;
