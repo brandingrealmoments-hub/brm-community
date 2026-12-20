@@ -22,4 +22,10 @@ if (!refresh.includes('loadVersion=++paperLoadVersion') ||
 if (!auth.includes('paperLoadVersion++;cash=10000;holdings={}')) {
   throw new Error('Switching to guest or another account must clear the previous account balances and positions.');
 }
-console.log('Development Supabase isolation and account-session privacy assertions passed.');
+const authListenerStart = html.indexOf('auth.onAuthStateChange(');
+const authListenerEnd = html.indexOf('});', authListenerStart);
+if (authListenerStart < 0 || authListenerEnd < 0 ||
+    !html.slice(authListenerStart, authListenerEnd).includes('setTimeout(() => window.dispatchEvent')) {
+  throw new Error('Auth-change UI/database work must be deferred until the Supabase auth callback returns.');
+}
+console.log('Development Supabase isolation, session privacy, and auth-callback safety assertions passed.');
