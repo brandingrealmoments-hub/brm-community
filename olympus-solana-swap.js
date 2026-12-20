@@ -112,13 +112,42 @@ async function getQuote() {
     const outputWhole = outputUnits / 1000000n;
     const outputFraction = String(outputUnits % 1000000n).padStart(6, '0');
     const output = Number(outputWhole).toLocaleString() + '.' + outputFraction;
-    const impactRaw = data.priceImpactPct != null ? Number(data.priceImpactPct) * 100 : Number(data.priceImpact);
-    const impactPct = Number.isFinite(impactRaw) && Math.abs(impactRaw) <= 100 ? impactRaw : null;
-    const impactText = impactPct == null ? 'not supplied' : impactPct.toFixed(4) + '%';
-    $('solanaQuoteResult').innerHTML = '<b>Indicative output: ' + output + ' USDC</b><br><span class="muted">Route: ' +
-      String(data.router || 'Jupiter routing').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) +
-      ' · Price impact: ' + impactText + '</span><br><small>Quote only · transaction: ' +
-      (data.transaction === null ? 'not requested' : 'not used') + ' · ' + new Date().toLocaleTimeString() + '</small>';
+    const minimumRaw = data.otherAmountThreshold;
+    const minimumUnits = typeof minimumRaw === 'string' && /^\\d+$/.test(minimumRaw) ? BigInt(minimumRaw) : null;
+    const minimumOutput = minimumUnits === null ? 'Not supplied' :
+      (minimumUnits / 1000000n).toLocaleString() + '.' + String(minimumUnits % 1000000n).padStart(6, '0') + ' USDC';
+    // V2 priceImpact is already expressed in percentage points. The deprecated
+    // priceImpactPct is a decimal ratio; multiply it by 100 only as a fallback.
+    const impactPct = Number.isFinite(Number(data.priceImpact))
+      ? Number(data.priceImpact)
+      : Number.isFinite(Number(data.priceImpactPct)) ? Number(data.priceImpactPct) * 100 : null;
+    const impactText = impactPct == null ? 'Not supplied' : impactPct.toFixed(4) + '%';
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+    const routeLabels = Array.isArray(data.routePlan)
+      ? [...new Set(data.routePlan.map(step => step?.swapInfo?.label).filter(x => typeof x === 'string' && x.length))]
+      : [];
+    const routeText = routeLabels.length ? routeLabels.map(escapeHtml).join(' → ') : escapeHtml(data.router || 'Jupiter routing');
+    const feeBps = Number.isFinite(Number(data.feeBps)) ? Number(data.feeBps) : null;
+    const platformFeeBps = Number.isFinite(Number(data.platformFee?.feeBps)) ? Number(data.platformFee.feeBps) : null;
+    const platformFeeAmount = typeof data.platformFee?.amount === 'string' && /^\\d+$/.test(data.platformFee.amount)
+      ? (BigInt(data.platformFee.amount) / 1000000n).toLocaleString() + '.' +
+        String(BigInt(data.platformFee.amount) % 1000000n).padStart(6, '0') + ' USDC'
+      : 'Not supplied';
+    const feeMint = data.feeMint || data.platformFee?.feeMint || null;
+    const feeLines = [
+      'Total swap fee rate: ' + (feeBps === null ? 'Not supplied' : feeBps + ' bps'),
+      'Jupiter platform fee: ' + (platformFeeBps === null ? 'Not supplied' : platformFeeBps + ' bps'),
+      'Jupiter fee amount: ' + platformFeeAmount,
+      'Fee token mint: ' + (feeMint ? escapeHtml(feeMint) : 'Not supplied')
+    ];
+    $('solanaQuoteResult').innerHTML = '<b>Indicative output: ' + output + ' USDC</b>' +
+      '<div class="row" style="margin-top:8px"><span>Minimum output threshold</span><b>' + minimumOutput + '</b></div>' +
+      '<div class="row"><span>Price impact</span><b>' + impactText + '</b></div>' +
+      '<div style="margin-top:8px"><b>Route</b><div class="muted">' + routeText + '</div></div>' +
+      '<div style="margin-top:8px"><b>Fee breakdown</b><div class="muted">' + feeLines.map(escapeHtml).join('<br>') + '</div></div>' +
+      '<small>Quote only · no transaction requested · ' + new Date().toLocaleTimeString() + '</small>';
     $('solanaQuoteStatus').textContent = 'Live quote received · not an executable order';
   } catch (error) {
     $('solanaQuoteStatus').textContent = error?.name === 'AbortError'
