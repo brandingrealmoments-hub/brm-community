@@ -31,9 +31,11 @@ function stripScripts(source) {
   const style = between(html, '<style>', '</style>');
   const body = between(html, '<body>', '</body>');
   const module = between(html, '<script type="module">', '</script>');
-  const importLine = "import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';";
-  assert.ok(module.includes(importLine), 'expected Supabase client import');
-  const app = module.replace(importLine, 'const createClient = () => window.__mockSupabase;');
+  const importStart = module.indexOf('import { createClient } from ');
+  assert.ok(importStart >= 0, 'expected Supabase client import');
+  const importEnd = module.indexOf('\\n', importStart);
+  assert.ok(importEnd >= 0, 'expected the Supabase import to occupy one line');
+  const app = module.slice(0, importStart) + 'const createClient = () => window.__mockSupabase;' + module.slice(importEnd + 1);
   assert.notEqual(app, module, 'Supabase CDN import must be replaced with the test double');
 
   const browser = await chromium.launch({ headless: true });
