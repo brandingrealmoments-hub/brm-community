@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "olympus-exchange.html"
+      - "olympus-live-tokens.js"
+      - "olympus-solana-swap.js"
       - ".github/workflows/olympus-sandbox-check.yml"
   push:
     branches:
@@ -51,3 +53,12 @@ jobs:
           console.log('Static sandbox assertions passed.');
           NODE
           node --check /tmp/olympus-exchange.mjs
+          node --check olympus-live-tokens.js
+          node --check olympus-solana-swap.js
+          grep -q 'https://api.jup.ag/swap/v2/order' olympus-solana-swap.js
+          grep -q 'https://api.jup.ag/swap/v2/execute' olympus-solana-swap.js
+          grep -q 'signTransaction' olympus-solana-swap.js
+          if grep -Eiq 'seedPhrase|mnemonic|privateKey|secretKey' olympus-solana-swap.js; then
+            echo 'Wallet secret material must never be requested or handled by the app'
+            exit 1
+          fi
