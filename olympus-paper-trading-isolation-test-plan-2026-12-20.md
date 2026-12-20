@@ -4,7 +4,7 @@ Project: Supabase `xsmmjtbzplxswzaxufqx`
 Scope: read-only source review and preparation of isolated tests. No database writes or policy changes were made.
 
 ## Step 1 — CI verification
-GitHub Actions runs #48, #49, #50, and #51 completed with conclusion `success`. The latest run #51 tested commit `7f97b21c709206d68ca8e5c1ffb7d25d6a217d54`. These checks cover the repo's staged static safety assertions and mocked browser smoke test; they are not a full-page, real-wallet, or real-transaction audit.
+GitHub Actions runs #48, #49, #50, #51, and #52 completed with conclusion `success`. Run #52 tested commit `84517d15d9f9b769bfa83fa598673fc3e859db54`; its `static-sandbox-check` job completed all steps, including headless-browser dependency setup and staged Solana safety-boundary validation. These checks cover the repo's staged static safety assertions and mocked browser smoke test; they are not a full-page, real-wallet, or real-transaction audit.
 
 ## Step 2 — database interface review (read-only)
 Tables inspected:
