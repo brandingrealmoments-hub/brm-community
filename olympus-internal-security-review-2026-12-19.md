@@ -51,3 +51,30 @@ After the review above, the draft branch was updated with a limited Stage 1 inte
 - Updated static CI assertions to require this read-only stage and reject transaction submission/signing code.
 
 This follow-up is source-level implementation only. Wallet connection and live quote behavior have not yet been browser-tested on desktop/mobile, and the GitHub Actions run for the new commits has not yet been confirmed. Do not describe Stage 1 as production-ready. Stage 2 remains transaction threat modelling, browser/device testing, Supabase review, and independent security review before any real swap capability is considered.
+
+
+## Follow-up backend inspection — Olympus paper trading (2026-12-20)
+
+Read-only inspection was performed against Supabase project `xsmmjtbzplxswzaxufqx`; no database changes were made.
+
+### Observed controls
+- The four Olympus paper tables (`olympus_paper_accounts`, `olympus_paper_orders`, `olympus_paper_ledger`, `olympus_paper_positions`) have row-level security enabled.
+- Each table has an authenticated SELECT policy restricting rows to `auth.uid() = user_id`.
+- The `authenticated` role has SELECT grants on these tables; no direct INSERT, UPDATE, or DELETE grants were observed for `authenticated`. The `service_role` and database owner have broader privileges as expected for privileged backend roles.
+- `olympus_execute_paper_order(text,text,numeric,numeric,text)` is `SECURITY DEFINER`, owned by postgres, and has an empty fixed search_path (`SET search_path TO ''`). Its ACL includes `authenticated` and `service_role`, but not `anon`.
+- The function derives the user from `auth.uid()` rather than accepting a user ID argument; rejects unauthenticated calls; validates symbol, side, quantity, price, and idempotency-key length; locks the user's paper-account row; checks cash/position sufficiency; and writes only rows for that authenticated user.
+- The account-row lock serializes a user's paper-order execution path before the duplicate idempotency-key lookup. This is a useful concurrency safeguard in the inspected function.
+
+### Interpretation and remaining backend risks
+- Supabase's security advisor flags this function because authenticated users can execute a `SECURITY DEFINER` routine. That warning is meaningful and requires continued scrutiny; it is not proof of an exploit by itself. The inspected implementation uses a fixed empty search_path and derives ownership from `auth.uid()`, which are important safeguards.
+- This source-level inspection is not a two-user adversarial test. Account isolation, duplicate-order races, error rollback, and policy behavior still need controlled tests using separate authenticated test accounts.
+- The broader Supabase project also reports unrelated security warnings: an anonymous-accessible SECURITY DEFINER leaderboard function, multiple other authenticated SECURITY DEFINER functions, and leaked-password protection disabled. These are project-wide findings, not all caused by Olympus. Do not modify unrelated BRMMONEY/TASKOLYMPUS functions as part of this exchange task without separate review and approval.
+- No DDL, grants, policies, function definitions, credentials, or account data were changed or exposed in this review.
+
+## Follow-up UI/API verification — 2026-12-20
+
+- The first updated CI run failed because the static assertion expected `provider.disconnect()` while the implementation correctly calls `walletProvider.disconnect()`. The assertion was corrected.
+- The next static CI run completed successfully after that correction.
+- A browser smoke test was added to CI to exercise opt-in wallet connect, public-address display, mocked quote rendering, disconnect, input bounds, and safe rendering of provider text. This is not yet confirmed passing; it must complete in GitHub Actions.
+- A separate live browser check opened Jupiter's public quote-only `/swap/v2/order` endpoint for 0.1 SOL to USDC and received a JSON response with no transaction object. The endpoint check does not prove that the full page integration works on all browsers, and the returned quote is volatile.
+- The app itself is not yet browser-tested as a deployed page because the draft branch is not deployed. No production page, wallet signing, swap execution, or fee collection was tested.
