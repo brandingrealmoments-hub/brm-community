@@ -42,6 +42,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('HTTP 503'));
     assert.match(await page.locator('#liveTokenResults').innerText(), /read-only provider request failed/i);
 
+    await page.waitForTimeout(1150);
     await page.getByRole('button', { name: 'Search live markets' }).click();
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('Could not load live market data'));
     assert.match(await page.locator('#liveTokenResults').innerText(), /read-only provider request failed/i);
@@ -50,6 +51,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('Could not load live market data'));
     assert.match(await page.locator('#liveTokenResults').innerText(), /read-only provider request failed/i);
 
+    await page.waitForTimeout(1150);
     await page.getByRole('button', { name: 'Latest token profiles' }).click();
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('1 live indexed profiles'));
     assert.equal(await page.locator('#liveTokenResults img, #liveTokenResults svg, #liveTokenResults script').count(), 0,
@@ -60,6 +62,7 @@ const { chromium } = require('playwright');
     assert.match(await page.locator('#liveTokenResults').innerText(), /svg onload/);
     assert.match(await page.locator('#liveTokenResults').innerText(), /script/);
 
+    await page.waitForTimeout(1150);
     await page.getByRole('button', { name: 'Latest boosted tokens' }).click();
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('HTTP 429'));
     assert.match(await page.locator('#liveTokenResults').innerText(), /read-only discovery request failed/i);
