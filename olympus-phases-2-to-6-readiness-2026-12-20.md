@@ -133,3 +133,13 @@ This record is issue-spotting only and is not legal advice or a legal opinion. N
 | 6. Security/operations/release | Platform health/performance and current findings reviewed; test matrix and release gates documented | Independent penetration test, device matrix, restore rehearsal, operational exercises, written sign-offs and separate release approval |
 
 **Overall status: not production-ready. Sandbox/paper-only mode remains mandatory.**
+
+## Verification addendum — 2026-12-20 (supersedes earlier replay status)
+
+- A disposable PostgreSQL 17 service was subsequently provisioned inside GitHub Actions run #172 for PR #85. The reconstructed baseline replay and schema/RLS/privilege/order/rate-limit assertions passed. This corrects the earlier statement that no disposable replay environment had been provisioned. The replay was CI-isolated; it was not a Supabase branch and did not modify Olympus Development or Production.
+- The reconstructed function definitions were compared with the live Development definitions and matched after normalization. The baseline remains explicitly a reconstruction, not the recovered original historical migration chain.
+- PR #84 now expands the read-only verification SQL to cover RLS table/policy coverage, client table privileges, index validity/readiness, and the exact authenticated/anon/PUBLIC RPC EXECUTE ACL boundary. Its CI run is pending at the time of this addendum; do not treat the expanded checks as passed until the run completes.
+- A fresh Development Security Advisor scan still reports: (1) the intentionally policy-free quote-rate-limit table with RLS enabled, (2) two authenticated-callable SECURITY DEFINER RPCs, and (3) leaked-password protection disabled. The first is deliberate because all client table grants are revoked; the two RPCs use an empty fixed search_path and enforce auth.uid(), but still require independent security review. No warning was suppressed and no security setting was weakened.
+- Fresh Development Health and Performance advisor scans returned no findings.
+- Backup/restore remains incomplete: no independently stored export or restore rehearsal is evidenced. No pg_dump, pg_restore, psql, Supabase CLI, or Docker executable was available in the working environment, and no paid branch/plan was created.
+- No production release, migration-history repair, real swap, mint, authority change, liquidity, fee collection, customer-fund handling, or paid service was initiated.
