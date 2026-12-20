@@ -11,7 +11,7 @@
   "launch_status": "draft_not_minted",
   "mint_address": null,
   "total_supply": 2300000000,
-  "decimals": null,
+  "decimals": 9,
   "metadata_uri": null,
   "logo_uri": null,
   "mint_authority_policy": "requires Founder decision",
