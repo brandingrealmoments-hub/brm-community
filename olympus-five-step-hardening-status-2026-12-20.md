@@ -21,6 +21,7 @@ The five workstreams were continued with read-only inspections, source review, t
 - Both Olympus SECURITY DEFINER functions have an empty fixed search_path, derive the caller from `auth.uid()`, and deny anonymous EXECUTE. Authenticated EXECUTE is granted intentionally for the paper-order RPC and quote-rate-limit RPC.
 - The main-branch browser bundle points to the dedicated Development project, not the separate production Supabase project. Static regression checks reject the production project reference and privileged browser keys.
 - Existing CI includes mocked full-page Chromium coverage at a 390px viewport for guest auth, paper buy/sell, bot display, explicit wallet-connect behavior, and horizontal overflow.
+- A read-only 24-hour Development log aggregation returned 193 Edge Function, 102 Postgres, 99 Auth, 90 pooler, and 45 PostgREST entries. No error/failure text was found in Edge Function, Postgres, or PostgREST messages. Auth logs included one error-level entry and one email-send rate-limit response (HTTP 429); sanitized aggregate review did not identify a root cause, so Auth delivery/rate-limit behavior remains a monitoring follow-up.
 
 ### Not completed / release blockers
 - Separate authenticated A/B browser sessions, guessed-ID attacks, real PostgREST/RPC authorization tests, and concurrent API requests were not run because disposable test-user sessions were not available.
