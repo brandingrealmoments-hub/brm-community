@@ -123,3 +123,10 @@ Exit criteria: dated screening records, rights documentation, legal/compliance s
 - The Supabase security advisor still flags the authenticated-callable SECURITY DEFINER paper-order RPC. Its use is intentional for the paper-order interface but remains subject to independent review. The current database is empty; no test records were persisted.
 - The RPC uses a per-user account row lock and a unique per-user idempotency constraint. True concurrent-request tests and separate real authenticated browser sessions have not yet been completed.
 - No production database, production page configuration, live swaps, transaction signing/submission, fee collection, Sagi mint, liquidity, PR merge, or production deployment was changed or authorized.
+
+
+## Latest CI result — 2026-12-20
+- GitHub Actions push run #50578485551 completed successfully on exact head commit 7afb410e87ec5a2353f5226be13bdb522532b36a. The static safety checks, JavaScript syntax checks, existing mocked Solana/token tests, development-project isolation regression, and new full-page Playwright smoke test all passed.
+- The full-page test uses a mocked Supabase client and no real wallet. It checks the complete page DOM, guest state, 1,000-agent display, sandbox buy/sell, wallet opt-in, and a 390px mobile viewport. It is not a private deployed preview, actual authenticated-session test, or physical-device test.
+- The matching pull-request workflow run was still in progress at the time of this note. PR #67 remains open, draft, and unmerged.
+- A private preview has not been deployed because the GitHub repository is public and no access-controlled preview host has been configured. No public preview was exposed.
