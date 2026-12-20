@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('olympus-exchange.html', 'utf8');
 const live = fs.readFileSync('olympus-live-tokens.js', 'utf8');
 const swap = fs.readFileSync('olympus-solana-swap.js', 'utf8');
+const quoteFunction = fs.readFileSync('supabase/functions/olympus-jupiter-quote/index.ts', 'utf8');
 const profile = JSON.parse(fs.readFileSync('sagi-token-profile.json', 'utf8'));
 const metadata = JSON.parse(fs.readFileSync('sagi-metadata-draft.json', 'utf8'));
 
@@ -55,7 +56,7 @@ const checks = [
   ['live token feeds are filtered by selected chain', live.includes('row.chainId === chain')],
   ['Jupiter quote uses fixed SOL mint', swap.includes("const SOL_MINT = 'So11111111111111111111111111111111111111112'")],
   ['Jupiter quote uses fixed USDC mint', swap.includes("const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'")],
-  ['Jupiter quote request uses fixed SOL and USDC mints without a taker wallet', swap.includes('const params = new URLSearchParams({') && swap.includes('inputMint: SOL_MINT') && swap.includes('outputMint: USDC_MINT') && swap.includes('amount,') && !/\\btaker\\s*:/.test(swap)],
+  ['Jupiter quote request uses fixed SOL and USDC mints without a taker wallet', quoteFunction.includes('const params = new URLSearchParams({') && quoteFunction.includes('inputMint: SOL_MINT') && quoteFunction.includes('outputMint: USDC_MINT') && quoteFunction.includes('amount,') && !/\\btaker\\s*:/.test(quoteFunction)],
   ['Jupiter quote path does not execute transactions', !swap.includes('/swap/v2/execute')],
   ['Jupiter quote module does not sign transactions', !swap.includes('signTransaction')],
   ['unexpected transaction payloads are rejected', swap.includes('data.transaction != null')],
