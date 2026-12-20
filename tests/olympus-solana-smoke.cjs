@@ -6,7 +6,8 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    await page.addInitScript(() => {
+    await page.setContent('<main><div class="layout"><div id="primary"></div></div></main>');
+    await page.evaluate(() => {
       window.__walletConnects = 0;
       window.__walletDisconnects = 0;
       window.solana = {
@@ -18,6 +19,7 @@ const { chromium } = require('playwright');
         disconnect: async () => { window.__walletDisconnects++; }
       };
     });
+
     let requestedUrl = '';
     await page.route('https://api.jup.ag/swap/v2/order**', async route => {
       requestedUrl = route.request().url();
@@ -36,7 +38,6 @@ const { chromium } = require('playwright');
       });
     });
 
-    await page.setContent('<main><div class="layout"><div id="primary"></div></div></main>');
     await page.addScriptTag({ path: path.resolve('olympus-solana-swap.js'), type: 'module' });
 
     assert.match(await page.locator('#solanaWalletStatus').innerText(), /Wallet not connected/);
@@ -58,6 +59,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet not connected'));
     assert.equal(await page.evaluate(() => window.__walletDisconnects), 1);
 
+    await page.waitForTimeout(2300);
     await page.locator('#solanaQuoteAmount').fill('101');
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     assert.match(await page.locator('#solanaQuoteStatus').innerText(), /between 0\.001 and 100 SOL/);
