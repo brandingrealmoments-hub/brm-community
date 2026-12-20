@@ -65,7 +65,6 @@ Exit criteria: dated screening records, rights documentation, legal/compliance s
 - The 1,000 Mayhem bots remain visual/simulation-only and must never generate fake on-chain volume or trade against customers.
 - CI success is not a security certification, and a test plan is not evidence that tests were executed.
 
-
 ## Latest verification — 2026-12-20
 
 - New failure-path browser test is included in CI and passed in pull-request run #63 on commit `b85e8fa2f9c99d89ec0ea3fb2540019387e87ca0`. The matching push run #62 also completed successfully.
@@ -78,11 +77,6 @@ Exit criteria: dated screening records, rights documentation, legal/compliance s
 - Supabase security advisor still reports unrelated SECURITY DEFINER function exposure and leaked-password protection disabled. The paper-order function is also flagged because authenticated users can execute a SECURITY DEFINER RPC; that can be intentional only if the function's authorization and data access are independently validated. No security settings or database objects were changed.
 - Supabase quoted a development-branch compute cost of **$0.01344/hour**. Creating a dedicated isolated test branch is not free; no branch was created because this cost needs your explicit approval.
 - Full-page desktop/Android validation remains unexecuted. No access-controlled non-production preview was available or created.
-
-## Immediate next action requiring Founder approval
-
-Approve creation of a dedicated Supabase development branch at the quoted rate of **$0.01344 per hour** so the two-account paper-trading tests can be performed without touching the existing project. This is a separate approval from any later database changes, wallet actions, merge, or deployment.
-
 
 ## Founder approval follow-up — 2026-12-20
 
@@ -102,3 +96,20 @@ Approve creation of a dedicated Supabase development branch at the quoted rate o
 4. Sagi remains unminted; metadata image URI, liquidity, and fee recipient are not configured.
 5. PR #67 remains draft and unmerged; production launch is not approved.
 
+## No-cost development environment — Founder-approved
+
+- Founder approved creating a separate **Olympus Development** Supabase project in the existing **BrandingRealMoments LLC** organization, with a refreshed quoted project cost of **$0/month**. No Pro plan or managed database branch was required.
+- Created project `hcozvaoriwnepkymkhkx` in `us-east-1`; Supabase reported `ACTIVE_HEALTHY`. Existing production project `xsmmjtbzplxswzaxufqx` was not modified.
+- Development project started empty. No production customer rows, auth users, keys, or data were copied.
+- Recreated the four Olympus paper-trading tables in the isolated development project, enabled RLS, applied owner-only authenticated SELECT policies, and denied direct anon/authenticated table writes.
+- Recreated the paper-order RPC with fixed empty search_path, auth.uid()-derived ownership, input and balance/position validation, row locking, paper-only execution, and authenticated-only EXECUTE. Added a unique per-user idempotency constraint and ledger foreign-key indexes.
+- Verified two-account RLS isolation using disposable synthetic identities inside a rolled-back transaction: user A could not see user B's account; both could see only their own. The transaction was rolled back, leaving no test users or paper trades persisted.
+- Verified idempotent retry, invalid symbol/quantity/price/side rejection, overspend rejection, short-sale rejection, direct authenticated INSERT/UPDATE denial, anon SELECT denial, and rollback behavior. These SQL assertions passed in the isolated project.
+- Rechecked Supabase advisors. One warning remains by design for the authenticated-callable SECURITY DEFINER paper-order RPC; it has a fixed empty search_path and auth.uid() ownership checks, but still needs independent security review. Two fresh ledger indexes are currently unused because the sandbox is new; this is informational, not a failed security check.
+- Development project API URL: `https://hcozvaoriwnepkymkhkx.supabase.co`. A publishable key was retrieved for later configuration, but no key was added to GitHub, no app was repointed, and no production client configuration was changed.
+
+## Remaining validation
+
+- **Not yet passed:** concurrent duplicate requests/race tests, two independent browser-authenticated sessions through the normal sign-in flow, full-page desktop/Android preview tests, wallet-provider lifecycle tests, independent review of the SECURITY DEFINER RPC, and the separate Solana transaction/legal/brand gates.
+- The database isolation and paper-trading negative-path SQL assertions passed in the new no-cost development project. This does not certify real-money trading or authorize deployment.
+- PR #67 remains draft and unmerged. Live swaps, transaction signing/submission, platform fee collection, Sagi minting, liquidity, and production deployment remain disabled.
