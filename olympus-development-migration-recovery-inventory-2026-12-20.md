@@ -130,3 +130,16 @@ Supabase's Security Advisor still flags authenticated-callable SECURITY DEFINER 
 - No migration-history repair was applied.
 - No Production project was accessed or changed.
 - This inventory is not an independent security audit or a production-readiness certification.
+
+## Follow-up replay evidence — 2026-12-20
+
+The earlier statement that no disposable replay environment had been provisioned is superseded by the subsequent CI work in PR #85:
+
+- GitHub Actions run #172 created a disposable PostgreSQL 17 service and Supabase Auth fixture.
+- The reconstructed Development baseline replay completed successfully.
+- Automated assertions passed for schema objects, RLS, grants, function security configuration, paper-order idempotency/validation, and quote cooldown behavior.
+- The reconstructed SECURITY DEFINER function definitions were separately compared against the live Development definitions and matched after normalization.
+- The baseline remains a reconstruction from the live Development catalog; the test does not recover the original three missing migration files or prove historical equivalence.
+- This CI service was ephemeral and isolated. It did not create a Supabase branch, change Development or Production, or alter remote migration history.
+
+Still outstanding: independent full schema dump comparison, off-site logical backup export, restore rehearsal, and independent review. The historical migration chain must not be repaired by guessing, renaming, resetting, or marking remote versions applied/reverted.
