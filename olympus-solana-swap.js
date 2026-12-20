@@ -102,10 +102,19 @@ async function getQuote() {
     const response = await fetch('https://api.jup.ag/swap/v2/order?' + params.toString(), {headers:{accept:'application/json'},signal:controller.signal});
     if (!response.ok) throw new Error('Jupiter returned HTTP ' + response.status + '. Try again later.');
     const data = await response.json();
-    if (!data.outAmount) throw new Error(data.errorMessage || 'No route was returned for this amount.');
-    const output = (Number(data.outAmount) / 1e6).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6});
-    const impactPct = data.priceImpactPct != null ? Number(data.priceImpactPct) * 100 : Number(data.priceImpact);
-    const impactText = Number.isFinite(impactPct) ? impactPct.toFixed(4) + '%' : 'not supplied';
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Jupiter returned an invalid quote response.');
+    if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
+    if (data.inAmount != null && String(data.inAmount) !== amount) throw new Error('Jupiter quote input did not match the requested amount.');
+    if (typeof data.outAmount !== 'string' || !/^\\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
+      throw new Error(data.errorMessage || 'Jupiter did not return a valid positive output amount.');
+    }
+    const outputUnits = BigInt(data.outAmount);
+    const outputWhole = outputUnits / 1000000n;
+    const outputFraction = String(outputUnits % 1000000n).padStart(6, '0');
+    const output = Number(outputWhole).toLocaleString() + '.' + outputFraction;
+    const impactRaw = data.priceImpactPct != null ? Number(data.priceImpactPct) * 100 : Number(data.priceImpact);
+    const impactPct = Number.isFinite(impactRaw) && Math.abs(impactRaw) <= 100 ? impactRaw : null;
+    const impactText = impactPct == null ? 'not supplied' : impactPct.toFixed(4) + '%';
     $('solanaQuoteResult').innerHTML = '<b>Indicative output: ' + output + ' USDC</b><br><span class="muted">Route: ' +
       String(data.router || 'Jupiter routing').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) +
       ' · Price impact: ' + impactText + '</span><br><small>Quote only · transaction: ' +
