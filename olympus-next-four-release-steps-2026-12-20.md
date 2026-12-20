@@ -3,10 +3,14 @@ Date: 2026-12-20
 Status: preparation and verified evidence only. This document does not authorize production release or money movement.
 
 ## Completed in this pass
-- CI run #52 passed on commit `84517d15d9f9b769bfa83fa598673fc3e859db54`; all steps in `static-sandbox-check` completed successfully.
+- CI run #53 passed on commit `32b0dc24fe4729355806c9906380ac9ec3c0b07c`; all steps in `static-sandbox-check` completed successfully. This pass was before the additional live-token browser test added in the latest commits.
 - PR #67 metadata was rechecked: open, draft, unmerged, mergeable.
 - Supabase paper-trading isolation test plan now records run #52.
 - No database rows, RLS policies, grants, wallet settings, token authorities, liquidity, or fee settings were changed.
+
+## Additional automated check added in this pass
+- Added `tests/olympus-live-token-smoke.cjs`, a mocked-browser test that injects hostile token name/symbol fields and a `javascript:` pair URL. It asserts remote strings render as text, no injected image/SVG elements appear, and non-HTTPS links are rejected.
+- Added this test to the Olympus CI workflow. The new workflow run must pass before this check is considered validated.
 
 ## Step 1 — execute two-account paper-trading isolation tests
 Status: BLOCKED — disposable authenticated test sessions are not available in this task.
