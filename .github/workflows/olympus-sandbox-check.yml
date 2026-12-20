@@ -31,7 +31,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate application syntax and sandbox safety boundaries
+      - name: Validate application syntax and staged Solana safety boundaries
         shell: bash
         run: |
           node <<'NODE'
@@ -60,11 +60,14 @@ jobs:
             throw new Error('Expected Supabase session initialization missing');
           }
           const swap = fs.readFileSync('olympus-solana-swap.js', 'utf8');
-          if (!swap.includes('DISABLED pending independent security review')) {
-            throw new Error('Live swap module must remain explicitly disabled pending review');
+          for (const requiredText of ['LIVE QUOTES · READ-ONLY', 'api.jup.ag/swap/v2/order', 'inputMint:SOL_MINT', 'outputMint:USDC_MINT', 'public address only']) {
+            if (!swap.includes(requiredText)) throw new Error('Missing staged Solana capability: ' + requiredText);
           }
-          for (const forbidden of ['signTransaction', 'api.jup.ag/swap/v2/execute', 'VersionedTransaction', 'solanaConnect']) {
-            if (swap.includes(forbidden)) throw new Error('Disabled swap module contains live transaction capability: ' + forbidden);
+          for (const forbidden of ['signTransaction', 'api.jup.ag/swap/v2/execute', 'VersionedTransaction', 'sendTransaction', 'referralAccount']) {
+            if (swap.includes(forbidden)) throw new Error('Read-only Solana module contains money-moving capability: ' + forbidden);
+          }
+          if (!swap.includes('provider.connect()') || !swap.includes('provider.disconnect()')) {
+            throw new Error('Explicit user-initiated wallet connect/disconnect controls are required');
           }
           const live = fs.readFileSync('olympus-live-tokens.js', 'utf8');
           if (!live.includes('escapeHTML') || !live.includes('rel="noopener noreferrer"')) {
@@ -78,7 +81,7 @@ jobs:
           if (metadata._status !== 'draft_only_not_for_on_chain_publication' || metadata.image !== null) {
             throw new Error('Sagi metadata must remain unpublished and without a placeholder image URI');
           }
-          console.log('Static sandbox and release-boundary assertions passed.');
+          console.log('Static sandbox and staged Solana read-only assertions passed.');
           NODE
           node --check /tmp/olympus-exchange.mjs
           node --check olympus-live-tokens.js
