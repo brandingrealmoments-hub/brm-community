@@ -311,3 +311,6 @@ revoke all on function public.olympus_execute_paper_order(text,text,numeric,nume
 grant execute on function public.olympus_execute_paper_order(text,text,numeric,numeric,text) to authenticated, service_role;
 
 commit;
+
+-- CI replay artifact rebased onto verified main after preserving the read-only SQL guard.
+-- This file remains a reconstructed catalog baseline, not the recovered historical chain.
