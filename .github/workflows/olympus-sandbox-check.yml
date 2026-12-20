@@ -8,6 +8,7 @@ on:
       - "olympus-solana-swap.js"
       - "sagi-*.json"
       - "sagi-*.md"
+      - "tests/**"
       - ".github/workflows/olympus-sandbox-check.yml"
   push:
     branches:
@@ -19,6 +20,7 @@ on:
       - "olympus-solana-swap.js"
       - "sagi-*.json"
       - "sagi-*.md"
+      - "tests/**"
       - ".github/workflows/olympus-sandbox-check.yml"
 
 jobs:
@@ -31,7 +33,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install headless browser test dependencies\n        run: |\n          npm install --no-save playwright\n          npx playwright install --with-deps chromium\n      - name: Validate application syntax and staged Solana safety boundaries
+      - name: Install headless browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Validate application syntax and staged Solana safety boundaries
         shell: bash
         run: |
           node <<'NODE'
@@ -85,4 +91,5 @@ jobs:
           NODE
           node --check /tmp/olympus-exchange.mjs
           node --check olympus-live-tokens.js
-          node --check olympus-solana-swap.js\n          node tests/olympus-solana-smoke.cjs
+          node --check olympus-solana-swap.js
+          node tests/olympus-solana-smoke.cjs
