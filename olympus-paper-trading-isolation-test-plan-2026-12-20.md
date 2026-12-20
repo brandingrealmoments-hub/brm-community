@@ -64,3 +64,11 @@ Record request IDs, sanitized response status/error codes, before/after account 
 - Do not modify global Supabase warnings or unrelated BRM functions as part of this narrow Olympus task.
 - No schema changes, grants, RLS policies, database records, production balances, or credentials were changed.
 - This review does not authorize real swaps, wallet signing, token minting, authority changes, liquidity, fee collection, PR merge, or production deployment.
+
+
+## Correction — dedicated development project and SQL assertion results (2026-12-20)
+The original project reference and blocker notes above describe the state before the separate development project was provisioned. Current test target is Supabase project Olympus Development, ID hcozvaoriwnepkymkhkx. Production project xsmmjtbzplxswzaxufqx was not used or changed.
+
+A rollback-only SQL assertion suite was subsequently executed in the development project using synthetic test identities and transaction-local auth context. Assertions passed for: owner-scoped account visibility; paper-order RPC execution; duplicate idempotency retry without a second order; invalid symbol/side/quantity/price rejection; insufficient-cash rejection; sell-without-position rejection; authenticated direct-write denial; anonymous SELECT denial; and rollback of synthetic test records. The test transaction was rolled back; the four Olympus tables remain at zero rows.
+
+This is database-level SQL validation, not proof from two independent real browser-authenticated sessions. It does not complete true concurrent duplicate requests, concurrent same-account buys/sells, forced-failure rollback verification through separate API sessions, or independent SECURITY DEFINER review. Those remain open release gates. The Supabase security advisor continues to flag the intentionally authenticated-callable SECURITY DEFINER RPC; see its remediation guidance before any broader release.
