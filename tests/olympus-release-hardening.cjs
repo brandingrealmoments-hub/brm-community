@@ -6,6 +6,7 @@ const html = fs.readFileSync('olympus-exchange.html', 'utf8');
 const live = fs.readFileSync('olympus-live-tokens.js', 'utf8');
 const swap = fs.readFileSync('olympus-solana-swap.js', 'utf8');
 const quoteFunction = fs.readFileSync('supabase/functions/olympus-jupiter-quote/index.ts', 'utf8');
+const quoteRateLimitMigration = fs.readFileSync('supabase/migrations/20261220180000_olympus_durable_quote_rate_limit.sql', 'utf8');
 const profile = JSON.parse(fs.readFileSync('sagi-token-profile.json', 'utf8'));
 const metadata = JSON.parse(fs.readFileSync('sagi-metadata-draft.json', 'utf8'));
 
@@ -57,6 +58,12 @@ const checks = [
   ['Jupiter quote uses fixed SOL mint', swap.includes("const SOL_MINT = 'So11111111111111111111111111111111111111112'")],
   ['Jupiter quote uses fixed USDC mint', swap.includes("const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'")],
   ['Jupiter quote request uses fixed SOL and USDC mints without a taker wallet', quoteFunction.includes('const params = new URLSearchParams({') && quoteFunction.includes('inputMint: SOL_MINT') && quoteFunction.includes('outputMint: USDC_MINT') && quoteFunction.includes('amount,') && !/\\btaker\\s*:/.test(quoteFunction)],
+  ['quote cooldown is database-backed and atomic', quoteFunction.includes('/rest/v1/rpc/olympus_consume_quote_rate_limit') && quoteFunction.includes('allowed !== true')],
+  ['quote limiter fails closed when database protection is unavailable', quoteFunction.includes('Quote protection is temporarily unavailable.')],
+  ['quote limiter migration uses authenticated identity', quoteRateLimitMigration.includes('auth.uid()')],
+  ['quote limiter migration enforces a 2200ms cooldown', quoteRateLimitMigration.includes('interval \'2200 milliseconds\'')],
+  ['quote limiter table denies direct client access', quoteRateLimitMigration.includes('enable row level security') && quoteRateLimitMigration.includes('revoke all on table public.olympus_quote_rate_limits')],
+  ['quote limiter RPC is not executable by anonymous users', quoteRateLimitMigration.includes('from public, anon') && quoteRateLimitMigration.includes('to authenticated')],
   ['Jupiter quote path does not execute transactions', !swap.includes('/swap/v2/execute')],
   ['Jupiter quote module does not sign transactions', !swap.includes('signTransaction')],
   ['unexpected transaction payloads are rejected', swap.includes('data.transaction != null')],
