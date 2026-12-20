@@ -110,7 +110,6 @@ async function getQuote() {
     if (quoteError) throw new Error(quoteError.message || 'The authenticated quote service is unavailable.');
     const data = quote?.quote;
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Olympus quote service returned an invalid response.');
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Jupiter returned an invalid quote response.');
     if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
     if (data.inAmount != null && String(data.inAmount) !== amount) throw new Error('Jupiter quote input did not match the requested amount.');
     if (typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
