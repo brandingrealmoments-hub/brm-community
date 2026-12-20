@@ -95,9 +95,11 @@ async function getQuote() {
   $('solanaGetQuote').disabled = true;
   $('solanaQuoteStatus').textContent = 'Requesting live Jupiter route…';
   $('solanaQuoteResult').textContent = 'Fetching current SOL/USDC route. No transaction is being created.';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const params = new URLSearchParams({inputMint:SOL_MINT,outputMint:USDC_MINT,amount});
-    const response = await fetch('https://api.jup.ag/swap/v2/order?' + params.toString(), {headers:{accept:'application/json'}});
+    const response = await fetch('https://api.jup.ag/swap/v2/order?' + params.toString(), {headers:{accept:'application/json'},signal:controller.signal});
     if (!response.ok) throw new Error('Jupiter returned HTTP ' + response.status + '. Try again later.');
     const data = await response.json();
     if (!data.outAmount) throw new Error(data.errorMessage || 'No route was returned for this amount.');
@@ -110,9 +112,12 @@ async function getQuote() {
       (data.transaction === null ? 'not requested' : 'not used') + ' · ' + new Date().toLocaleTimeString() + '</small>';
     $('solanaQuoteStatus').textContent = 'Live quote received · not an executable order';
   } catch (error) {
-    $('solanaQuoteStatus').textContent = 'Quote unavailable: ' + (error?.message || 'unknown error');
+    $('solanaQuoteStatus').textContent = error?.name === 'AbortError'
+      ? 'Quote timed out after 12 seconds. Try again.'
+      : 'Quote unavailable: ' + (error?.message || 'unknown error');
     $('solanaQuoteResult').textContent = 'No funds were accessed. The sandbox remains available.';
   } finally {
+    clearTimeout(timeout);
     $('solanaGetQuote').disabled = false;
   }
 }
