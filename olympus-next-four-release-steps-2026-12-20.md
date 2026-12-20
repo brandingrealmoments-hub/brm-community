@@ -1,0 +1,50 @@
+# Olympus Exchange — next four release steps
+Date: 2026-12-20
+Status: preparation and verified evidence only. This document does not authorize production release or money movement.
+
+## Completed in this pass
+- CI run #52 passed on commit `84517d15d9f9b769bfa83fa598673fc3e859db54`; all steps in `static-sandbox-check` completed successfully.
+- PR #67 metadata was rechecked: open, draft, unmerged, mergeable.
+- Supabase paper-trading isolation test plan now records run #52.
+- No database rows, RLS policies, grants, wallet settings, token authorities, liquidity, or fee settings were changed.
+
+## Step 1 — execute two-account paper-trading isolation tests
+Status: BLOCKED — disposable authenticated test sessions are not available in this task.
+Required safe execution:
+1. Provision two disposable users in a dedicated non-production Supabase test project, not customer accounts.
+2. Obtain separate short-lived authenticated sessions through the normal login flow; never place JWTs, passwords, or service-role secrets in GitHub.
+3. Run the isolation, direct-write denial, invalid-input, idempotency, concurrency, and rollback cases in `olympus-paper-trading-isolation-test-plan-2026-12-20.md`.
+4. Save sanitized request/response evidence and have an independent reviewer verify account, order, position, and ledger invariants.
+Exit criteria: A cannot read or affect B; unauthenticated access is denied; no duplicate ledger effects; no negative balances/positions; failures roll back atomically.
+
+## Step 2 — complete-page and device validation
+Status: NOT RUN — current CI browser coverage is mocked and does not test the full deployed page.
+Required safe execution:
+1. Deploy only to an access-controlled preview after the preview environment is confirmed not to point at production funds or live trading.
+2. Test desktop Chromium, Firefox, WebKit, Android Chrome, keyboard navigation, and narrow/mobile layouts.
+3. Exercise wallet absent/locked/rejected/timed-out/disconnected/account-changed states and quote success/no-route/error/slow/offline/rate-limit states.
+4. Verify no page-load wallet prompt, no signature prompt, no transaction construction, no unsafe rendering, and clear indicative-quote disclosure.
+Exit criteria: dated pass/fail matrix, screenshots or sanitized logs, no critical/high defects, fresh CI pass.
+
+## Step 3 — real-transaction and wallet threat review
+Status: NOT IMPLEMENTED — transaction code remains intentionally absent.
+Required safe execution:
+1. Keep all swap functionality quote-only while the threat model is independently reviewed.
+2. Before any implementation, specify mint/program allowlists, destination ownership, fee account and basis points, slippage/minimum-output/expiry checks, permitted instruction set, simulation, replay protection, monitoring, and emergency pause.
+3. Have an independent Solana security reviewer inspect the proposed transaction parser/builder and wallet-provider compatibility.
+4. Test only on devnet with test tokens and an isolated wallet; do not use mainnet funds.
+Exit criteria: written review, devnet evidence, no critical/high findings, and a separate explicit Founder approval for the exact future signing/execution change.
+
+## Step 4 — token, legal, and operational release clearance
+Status: NOT CLEARED — Sagi is unminted; metadata image, liquidity, fee recipient, name/mark clearance, and legal review remain incomplete.
+Required safe execution:
+1. Screen any market/token listings for authorities, token program, holder concentration, liquidity, restrictions, suspicious deployer history, and manipulation indicators.
+2. Complete Sagi name/mark clearance and secure written commercial rights for final logo/artwork.
+3. Obtain jurisdiction-specific legal/compliance advice on exchange routing, fees, token issuance/distribution, consumer disclosures, AML/sanctions, tax, privacy, and support.
+4. Define monitoring, incident response, recovery, abuse handling, disclosures, customer support, and pause/rollback procedures.
+Exit criteria: dated screening records, rights documentation, legal/compliance sign-off, operational readiness, independent security approval, and explicit Founder approval for each distinct irreversible action.
+
+## Current hard boundaries
+- No live swaps, transaction signing/submission, platform fee collection, Sagi minting, authority changes, liquidity, PR merge, or production deployment.
+- The 1,000 Mayhem bots remain visual/simulation-only and must never generate fake on-chain volume or trade against customers.
+- CI success is not a security certification, and a test plan is not evidence that tests were executed.
