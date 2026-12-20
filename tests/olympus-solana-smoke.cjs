@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
     assert.match(requestedUrl, /amount=100000000/);
     assert.match(await page.locator('#solanaQuoteResult').innerText(), /5\.912136 USDC/);
     assert.match(await page.locator('#solanaQuoteResult').innerText(), /0\.0760%/);
-    assert.match(await page.locator('#solanaQuoteResult').innerText(), /transaction: not requested/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /no transaction requested/);
     assert.equal(await page.locator('#solanaQuoteResult img').count(), 0, 'remote quote text must not inject HTML');
 
     await page.waitForTimeout(2300);
