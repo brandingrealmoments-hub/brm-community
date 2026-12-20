@@ -113,3 +113,13 @@ Exit criteria: dated screening records, rights documentation, legal/compliance s
 - **Not yet passed:** concurrent duplicate requests/race tests, two independent browser-authenticated sessions through the normal sign-in flow, full-page desktop/Android preview tests, wallet-provider lifecycle tests, independent review of the SECURITY DEFINER RPC, and the separate Solana transaction/legal/brand gates.
 - The database isolation and paper-trading negative-path SQL assertions passed in the new no-cost development project. This does not certify real-money trading or authorize deployment.
 - PR #67 remains draft and unmerged. Live swaps, transaction signing/submission, platform fee collection, Sagi minting, liquidity, and production deployment remain disabled.
+
+
+## Development environment isolation — 2026-12-20
+- Created separate Supabase project Olympus Development (hcozvaoriwnepkymkhkx) on the Free plan at $0/month. Existing production project xsmmjtbzplxswzaxufqx was left unchanged.
+- Updated the Olympus Exchange page on this feature branch to use only the development project URL and its publishable browser key. A source check confirmed the production project reference and former production browser key are absent from the updated page.
+- Added tests/olympus-dev-project-isolation.cjs and wired it into the Olympus CI workflow. The regression check rejects the production project ID, privileged keys, and any non-development Supabase URL.
+- The commit is not yet verified by a fresh Actions run. The full page has not been deployed to a private preview, so real browser/device validation remains pending. Do not open a public GitHub Pages preview for this purpose.
+- The Supabase security advisor still flags the authenticated-callable SECURITY DEFINER paper-order RPC. Its use is intentional for the paper-order interface but remains subject to independent review. The current database is empty; no test records were persisted.
+- The RPC uses a per-user account row lock and a unique per-user idempotency constraint. True concurrent-request tests and separate real authenticated browser sessions have not yet been completed.
+- No production database, production page configuration, live swaps, transaction signing/submission, fee collection, Sagi mint, liquidity, PR merge, or production deployment was changed or authorized.
