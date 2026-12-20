@@ -37,7 +37,9 @@ window.olympusAuthReady = window.olympusSupabase.auth.getSession().then(({data, 
 });
 window.olympusSupabase.auth.onAuthStateChange((_event, session) => {
   window.olympusSession = session;
-  window.dispatchEvent(new CustomEvent('olympus-auth', {detail: session}));
+  // Defer UI work until Supabase finishes its auth callback; never start
+  // another Supabase request from inside onAuthStateChange.
+  setTimeout(() => window.dispatchEvent(new CustomEvent('olympus-auth', {detail: session})), 0);
 });
 (()=>{
 const $=id=>document.getElementById(id);const fmt=(n,d=2)=>Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});const assets={OLY:{price:.025,change:0},BONK:{price:.000021,change:0},WIF:{price:1.42,change:0},SOL:{price:142.5,change:0}};let selected='OLY',cash=10000,volume=0,paused=false,tick=0,history=[],holdings={},agentStats=[],logs=[],backendBusy=false,paperLoadVersion=0,displayedPaperUserId=null;const names=['Oracle','Spartan','Minotaur','Athena','Hermes','Cyclops','Phoenix','Titan','Sphinx','Pegasus'];
