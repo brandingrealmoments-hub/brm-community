@@ -1,0 +1,22 @@
+{
+  "token_name": "Sagi",
+  "token_symbol": "SG",
+  "network": "Solana",
+  "token_standard": "SPL Token with Metaplex metadata (proposed)",
+  "metadata_limits": {
+    "name_max_bytes": 32,
+    "symbol_max_bytes": 10,
+    "uri_max_bytes": 200
+  },
+  "launch_status": "draft_not_minted",
+  "mint_address": null,
+  "total_supply": null,
+  "decimals": null,
+  "metadata_uri": null,
+  "logo_uri": null,
+  "mint_authority_policy": "requires Founder decision",
+  "freeze_authority_policy": "requires Founder decision",
+  "liquidity_plan": "not configured",
+  "olympus_fee_collection": "disabled_pending_verified_referral_and_fee_accounts",
+  "safety_note": "Do not mint, add liquidity, collect fees, or publish without explicit Founder approval and wallet signatures."
+}
