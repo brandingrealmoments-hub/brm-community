@@ -4,19 +4,42 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+function between(source, startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  if (start < 0) throw new Error('Missing marker: ' + startMarker);
+  const contentStart = start + startMarker.length;
+  const end = source.indexOf(endMarker, contentStart);
+  if (end < 0) throw new Error('Missing marker: ' + endMarker);
+  return source.slice(contentStart, end);
+}
+function stripScripts(source) {
+  let output = '';
+  let cursor = 0;
+  while (cursor < source.length) {
+    const start = source.indexOf('<script', cursor);
+    if (start < 0) return output + source.slice(cursor);
+    output += source.slice(cursor, start);
+    const end = source.indexOf('</script>', start);
+    if (end < 0) throw new Error('Unclosed script tag in exchange page');
+    cursor = end + '</script>'.length;
+  }
+  return output;
+}
+
 (async () => {
   const html = fs.readFileSync('olympus-exchange.html', 'utf8');
-  const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
-  const body = html.match(/<body>([\s\S]*?)<\/body>/)?.[1];
-  const module = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
-  assert.ok(body && module, 'full exchange body and app module must exist');
-  const app = module.replace(/^import \{ createClient \} from '[^']+';?\s*/, 'const createClient = () => window.__mockSupabase;\n');
+  const style = between(html, '<style>', '</style>');
+  const body = between(html, '<body>', '</body>');
+  const module = between(html, '<script type="module">', '</script>');
+  const importLine = "import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';";
+  assert.ok(module.includes(importLine), 'expected Supabase client import');
+  const app = module.replace(importLine, 'const createClient = () => window.__mockSupabase;');
   assert.notEqual(app, module, 'Supabase CDN import must be replaced with the test double');
 
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.setContent('<style>' + style + '</style>' + body.replace(/<script[\s\S]*?<\/script>/g, ''));
+    await page.setContent('<style>' + style + '</style>' + stripScripts(body));
     await page.evaluate(() => {
       window.__mockSupabase = {
         auth: {
