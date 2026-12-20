@@ -24,21 +24,24 @@ const { chromium } = require('playwright');
     });
 
     let requestedUrl = '';
+    let quoteAttempt = 0;
     await page.route('https://api.jup.ag/swap/v2/order**', async route => {
       requestedUrl = route.request().url();
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          inputMint: 'So11111111111111111111111111111111111111112',
-          outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-          inAmount: '100000000',
-          outAmount: '5912136',
-          priceImpactPct: '0.00076',
-          router: 'JupiterZ',
-          transaction: null
-        })
-      });
+      quoteAttempt++;
+      const payload = quoteAttempt === 1 ? {
+        inputMint: 'So11111111111111111111111111111111111111112',
+        outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+        inAmount: '100000000',
+        outAmount: '5912136',
+        priceImpactPct: '0.00076',
+        router: 'JupiterZ',
+        transaction: null
+      } : quoteAttempt === 2 ? {
+        inAmount: '100000000', outAmount: '5912136', transaction: 'unexpected-unsigned-transaction'
+      } : {
+        inAmount: '100000000', outAmount: 'not-a-number', transaction: null
+      };
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
     });
 
     await page.addScriptTag({ path: path.resolve('olympus-solana-swap.js'), type: 'module' });
@@ -58,6 +61,17 @@ const { chromium } = require('playwright');
     assert.match(await page.locator('#solanaQuoteResult').innerText(), /transaction: not requested/);
     assert.equal(await page.locator('#solanaQuoteResult img').count(), 0, 'remote quote text must not inject HTML');
 
+    await page.waitForTimeout(2300);
+    await page.getByRole('button', { name: /Get live SOL/ }).click();
+    await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Quote unavailable'));
+    assert.match(await page.locator('#solanaQuoteStatus').innerText(), /transaction payload was unexpectedly returned/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /No funds were accessed/);
+
+    await page.waitForTimeout(2300);
+    await page.getByRole('button', { name: /Get live SOL/ }).click();
+    await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Quote unavailable'));
+    assert.match(await page.locator('#solanaQuoteStatus').innerText(), /valid positive output amount/);
+
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet not connected'));
     assert.equal(await page.evaluate(() => window.__walletDisconnects), 1);
@@ -67,7 +81,7 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     assert.match(await page.locator('#solanaQuoteStatus').innerText(), /between 0\.001 and 100 SOL/);
 
-    console.log('PASS: wallet opt-in, public address display, Jupiter quote request, quote rendering, disconnect, amount bounds, and no remote HTML injection.');
+    console.log('PASS: wallet opt-in, public address display, valid quote rendering, rejection of unexpected transaction payloads and malformed amounts, disconnect, amount bounds, and no remote HTML injection.');
   } finally {
     await browser.close();
   }
