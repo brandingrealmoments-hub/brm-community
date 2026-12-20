@@ -102,7 +102,7 @@ async function getQuote() {
     const data = await response.json();
     if (!data.outAmount) throw new Error(data.errorMessage || 'No route was returned for this amount.');
     const output = (Number(data.outAmount) / 1e6).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6});
-    const impact = Number(data.priceImpact);
+    const impact = Number(data.priceImpactPct ?? data.priceImpact);
     const impactText = Number.isFinite(impact) ? impact.toFixed(4) + '%' : 'not supplied';
     $('solanaQuoteResult').innerHTML = '<b>Indicative output: ' + output + ' USDC</b><br><span class="muted">Route: ' +
       String(data.router || 'Jupiter routing').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) +
