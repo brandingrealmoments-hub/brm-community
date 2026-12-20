@@ -4,7 +4,6 @@ const SOL_MINT = "So11111111111111111111111111111111111111112";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const MAX_SOL_LAMPORTS = 100_000_000_000n;
 const MIN_SOL_LAMPORTS = 1_000_000n;
-const lastRequestByUser = new Map<string, number>();
 
 function allowedOrigin(origin: string): boolean {
   try {
@@ -62,16 +61,36 @@ Deno.serve(async (req: Request) => {
   const userId = userIdFromGatewayValidatedJwt(req);
   if (!userId) return json(401, { error: "A signed-in user session is required." }, headers);
 
-  const now = Date.now();
-  const previous = lastRequestByUser.get(userId) || 0;
-  if (now - previous < 2_200) {
-    return json(429, { error: "Please wait briefly before requesting another quote." }, headers);
+  // Use a database-backed atomic limiter so concurrent Edge Function
+  // instances cannot bypass the per-user cooldown. Fail closed on errors.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return json(503, { error: "Quote protection is temporarily unavailable." }, headers);
   }
-  lastRequestByUser.set(userId, now);
-  if (lastRequestByUser.size > 5_000) {
-    for (const [key, timestamp] of lastRequestByUser) {
-      if (now - timestamp > 60_000) lastRequestByUser.delete(key);
+  try {
+    const limitResponse = await fetch(
+      supabaseUrl.replace(/\\/$/, "") + "/rest/v1/rpc/olympus_consume_quote_rate_limit",
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: req.headers.get("Authorization") || "",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
+        body: "{}",
+      },
+    );
+    if (!limitResponse.ok) {
+      return json(503, { error: "Quote protection is temporarily unavailable." }, headers);
     }
+    const allowed = await limitResponse.json().catch(() => null);
+    if (allowed !== true) {
+      return json(429, { error: "Please wait briefly before requesting another quote." }, headers);
+    }
+  } catch {
+    return json(503, { error: "Quote protection is temporarily unavailable." }, headers);
   }
 
   let body: unknown;
