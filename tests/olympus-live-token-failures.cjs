@@ -47,6 +47,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('Could not load live market data'));
     assert.match(await page.locator('#liveTokenResults').innerText(), /read-only provider request failed/i);
 
+    await page.waitForTimeout(1150);
     await page.getByRole('button', { name: 'Search live markets' }).click();
     await page.waitForFunction(() => document.querySelector('#liveTokenStatus')?.textContent.includes('Could not load live market data'));
     assert.match(await page.locator('#liveTokenResults').innerText(), /read-only provider request failed/i);
