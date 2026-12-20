@@ -55,7 +55,7 @@ const checks = [
   ['live token feeds are filtered by selected chain', live.includes('row.chainId === chain')],
   ['Jupiter quote uses fixed SOL mint', swap.includes("const SOL_MINT = 'So11111111111111111111111111111111111111112'")],
   ['Jupiter quote uses fixed USDC mint', swap.includes("const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'")],
-  ['Jupiter quote request omits taker wallet parameter', swap.includes('new URLSearchParams({inputMint:SOL_MINT,outputMint:USDC_MINT,amount})')],
+  ['Jupiter quote request uses fixed SOL and USDC mints without a taker wallet', swap.includes('const params = new URLSearchParams({') && swap.includes('inputMint: SOL_MINT') && swap.includes('outputMint: USDC_MINT') && swap.includes('amount,') && !/\\btaker\\s*:/.test(swap)],
   ['Jupiter quote path does not execute transactions', !swap.includes('/swap/v2/execute')],
   ['Jupiter quote module does not sign transactions', !swap.includes('signTransaction')],
   ['unexpected transaction payloads are rejected', swap.includes('data.transaction != null')],
