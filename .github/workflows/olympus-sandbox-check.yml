@@ -96,3 +96,4 @@ jobs:
           node tests/olympus-solana-smoke.cjs
           node tests/olympus-live-token-smoke.cjs
           node tests/olympus-live-token-failures.cjs
+          node tests/olympus-dev-project-isolation.cjs
