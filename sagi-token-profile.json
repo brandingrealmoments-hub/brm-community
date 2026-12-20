@@ -16,7 +16,7 @@
   "initial_supply_base_units": "2300000000000000000",
   "metadata_uri": null,
   "logo_uri": null,
-  "metadata_status": "name_and_symbol_within_byte_limits; logo_and_metadata_hosting_pending",
+  "metadata_status": "draft_template_created; final_logo_uri_and_durable_hosting_pending",
   "mint_authority_policy": "revoke_permanently_after_initial_2300000000_token_supply_is_minted_and_verified; do_not_mint_until_founder_approves_wallet_transaction",
   "freeze_authority_policy": "no_freeze_authority_planned; if temporary authority is technically required during creation, revoke it immediately after verification; disclose any exception before signing",
   "liquidity_plan": "not configured; requires Founder-approved amount, pool, and risk review; no funds authorized",
@@ -33,8 +33,18 @@
   "brand_name": "Sagi",
   "logo_display_name": "Sagi",
   "logo_ticker_display": false,
-  "logo_design_status": "temporary_placeholder_retained; replacement_not_created_or_approved",
+  "logo_design_status": "temporary_placeholder_retained; replacement_pending_image_generation_and_founder_approval",
   "logo_design_brief": "Calm, clean, distinctive original symbol and Sagi wordmark; no SI letters, no zodiac/Sagittarius iconography, no shine/glitter/glare/glow, no extra text; retain restrained blue and subtle Solana-inspired accent; vector-friendly and legible at small sizes.",
-  "trademark_status": "preliminary_screening_only; not cleared; comprehensive USPTO/common-law/international search and attorney review required",
-  "brand_brief_path": "sagi-brand-brief.md"
+  "trademark_status": "official_uspto_guidance_reviewed; comprehensive_clearance_and_attorney_opinion_pending; not_cleared",
+  "brand_brief_path": "sagi-brand-brief.md",
+  "brand_readiness_status": "prelaunch_preparation_in_progress",
+  "prelaunch_checklist_path": "sagi-prelaunch-checklist.md",
+  "metadata_draft_path": "sagi-metadata-draft.json",
+  "release_gates": {
+    "1_brand_brief_and_ownership": "brief_saved; final_artwork_and_written_rights_documentation_pending",
+    "2_trademark_clearance": "pending_comprehensive_search_and_us_trademark_attorney_review",
+    "3_final_logo_package": "pending_image_generation_and_founder_approval",
+    "4_metadata": "draft_template_saved; final_logo_uri_and_hosting_pending",
+    "5_security_legal_and_release": "blocked_pending_independent_review_tests_legal_review_and_explicit_founder_approval"
+  }
 }
