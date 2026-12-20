@@ -2,7 +2,7 @@
   "token_name": "Sagi",
   "token_symbol": "SI",
   "network": "Solana",
-  "token_standard": "SPL Token with Metaplex metadata (proposed)",
+  "token_standard": "SPL Token with Metaplex metadata (proposed; final implementation subject to review)",
   "metadata_limits": {
     "name_max_bytes": 32,
     "symbol_max_bytes": 10,
@@ -11,13 +11,23 @@
   "launch_status": "draft_not_minted",
   "mint_address": null,
   "total_supply": 2300000000,
+  "total_supply_unit": "whole tokens (human-readable supply)",
   "decimals": 9,
+  "initial_supply_base_units": "2300000000000000000",
   "metadata_uri": null,
   "logo_uri": null,
-  "mint_authority_policy": "requires Founder decision",
-  "freeze_authority_policy": "requires Founder decision",
-  "liquidity_plan": "not configured",
-  "olympus_fee_collection": "disabled_pending_verified_referral_and_fee_accounts",
-  "safety_note": "Do not mint, add liquidity, collect fees, or publish without explicit Founder approval and wallet signatures.",
-  "total_supply_unit": "whole tokens (human-readable supply; on-chain base units depend on decimals)"
+  "metadata_status": "name_and_symbol_within_byte_limits; logo_and_metadata_hosting_pending",
+  "mint_authority_policy": "revoke_permanently_after_initial_2300000000_token_supply_is_minted_and_verified; do_not_mint_until_founder_approves_wallet_transaction",
+  "freeze_authority_policy": "no_freeze_authority_planned; if temporary authority is technically required during creation, revoke it immediately after verification; disclose any exception before signing",
+  "liquidity_plan": "not configured; requires Founder-approved amount, pool, and risk review; no funds authorized",
+  "olympus_fee_collection": "disabled_pending_verified_referral_and_fee_accounts_and_founder_approval",
+  "prelaunch_gates": {
+    "1_supply_and_decimals": "complete_and_verified",
+    "2_mint_and_freeze_authority_policy": "recommendations_recorded; execution_requires_wallet_signature",
+    "3_metadata_and_logo": "name_and_symbol_validated; logo_and_immutable_metadata_hosting_pending",
+    "4_liquidity": "blocked_pending_founder_budget_and_pool_decision",
+    "5_exchange_fee_collection": "disabled_pending_verified_referral_setup_fee_wallet_and_founder_approval"
+  },
+  "safety_note": "Draft configuration only. Do not mint, revoke authorities, add liquidity, collect fees, or publish without explicit Founder approval and wallet signatures. Never request or store a seed phrase or private key.",
+  "risk_note": "Authority revocation is generally irreversible. Verify the mint, supply, metadata, and recipient allocations before signing. Token creation and liquidity provision can result in permanent loss of funds."
 }
