@@ -25,8 +25,9 @@
 <div class="foot">OLYMPUS EXCHANGE · MAYHEM MODE · SANDBOX ONLY · FOUNDER CONTROLLED</div></main>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
-const SUPABASE_URL = 'https://xsmmjtbzplxswzaxufqx.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_MJCc4EAAIHkiIzjk6xn1Ng_naRtEoI4';
+// Development-only project. Production project is intentionally not used by this branch.
+const SUPABASE_URL = 'https://hcozvaoriwnepkymkhkx.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_meKULVzP7YQHOwS_Z1jmjg_oGNXj98w';
 window.olympusSupabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.olympusSession = null;
 window.olympusAuthReady = window.olympusSupabase.auth.getSession().then(({data, error}) => {
