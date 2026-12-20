@@ -2,6 +2,18 @@
 Date: 2026-12-20
 Status: preparation and verified evidence only. This document does not authorize production release or money movement.
 
+## Five-step continuation — completed preparation and verified CI
+1. **Verify pending CI:** runs #56 and #57 both completed successfully. Run #56 tested commit `8069a88cbb714d26ac39cc71539d8c4591cb53c5`; run #57 tested commit `53da04d7bbf65748dda536b43ee9acb106f1833b`. Both completed the static-sandbox job, including the Playwright browser checks.
+2. **Validate hostile token data handling:** the new mocked DexScreener search test passed in both runs. It verifies token name/symbol payloads are rendered as text, injected image/SVG elements do not appear, and non-HTTPS provider links are rejected.
+3. **Prepare device validation:** added [the desktop and Android validation matrix](olympus-desktop-android-validation-matrix-2026-12-20.md), including layout, accessibility, authentication, wallet lifecycle, quote failures, token discovery, sandbox, privacy, and mobile-network cases. This matrix is not yet executed.
+4. **Recheck release controls:** PR #67 remains open, draft, and unmerged. Solana remains quote-only; Sagi remains unminted; fees, liquidity, and live trading remain disabled.
+5. **Reconfirm external blockers:** two-account tests still require disposable authenticated test users in a dedicated non-production Supabase project; full-page device testing requires a verified non-production preview; transaction security, legal/brand clearance, and independent review remain outstanding.
+
+## Evidence links
+- [CI run #56](https://github.com/brandingrealmoments-hub/brm-community/actions/runs/50575824092)
+- [CI run #57](https://github.com/brandingrealmoments-hub/brm-community/actions/runs/50575827641)
+- [Desktop and Android validation matrix](olympus-desktop-android-validation-matrix-2026-12-20.md)
+
 ## Completed in this pass
 - CI run #53 passed on commit `32b0dc24fe4729355806c9906380ac9ec3c0b07c`; all steps in `static-sandbox-check` completed successfully. This pass was before the additional live-token browser test added in the latest commits.
 - PR #67 metadata was rechecked: open, draft, unmerged, mergeable.
