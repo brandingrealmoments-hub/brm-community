@@ -9,6 +9,8 @@ on:
       - "sagi-*.json"
       - "sagi-*.md"
       - "olympus-*.md"
+      - "supabase/functions/olympus-jupiter-quote/**"
+      - "supabase/migrations/**"
       - "tests/**"
       - ".github/workflows/olympus-sandbox-check.yml"
   push:
@@ -22,8 +24,17 @@ on:
       - "olympus-solana-swap.js"
       - "sagi-*.json"
       - "sagi-*.md"
+      - "supabase/functions/olympus-jupiter-quote/**"
+      - "supabase/migrations/**"
       - "tests/**"
       - ".github/workflows/olympus-sandbox-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: olympus-sandbox-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   static-sandbox-check:
@@ -99,4 +110,5 @@ jobs:
           node tests/olympus-live-token-failures.cjs
           node tests/olympus-dev-project-isolation.cjs
           node tests/olympus-release-hardening.cjs
+          node tests/olympus-security-boundaries.cjs
           node tests/olympus-full-page-smoke.cjs
