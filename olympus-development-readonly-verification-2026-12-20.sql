@@ -81,6 +81,13 @@ select
 from public.olympus_paper_accounts a
 left join ledger_totals l on l.user_id = a.user_id;
 
+with order_positions as (
+  select user_id, market_symbol,
+         sum(case when side = 'buy' then quantity else -quantity end) as net_order_quantity
+  from public.olympus_paper_orders
+  where order_status = 'simulated' and execution_mode = 'paper'
+  group by user_id, market_symbol
+)
 select
   'position_order_reconciliation' as check_name,
   count(*) as mismatch_count
