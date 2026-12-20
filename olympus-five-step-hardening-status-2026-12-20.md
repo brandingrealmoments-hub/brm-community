@@ -38,6 +38,7 @@ The five workstreams were continued with read-only inspections, source review, t
 - The SQL content matches the intended durable per-user 2,200ms quote cooldown, uses `auth.uid()`, enables RLS, revokes direct table access, and grants the RPC only to authenticated callers.
 - The two SECURITY DEFINER findings are the quote cooldown RPC and paper-order RPC; anonymous EXECUTE is denied. The rate-limit table is inaccessible directly to anon/authenticated roles.
 - The project-wide leaked-password-protection warning remains.
+- Supabase's current Auth password-security documentation states leaked-password protection is available on Pro and above. The current project was not upgraded and the setting was not changed: https://supabase.com/docs/guides/auth/password-security
 
 ### Decision
 - The repository migration timestamp and applied migration-history version do not match. This must be reconciled with a reviewed migration-repair plan. No migration history was rewritten, no duplicate migration was added, and no schema change was applied.
