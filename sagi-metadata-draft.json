@@ -1,0 +1,18 @@
+{
+  "name": "Sagi",
+  "symbol": "SI",
+  "description": "Sagi digital asset metadata draft. Final description and brand details require Founder approval.",
+  "image": null,
+  "external_url": null,
+  "attributes": [],
+  "properties": {
+    "category": "image",
+    "files": []
+  },
+  "_status": "draft_only_not_for_on_chain_publication",
+  "_notes": [
+    "The logo must display Sagi only; do not include SI, zodiac imagery, shine, or extra information in the artwork.",
+    "Replace image and external_url only after the final logo is approved and durable hosting is verified.",
+    "Do not publish or set an on-chain metadata URI without explicit Founder approval."
+  ]
+}

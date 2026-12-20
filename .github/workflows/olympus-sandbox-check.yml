@@ -1,0 +1,101 @@
+name: Olympus sandbox checks
+
+on:
+  pull_request:
+    paths:
+      - "olympus-exchange.html"
+      - "olympus-live-tokens.js"
+      - "olympus-solana-swap.js"
+      - "sagi-*.json"
+      - "sagi-*.md"
+      - "olympus-*.md"
+      - "tests/**"
+      - ".github/workflows/olympus-sandbox-check.yml"
+  push:
+    branches:
+      - "feature/olympus-mayhem-prototype"
+      - "feature/olympus-live-token-discovery"
+    paths:
+      - "olympus-exchange.html"
+      - "olympus-live-tokens.js"
+      - "olympus-solana-swap.js"
+      - "sagi-*.json"
+      - "sagi-*.md"
+      - "tests/**"
+      - ".github/workflows/olympus-sandbox-check.yml"
+
+jobs:
+  static-sandbox-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install headless browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Validate application syntax and staged Solana safety boundaries
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('olympus-exchange.html', 'utf8');
+          const start = html.indexOf('<script type="module">');
+          const end = html.indexOf('</script>', start);
+          if (start < 0 || end < 0) throw new Error('Supabase application module not found');
+          const appModule = html.slice(start + '<script type="module">'.length, end);
+          fs.writeFileSync('/tmp/olympus-exchange.mjs', appModule);
+          const required = [
+            ['paper-only banner', 'SANDBOX · PAPER TRADING'],
+            ['1,000 simulated agents', 'length:1000'],
+            ['paper-order RPC', 'olympus_execute_paper_order'],
+            ['order-size cap', 'amount>10000'],
+            ['sandbox chart label', 'SANDBOX PRICE · NOT AN EXCHANGE QUOTE'],
+            ['no actual fee collection disclosure', 'No fees are charged or collected']
+          ];
+          for (const [label, needle] of required) {
+            if (!html.includes(needle)) throw new Error('Missing check: ' + label);
+          }
+          if (html.includes('service_role') || html.includes('sb_secret_')) {
+            throw new Error('A privileged Supabase secret must never be shipped to the browser');
+          }
+          if (!html.includes('window.olympusSupabase.auth.getSession()')) {
+            throw new Error('Expected Supabase session initialization missing');
+          }
+          const swap = fs.readFileSync('olympus-solana-swap.js', 'utf8');
+          for (const requiredText of ['LIVE QUOTES · READ-ONLY', 'api.jup.ag/swap/v2/order', 'inputMint:SOL_MINT', 'outputMint:USDC_MINT', 'public address only']) {
+            if (!swap.includes(requiredText)) throw new Error('Missing staged Solana capability: ' + requiredText);
+          }
+          for (const forbidden of ['signTransaction', 'api.jup.ag/swap/v2/execute', 'VersionedTransaction', 'sendTransaction', 'referralAccount']) {
+            if (swap.includes(forbidden)) throw new Error('Read-only Solana module contains money-moving capability: ' + forbidden);
+          }
+          if (!swap.includes('provider.connect()') || !swap.includes('walletProvider.disconnect()')) {
+            throw new Error('Explicit user-initiated wallet connect/disconnect controls are required');
+          }
+          const live = fs.readFileSync('olympus-live-tokens.js', 'utf8');
+          if (!live.includes('escapeHTML') || !live.includes('rel="noopener noreferrer"')) {
+            throw new Error('Live token discovery must escape remote data and protect external links');
+          }
+          const profile = JSON.parse(fs.readFileSync('sagi-token-profile.json', 'utf8'));
+          const metadata = JSON.parse(fs.readFileSync('sagi-metadata-draft.json', 'utf8'));
+          if (profile.launch_status !== 'draft_not_minted' || profile.mint_address !== null) {
+            throw new Error('Sagi must remain unminted in this prelaunch build');
+          }
+          if (metadata._status !== 'draft_only_not_for_on_chain_publication' || metadata.image !== null) {
+            throw new Error('Sagi metadata must remain unpublished and without a placeholder image URI');
+          }
+          console.log('Static sandbox and staged Solana read-only assertions passed.');
+          NODE
+          node --check /tmp/olympus-exchange.mjs
+          node --check olympus-live-tokens.js
+          node --check olympus-solana-swap.js
+          node tests/olympus-solana-smoke.cjs
+          node tests/olympus-live-token-smoke.cjs
+          node tests/olympus-live-token-failures.cjs
+          node tests/olympus-dev-project-isolation.cjs
+          node tests/olympus-release-hardening.cjs
+          node tests/olympus-full-page-smoke.cjs
