@@ -58,16 +58,16 @@ function stripScripts(source) {
     await page.waitForFunction(() => document.querySelector('#botCount')?.textContent === '1,000');
     await page.waitForFunction(() => document.querySelector('#solanaSwapDesk') && document.querySelector('#liveTokenDiscovery'));
 
+    await page.getByRole('button', { name: 'Pause' }).click();
+    assert.equal(await page.locator('#marketState').innerText(), 'PAUSED');
     assert.match(await page.locator('#authStatus').innerText(), /Guest sandbox/);
-    assert.match(await page.locator('#solanaWalletStatus').innerText(), /Wallet not connected/);
+    const initialWalletStatus = await page.locator('#solanaWalletStatus').innerText();
+    assert.match(initialWalletStatus, /Wallet not connected/);
+    assert.equal(initialWalletStatus.includes('Connected'), false, 'page load must not connect a wallet');
     assert.equal(await page.locator('#solanaWalletConnect').isDisabled(), false);
-    assert.equal(await page.locator('#solanaWalletStatus').innerText().includes('Connected'), false,
-      'page load must not connect a wallet');
     assert.equal(await page.locator('#chart').count(), 1);
     assert.equal(await page.locator('#leaderboard .botline').count(), 8);
 
-    await page.getByRole('button', { name: 'Pause' }).click();
-    assert.equal(await page.locator('#marketState').innerText(), 'PAUSED');
     await page.locator('#size').fill('100');
     await page.getByRole('button', { name: 'Paper buy' }).click();
     assert.match(await page.locator('#cash').innerText(), /9,900/);
