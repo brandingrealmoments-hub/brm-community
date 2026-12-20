@@ -8,6 +8,7 @@ on:
       - "olympus-solana-swap.js"
       - "sagi-*.json"
       - "sagi-*.md"
+      - "olympus-*.md"
       - "tests/**"
       - ".github/workflows/olympus-sandbox-check.yml"
   push:
