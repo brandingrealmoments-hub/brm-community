@@ -82,3 +82,23 @@ Exit criteria: dated screening records, rights documentation, legal/compliance s
 ## Immediate next action requiring Founder approval
 
 Approve creation of a dedicated Supabase development branch at the quoted rate of **$0.01344 per hour** so the two-account paper-trading tests can be performed without touching the existing project. This is a separate approval from any later database changes, wallet actions, merge, or deployment.
+
+
+## Founder approval follow-up — 2026-12-20
+
+- Founder approved the previously quoted development-branch rate of **$0.01344/hour**.
+- The organization cost quote was refreshed: branch recurrence hourly, amount $0.01344. A cost confirmation ID was obtained.
+- Supabase rejected branch creation with: **"Branching is supported only on the Pro plan or above."** No branch was created, no hourly branch compute charge began, and no production database was modified.
+- [CI run #64](https://github.com/brandingrealmoments-hub/brm-community/actions/runs/50576718986) completed successfully on head commit `9f2301115901568a0ac9bb90786303b82a1fb547`. The static sandbox job and all its steps passed.
+- PR #67 was rechecked after CI: open, draft, unmerged, mergeable. It remains intentionally unmerged.
+- The live-token failure test source was reviewed: it covers mocked HTTP 503, malformed JSON, network failure, hostile profile fields, unsafe non-HTTPS links, and HTTP 429. The Solana desk source was reviewed: it remains quote-only and does not construct, sign, submit, or execute transactions.
+- No live transaction, token mint, fee collection, liquidity action, merge, deployment, or production database write was performed.
+
+## Current blockers after approval
+
+1. Supabase Pro plan (or a separately provisioned isolated test project) is required before two-account database testing. The hourly branch cost is approved, but the plan restriction is not bypassable from this workspace.
+2. A non-production full-page preview and real Android/desktop device matrix are still needed.
+3. Independent Solana transaction/wallet security review, legal/compliance review, Sagi name/mark clearance, and final artwork rights remain open.
+4. Sagi remains unminted; metadata image URI, liquidity, and fee recipient are not configured.
+5. PR #67 remains draft and unmerged; production launch is not approved.
+
