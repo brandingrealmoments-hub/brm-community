@@ -9,7 +9,7 @@ section.className = 'panel';
 section.id = 'solanaSwapDesk';
 section.innerHTML = `
   <div class="row"><h2>Solana live market desk</h2><span class="pill">LIVE QUOTES · READ-ONLY</span></div>
-  <div class="notice good"><b>Solana integration restored in read-only mode.</b> Connect a wallet to display its public address, or request a live SOL/USDC quote. This desk cannot move funds or submit transactions.</div>
+  <div class="notice good"><b>Solana integration · authenticated quote-only mode.</b> Sign in to request a server-relayed SOL/USDC quote. Wallet connection displays your public address only; no transaction is created, signed, or submitted.</div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <div id="solanaWalletStatus" class="muted" style="font-size:12px;overflow-wrap:anywhere;flex:1">Wallet not connected · no wallet permission requested</div>
     <div class="controls"><button id="solanaWalletConnect">Connect wallet</button><button id="solanaWalletDisconnect" class="ghost" disabled>Disconnect</button></div>
@@ -17,7 +17,7 @@ section.innerHTML = `
   <div class="field"><label for="solanaQuoteAmount">QUOTE AMOUNT · SOL</label><input id="solanaQuoteAmount" type="number" min="0.001" max="100" step="0.001" value="0.1"></div>
   <div class="controls"><button id="solanaGetQuote">Get live SOL → USDC quote</button><span id="solanaQuoteStatus" class="muted" aria-live="polite" style="align-self:center;font-size:11px">No quote requested.</span></div>
   <div id="solanaQuoteResult" class="notice" aria-live="polite">Jupiter Swap API v2 · quote-only request · no wallet or transaction required.</div>
-  <p class="muted" style="font-size:11px">Wallet support: detected Phantom or Solflare browser extension. Wallet connection only shares the public address. Quotes use live routing data from Jupiter; output is indicative and may change.</p>
+  <p class="muted" style="font-size:11px">Wallet support: detected Phantom or Solflare browser extension. Wallet connection only shares the public address. Quotes are relayed through an authenticated Olympus server function; output is indicative and may change.</p>
   <div class="notice danger"><b>Live swaps remain locked.</b> No transaction signing, transaction submission, platform fee collection, token minting, or liquidity actions are enabled. Those require separate transaction review and your explicit approval.</div>
 `;
 const host = document.querySelector('.layout > div');
@@ -98,11 +98,18 @@ async function getQuote() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const params = new URLSearchParams({inputMint:SOL_MINT,outputMint:USDC_MINT,amount});
-    const response = await fetch('https://api.jup.ag/swap/v2/order?' + params.toString(), {headers:{accept:'application/json'},signal:controller.signal});
-    if (!response.ok) throw new Error('Jupiter returned HTTP ' + response.status + '. Try again later.');
-    const data = await response.json();
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Jupiter returned an invalid quote response.');
+    const session = window.olympusSession;
+    const client = window.olympusSupabase;
+    if (!client || !session?.access_token || !session?.user?.id) {
+      throw new Error('Sign in with your email magic link before requesting a live quote.');
+    }
+    const {data: quote, error: quoteError} = await client.functions.invoke('olympus-jupiter-quote', {
+      body: {amount},
+      signal: controller.signal
+    });
+    if (quoteError) throw new Error(quoteError.message || 'The authenticated quote service is unavailable.');
+    const data = quote?.quote;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Olympus quote service returned an invalid response.');
     if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
     if (data.inAmount != null && String(data.inAmount) !== amount) throw new Error('Jupiter quote input did not match the requested amount.');
     if (typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
@@ -112,13 +119,45 @@ async function getQuote() {
     const outputWhole = outputUnits / 1000000n;
     const outputFraction = String(outputUnits % 1000000n).padStart(6, '0');
     const output = Number(outputWhole).toLocaleString() + '.' + outputFraction;
-    const impactRaw = data.priceImpactPct != null ? Number(data.priceImpactPct) * 100 : Number(data.priceImpact);
-    const impactPct = Number.isFinite(impactRaw) && Math.abs(impactRaw) <= 100 ? impactRaw : null;
-    const impactText = impactPct == null ? 'not supplied' : impactPct.toFixed(4) + '%';
-    $('solanaQuoteResult').innerHTML = '<b>Indicative output: ' + output + ' USDC</b><br><span class="muted">Route: ' +
-      String(data.router || 'Jupiter routing').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) +
-      ' · Price impact: ' + impactText + '</span><br><small>Quote only · transaction: ' +
-      (data.transaction === null ? 'not requested' : 'not used') + ' · ' + new Date().toLocaleTimeString() + '</small>';
+    const minimumRaw = data.otherAmountThreshold;
+    const minimumUnits = typeof minimumRaw === 'string' && /^\d+$/.test(minimumRaw) ? BigInt(minimumRaw) : null;
+    const minimumOutput = minimumUnits === null ? 'Not supplied' :
+      (minimumUnits / 1000000n).toLocaleString() + '.' + String(minimumUnits % 1000000n).padStart(6, '0') + ' USDC';
+    // V2 priceImpact is already expressed in percentage points. The deprecated
+    // priceImpactPct is a decimal ratio; multiply it by 100 only as a fallback.
+    const impactPct = data.priceImpact != null && Number.isFinite(Number(data.priceImpact))
+      ? Number(data.priceImpact)
+      : data.priceImpactPct != null && Number.isFinite(Number(data.priceImpactPct))
+        ? Number(data.priceImpactPct) * 100 : null;
+    const impactText = impactPct == null ? 'Not supplied' : impactPct.toFixed(4) + '%';
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+    const routeLabels = Array.isArray(data.routePlan)
+      ? [...new Set(data.routePlan.map(step => step?.swapInfo?.label).filter(x => typeof x === 'string' && x.length))]
+      : [];
+    const routeText = routeLabels.length ? routeLabels.map(escapeHtml).join(' → ') : escapeHtml(data.router || 'Jupiter routing');
+    const feeBps = data.feeBps != null && Number.isFinite(Number(data.feeBps)) ? Number(data.feeBps) : null;
+    const platformFeeBps = data.platformFee?.feeBps != null && Number.isFinite(Number(data.platformFee.feeBps))
+      ? Number(data.platformFee.feeBps) : null;
+    // Fee amount is denominated in feeMint base units; do not label it USDC
+    // or infer decimals without verified mint metadata.
+    const platformFeeAmount = typeof data.platformFee?.amount === 'string' && /^\d+$/.test(data.platformFee.amount)
+      ? data.platformFee.amount + ' base units'
+      : 'Not supplied';
+    const feeMint = data.feeMint || data.platformFee?.feeMint || null;
+    const feeLines = [
+      'Total swap fee rate: ' + (feeBps === null ? 'Not supplied' : feeBps + ' bps'),
+      'Jupiter platform fee: ' + (platformFeeBps === null ? 'Not supplied' : platformFeeBps + ' bps'),
+      'Jupiter fee amount: ' + platformFeeAmount,
+      'Fee token mint: ' + (feeMint ? escapeHtml(feeMint) : 'Not supplied')
+    ];
+    $('solanaQuoteResult').innerHTML = '<b>Indicative output: ' + output + ' USDC</b>' +
+      '<div class="row" style="margin-top:8px"><span>Minimum output threshold</span><b>' + minimumOutput + '</b></div>' +
+      '<div class="row"><span>Price impact</span><b>' + impactText + '</b></div>' +
+      '<div style="margin-top:8px"><b>Route</b><div class="muted">' + routeText + '</div></div>' +
+      '<div style="margin-top:8px"><b>Fee breakdown</b><div class="muted">' + feeLines.map(escapeHtml).join('<br>') + '</div></div>' +
+      '<small>Quote only · no transaction requested · ' + new Date().toLocaleTimeString() + '</small>';
     $('solanaQuoteStatus').textContent = 'Live quote received · not an executable order';
   } catch (error) {
     $('solanaQuoteStatus').textContent = error?.name === 'AbortError'

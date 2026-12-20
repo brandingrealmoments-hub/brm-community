@@ -1,0 +1,194 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const SOL_MINT = "So11111111111111111111111111111111111111112";
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const MAX_SOL_LAMPORTS = 100_000_000_000n;
+const MIN_SOL_LAMPORTS = 1_000_000n;
+
+function allowedOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== "https:") return false;
+    if (url.hostname === "project-uea2r.vercel.app") return true;
+    if (url.hostname === "brandingrealmoments-hub.github.io") return true;
+    return /^olympus-exchange-private-preview(?:-[a-z0-9-]+)?\.vercel\.app$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function corsHeaders(origin: string): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+  };
+}
+
+function json(status: number, body: Record<string, unknown>, headers: Record<string, string>) {
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+function userIdFromGatewayValidatedJwt(req: Request): string | null {
+  // The Supabase gateway validates the JWT because verify_jwt is enabled.
+  // We only inspect claims after that platform-level signature/expiry check.
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
+    if (typeof claims.sub !== "string" || claims.is_anonymous === true) return null;
+    return claims.sub;
+  } catch {
+    return null;
+  }
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin") || "";
+  if (!origin || !allowedOrigin(origin)) {
+    return json(403, { error: "Origin not allowed." }, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  }
+  const headers = corsHeaders(origin);
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
+  if (req.method !== "POST") return json(405, { error: "Method not allowed." }, headers);
+
+  const userId = userIdFromGatewayValidatedJwt(req);
+  if (!userId) return json(401, { error: "A signed-in user session is required." }, headers);
+
+  // Use a database-backed atomic limiter so concurrent Edge Function
+  // instances cannot bypass the per-user cooldown. Fail closed on errors.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return json(503, { error: "Quote protection is temporarily unavailable." }, headers);
+  }
+  try {
+    const limitResponse = await fetch(
+      (supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl) + "/rest/v1/rpc/olympus_consume_quote_rate_limit",
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: req.headers.get("Authorization") || "",
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
+        body: "{}",
+      },
+    );
+    if (!limitResponse.ok) {
+      return json(503, { error: "Quote protection is temporarily unavailable." }, headers);
+    }
+    const allowed = await limitResponse.json().catch(() => null);
+    if (allowed !== true) {
+      return json(429, { error: "Please wait briefly before requesting another quote." }, headers);
+    }
+  } catch {
+    return json(503, { error: "Quote protection is temporarily unavailable." }, headers);
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return json(400, { error: "Request body must be valid JSON." }, headers);
+  }
+  const amount = (body as { amount?: unknown } | null)?.amount;
+  if (typeof amount !== "string" || !/^\d{1,15}$/.test(amount)) {
+    return json(400, { error: "Amount must be an integer string in SOL lamports." }, headers);
+  }
+  let lamports: bigint;
+  try {
+    lamports = BigInt(amount);
+  } catch {
+    return json(400, { error: "Invalid SOL amount." }, headers);
+  }
+  if (lamports < MIN_SOL_LAMPORTS || lamports > MAX_SOL_LAMPORTS) {
+    return json(400, { error: "Quote size must be between 0.001 and 100 SOL." }, headers);
+  }
+
+  const params = new URLSearchParams({
+    inputMint: SOL_MINT,
+    outputMint: USDC_MINT,
+    amount,
+  });
+  const apiKey = Deno.env.get("JUPITER_API_KEY");
+  const providerHeaders: Record<string, string> = { accept: "application/json" };
+  if (apiKey) providerHeaders["x-api-key"] = apiKey;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9_000);
+  try {
+    const response = await fetch("https://api.jup.ag/swap/v2/order?" + params.toString(), {
+      method: "GET",
+      headers: providerHeaders,
+      signal: controller.signal,
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      return json(response.status === 429 ? 503 : 502, {
+        error: response.status === 429
+          ? "Jupiter quote capacity is temporarily limited. Try again shortly."
+          : "Jupiter could not provide a quote right now.",
+      }, headers);
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return json(502, { error: "Jupiter returned an invalid quote." }, headers);
+    }
+    const quote = payload as Record<string, unknown>;
+    if (quote.transaction != null) {
+      return json(502, { error: "Unexpected transaction payload rejected. No transaction was returned to the browser." }, headers);
+    }
+    if (quote.inAmount != null && String(quote.inAmount) !== amount) {
+      return json(502, { error: "Jupiter quote amount did not match the request." }, headers);
+    }
+    if (typeof quote.outAmount !== "string" || !/^\d+$/.test(quote.outAmount) || BigInt(quote.outAmount) <= 0n) {
+      return json(502, { error: "Jupiter did not return a valid positive output amount." }, headers);
+    }
+
+    const routePlan = Array.isArray(quote.routePlan)
+      ? quote.routePlan.slice(0, 12).map((step: unknown) => {
+          const label = (step as { swapInfo?: { label?: unknown } })?.swapInfo?.label;
+          return { swapInfo: { label: typeof label === "string" ? label.slice(0, 80) : "" } };
+        })
+      : [];
+    const platformFee = quote.platformFee && typeof quote.platformFee === "object"
+      ? quote.platformFee as Record<string, unknown>
+      : null;
+    const safeQuote = {
+      inputMint: SOL_MINT,
+      outputMint: USDC_MINT,
+      inAmount: amount,
+      outAmount: quote.outAmount,
+      otherAmountThreshold: typeof quote.otherAmountThreshold === "string" && /^\d+$/.test(quote.otherAmountThreshold)
+        ? quote.otherAmountThreshold : null,
+      priceImpact: typeof quote.priceImpact === "number" || typeof quote.priceImpact === "string" ? quote.priceImpact : null,
+      priceImpactPct: typeof quote.priceImpactPct === "number" || typeof quote.priceImpactPct === "string" ? quote.priceImpactPct : null,
+      routePlan,
+      router: typeof quote.router === "string" ? quote.router.slice(0, 80) : "Jupiter routing",
+      feeBps: typeof quote.feeBps === "number" || typeof quote.feeBps === "string" ? quote.feeBps : null,
+      platformFee: platformFee ? {
+        feeBps: typeof platformFee.feeBps === "number" || typeof platformFee.feeBps === "string" ? platformFee.feeBps : null,
+        amount: typeof platformFee.amount === "string" && /^\d+$/.test(platformFee.amount) ? platformFee.amount : null,
+      } : null,
+      feeMint: typeof quote.feeMint === "string" ? quote.feeMint : null,
+      contextSlot: typeof quote.contextSlot === "number" ? quote.contextSlot : null,
+      timeTaken: typeof quote.timeTaken === "number" ? quote.timeTaken : null,
+      transaction: null,
+    };
+    return json(200, { quote: safeQuote, mode: "quote_only" }, headers);
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "AbortError";
+    return json(503, {
+      error: timedOut ? "Jupiter quote timed out. Try again." : "Jupiter quote service is temporarily unavailable.",
+    }, headers);
+  } finally {
+    clearTimeout(timeout);
+  }
+});

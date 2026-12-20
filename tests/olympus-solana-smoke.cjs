@@ -4,8 +4,10 @@ const { chromium } = require('playwright');
 
 (async () => {
   const source = require('node:fs').readFileSync(path.resolve('olympus-solana-swap.js'), 'utf8');
-  assert.match(source, /new AbortController\(\)/, 'Jupiter requests must be cancellable');
-  assert.match(source, /setTimeout\(\(\) => controller\.abort\(\), 12000\)/, 'Jupiter quote requests must have a 12-second timeout');
+  assert.match(source, /new AbortController\(\)/, 'quote requests must be cancellable');
+  assert.match(source, /setTimeout\(\(\) => controller\.abort\(\), 12000\)/, 'quote requests must have a 12-second timeout');
+  assert.match(source, /functions\.invoke\('olympus-jupiter-quote'/, 'quotes must use the authenticated server proxy');
+  assert.doesNotMatch(source, /api\.jup\.ag\/swap\/v2\/(order|execute)/, 'browser must not call Jupiter directly');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
@@ -13,6 +15,7 @@ const { chromium } = require('playwright');
     await page.evaluate(() => {
       window.__walletConnects = 0;
       window.__walletDisconnects = 0;
+      window.__invokes = [];
       window.solana = {
         isPhantom: true,
         connect: async () => {
@@ -21,56 +24,66 @@ const { chromium } = require('playwright');
         },
         disconnect: async () => { window.__walletDisconnects++; }
       };
-    });
-
-    let requestedUrl = '';
-    let quoteAttempt = 0;
-    await page.route('https://api.jup.ag/swap/v2/order**', async route => {
-      requestedUrl = route.request().url();
-      quoteAttempt++;
-      const payload = quoteAttempt === 1 ? {
-        inputMint: 'So11111111111111111111111111111111111111112',
-        outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-        inAmount: '100000000',
-        outAmount: '5912136',
-        priceImpactPct: '0.00076',
-        router: 'JupiterZ',
-        transaction: null
-      } : quoteAttempt === 2 ? {
-        inAmount: '100000000', outAmount: '5912136', transaction: 'unexpected-unsigned-transaction'
-      } : {
-        inAmount: '100000000', outAmount: 'not-a-number', transaction: null
+      window.olympusSession = null;
+      window.olympusSupabase = {
+        functions: {
+          invoke: async (name, options) => {
+            if (!window.olympusSession) return {data:null,error:{message:'Unauthorized'}};
+            window.__invokes.push({name, amount: options.body.amount});
+            const n = window.__invokes.length;
+            const quote = n === 1 ? {
+              inAmount:'100000000', outAmount:'5912136', otherAmountThreshold:'5890000',
+              priceImpact:0.076, router:'JupiterZ', routePlan:[{swapInfo:{label:'JupiterZ'}}],
+              feeBps:4, platformFee:{feeBps:0,amount:'0'}, feeMint:null, transaction:null
+            } : n === 2 ? {
+              inAmount:'100000000', outAmount:'5912136', transaction:'unexpected-unsigned-transaction'
+            } : {
+              inAmount:'100000000', outAmount:'not-a-number', transaction:null
+            };
+            return {data:{quote},error:null};
+          }
+        }
       };
-      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
     });
 
     await page.addScriptTag({ path: path.resolve('olympus-solana-swap.js'), type: 'module' });
-
     assert.match(await page.locator('#solanaWalletStatus').innerText(), /Wallet not connected/);
     assert.equal(await page.evaluate(() => window.__walletConnects), 0, 'wallet must not connect automatically');
 
-    await page.getByRole('button', { name: 'Connect wallet' }).click();
-    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
-    assert.equal(await page.evaluate(() => window.__walletConnects), 1);
-
     await page.getByRole('button', { name: /Get live SOL/ }).click();
-    await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote received'));
-    assert.match(requestedUrl, /amount=100000000/);
+    await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Quote unavailable'));
+    assert.match(await page.locator('#solanaQuoteStatus').innerText(), /Sign in with your email magic link/);
+    assert.equal(await page.evaluate(() => window.__invokes.length), 0, 'unauthenticated request must not reach the quote function');
+
+    await page.evaluate(() => { window.olympusSession = {access_token:'test-token',user:{id:'test-user'}}; });
+    await page.waitForTimeout(2300);
+    await page.getByRole('button', { name: /Get live SOL/ }).click();
+    await page.waitForFunction(() => { const status = document.querySelector('#solanaQuoteStatus')?.textContent || ''; return status.includes('Live quote received') || status.includes('Quote unavailable:'); });
+    assert.match(await page.locator('#solanaQuoteStatus').innerText(), /Live quote received/, 'authenticated quote failed: ' + await page.locator('#solanaQuoteStatus').innerText());
+    const first = await page.evaluate(() => window.__invokes[0]);
+    assert.equal(first.name, 'olympus-jupiter-quote');
+    assert.equal(first.amount, '100000000');
     assert.match(await page.locator('#solanaQuoteResult').innerText(), /5\.912136 USDC/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /Minimum output threshold/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /5\.890000 USDC/);
     assert.match(await page.locator('#solanaQuoteResult').innerText(), /0\.0760%/);
-    assert.match(await page.locator('#solanaQuoteResult').innerText(), /transaction: not requested/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /JupiterZ/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /Quote only · no transaction requested/);
     assert.equal(await page.locator('#solanaQuoteResult img').count(), 0, 'remote quote text must not inject HTML');
 
     await page.waitForTimeout(2300);
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Quote unavailable'));
     assert.match(await page.locator('#solanaQuoteStatus').innerText(), /transaction payload was unexpectedly returned/);
-    assert.match(await page.locator('#solanaQuoteResult').innerText(), /No funds were accessed/);
 
     await page.waitForTimeout(2300);
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Quote unavailable'));
     assert.match(await page.locator('#solanaQuoteStatus').innerText(), /valid positive output amount/);
+
+    await page.getByRole('button', { name: 'Connect wallet' }).click();
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
+    assert.equal(await page.evaluate(() => window.__walletConnects), 1);
 
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet not connected'));
@@ -81,7 +94,7 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     assert.match(await page.locator('#solanaQuoteStatus').innerText(), /between 0\.001 and 100 SOL/);
 
-    console.log('PASS: wallet opt-in, public address display, valid quote rendering, rejection of unexpected transaction payloads and malformed amounts, disconnect, amount bounds, and no remote HTML injection.');
+    console.log('PASS: authenticated proxy only, auth gate, quote/minimum output/fees display, rejection of transaction payloads and malformed outputs, opt-in wallet connect/disconnect, amount bounds, and no remote HTML injection.');
   } finally {
     await browser.close();
   }

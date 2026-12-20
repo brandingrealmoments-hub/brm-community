@@ -67,10 +67,10 @@ jobs:
             throw new Error('Expected Supabase session initialization missing');
           }
           const swap = fs.readFileSync('olympus-solana-swap.js', 'utf8');
-          for (const requiredText of ['LIVE QUOTES · READ-ONLY', 'api.jup.ag/swap/v2/order', 'inputMint:SOL_MINT', 'outputMint:USDC_MINT', 'public address only']) {
+          for (const requiredText of ['LIVE QUOTES · READ-ONLY', "functions.invoke('olympus-jupiter-quote'", 'otherAmountThreshold', 'Minimum output threshold', 'public address only']) {
             if (!swap.includes(requiredText)) throw new Error('Missing staged Solana capability: ' + requiredText);
           }
-          for (const forbidden of ['signTransaction', 'api.jup.ag/swap/v2/execute', 'VersionedTransaction', 'sendTransaction', 'referralAccount']) {
+          for (const forbidden of ['signTransaction', 'api.jup.ag/swap/v2/order', 'api.jup.ag/swap/v2/execute', 'VersionedTransaction', 'sendTransaction', 'referralAccount']) {
             if (swap.includes(forbidden)) throw new Error('Read-only Solana module contains money-moving capability: ' + forbidden);
           }
           if (!swap.includes('provider.connect()') || !swap.includes('walletProvider.disconnect()')) {
