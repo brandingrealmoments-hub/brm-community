@@ -57,7 +57,7 @@ const checks = [
   ['live token feeds are filtered by selected chain', live.includes('row.chainId === chain')],
   ['Jupiter quote uses fixed SOL mint', swap.includes("const SOL_MINT = 'So11111111111111111111111111111111111111112'")],
   ['Jupiter quote uses fixed USDC mint', swap.includes("const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'")],
-  ['Jupiter quote request uses fixed SOL and USDC mints without a taker wallet', quoteFunction.includes('const params = new URLSearchParams({') && quoteFunction.includes('inputMint: SOL_MINT') && quoteFunction.includes('outputMint: USDC_MINT') && quoteFunction.includes('amount,') && !/\\btaker\\s*:/.test(quoteFunction)],
+  ['Jupiter quote request uses fixed SOL and USDC mints without a taker wallet', quoteFunction.includes('const params = new URLSearchParams({') && quoteFunction.includes('inputMint: SOL_MINT') && quoteFunction.includes('outputMint: USDC_MINT') && quoteFunction.includes('amount,') && !/\btaker\s*:/.test(quoteFunction)],
   ['quote cooldown is database-backed and atomic', quoteFunction.includes('/rest/v1/rpc/olympus_consume_quote_rate_limit') && quoteFunction.includes('allowed !== true')],
   ['quote limiter fails closed when database protection is unavailable', quoteFunction.includes('Quote protection is temporarily unavailable.')],
   ['quote limiter migration uses authenticated identity', quoteRateLimitMigration.includes('auth.uid()')],
