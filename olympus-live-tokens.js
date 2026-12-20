@@ -5,7 +5,7 @@
 const panel = document.createElement('section');
 panel.className = 'panel';
 panel.id = 'liveTokenDiscovery';
-panel.innerHTML = \`
+panel.innerHTML = `
   <div class="row"><h2>Live token discovery</h2><span class="pill">READ-ONLY MARKET DATA</span></div>
   <p class="muted" style="font-size:12px">Search indexed tokens by ticker, name, or contract address. Data is separate from the simulated Mayhem bots and sandbox chart.</p>
   <div class="two">
@@ -15,7 +15,7 @@ panel.innerHTML = \`
   <div class="controls"><button id="liveTokenSearch">Search live markets</button><button class="ghost" id="latestProfiles">Latest token profiles</button><button class="ghost" id="latestBoosts">Latest boosted tokens</button><span class="muted" id="liveTokenStatus" aria-live="polite" style="align-self:center;font-size:11px">No live search has been run.</span></div>
   <div id="liveTokenResults" style="margin-top:10px"></div>
   <div class="notice">Coverage note: Pump.fun and Moonshot tokens appear when DexScreener indexes them. Unpaired pre-graduation launches are not guaranteed. FOMO is not connected. No API keys, wallet permissions, or paid subscriptions are used.</div>
-\`;
+`;
 const activity = document.getElementById('feed')?.closest('.panel');
 if (activity?.parentElement) activity.parentElement.insertBefore(panel, activity);
 else document.querySelector('.layout > div')?.appendChild(panel);
@@ -80,20 +80,20 @@ function renderPairs(pairs) {
     const chain = escapeHTML(pair.chainId || 'unknown');
     const address = escapeHTML(base.address || '');
     const link = escapeHTML(safeHttps(pair.url));
-    return \`<div class="coinrow" style="align-items:flex-start">
+    return `<div class="coinrow" style="align-items:flex-start">
       <div style="min-width:0;flex:1">
-        <div class="coinname">\${escapeHTML(base.name || 'Unknown token')} <span class="muted">\${escapeHTML(base.symbol || '')}</span></div>
-        <small>\${chain} · \${escapeHTML(launchpad(pair))} · \${escapeHTML(pair.pairAddress || '').slice(0,12)}…</small>
-        <div class="muted" style="font-size:10px;overflow-wrap:anywhere;margin-top:4px">\${address}</div>
-        <div class="controls" style="margin-top:7px"><a href="\${link}" target="_blank" rel="noopener noreferrer">View pair ↗</a><button class="ghost copyLiveMint" data-address="\${address}" style="padding:5px 8px;font-size:10px">Copy contract</button></div>
+        <div class="coinname">${escapeHTML(base.name || 'Unknown token')} <span class="muted">${escapeHTML(base.symbol || '')}</span></div>
+        <small>${chain} · ${escapeHTML(launchpad(pair))} · ${escapeHTML(pair.pairAddress || '').slice(0,12)}…</small>
+        <div class="muted" style="font-size:10px;overflow-wrap:anywhere;margin-top:4px">${address}</div>
+        <div class="controls" style="margin-top:7px"><a href="${link}" target="_blank" rel="noopener noreferrer">View pair ↗</a><button class="ghost copyLiveMint" data-address="${address}" style="padding:5px 8px;font-size:10px">Copy contract</button></div>
       </div>
       <div style="text-align:right;white-space:nowrap">
-        <b>\${money(pair.priceUsd)}</b>
-        <div class="\${changeClass}" style="font-size:11px">\${changeText} 24h</div>
-        <small>Liquidity \${compact(pair.liquidity?.usd)}</small><br>
-        <small>Volume \${compact(pair.volume?.h24)}</small>
+        <b>${money(pair.priceUsd)}</b>
+        <div class="${changeClass}" style="font-size:11px">${changeText} 24h</div>
+        <small>Liquidity ${compact(pair.liquidity?.usd)}</small><br>
+        <small>Volume ${compact(pair.volume?.h24)}</small>
       </div>
-    </div>\`;
+    </div>`;
   }).join('');
   attachCopyButtons(results);
 }
