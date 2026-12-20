@@ -28,8 +28,8 @@ const { chromium } = require('playwright');
       window.olympusSupabase = {
         functions: {
           invoke: async (name, options) => {
-            window.__invokes.push({name, amount: options.body.amount});
             if (!window.olympusSession) return {data:null,error:{message:'Unauthorized'}};
+            window.__invokes.push({name, amount: options.body.amount});
             const n = window.__invokes.length;
             const quote = n === 2 ? {
               inAmount:'100000000', outAmount:'5912136', otherAmountThreshold:'5890000',
