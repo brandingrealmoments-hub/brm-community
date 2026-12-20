@@ -9,6 +9,7 @@ on:
       - "sagi-*.json"
       - "sagi-*.md"
       - "olympus-*.md"
+      - "olympus-*.sql"
       - "supabase/functions/olympus-jupiter-quote/**"
       - "supabase/migrations/**"
       - "tests/**"
@@ -112,3 +113,4 @@ jobs:
           node tests/olympus-release-hardening.cjs
           node tests/olympus-security-boundaries.cjs
           node tests/olympus-full-page-smoke.cjs
+          node tests/olympus-development-readonly-verification.cjs
