@@ -1,0 +1,11 @@
+'use strict';
+const fs = require('node:fs');
+const html = fs.readFileSync('olympus-exchange.html', 'utf8');
+const expectedUrl = 'https://hcozvaoriwnepkymkhkx.supabase.co';
+const productionRef = 'xsmmjtbzplxswzaxufqx';
+const urlMatch = html.match(/const SUPABASE_URL = '([^']+)'/);
+const keyMatch = html.match(/const SUPABASE_PUBLISHABLE_KEY = '([^']+)'/);
+if (!urlMatch || urlMatch[1] !== expectedUrl) throw new Error('Olympus sandbox must point only to the isolated development Supabase project.');
+if (html.includes(productionRef) || html.includes('sb_secret_') || html.includes('service_role')) throw new Error('Production project references and privileged keys are forbidden in the sandbox browser bundle.');
+if (!keyMatch || !keyMatch[1].startsWith('sb_publishable_')) throw new Error('Expected a Supabase publishable key; never ship a secret or service-role key.');
+console.log('Development Supabase isolation assertion passed.');
