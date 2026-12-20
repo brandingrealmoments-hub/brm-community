@@ -10,6 +10,7 @@ on:
       - "sagi-*.md"
       - "olympus-*.md"
       - "olympus-*.sql"
+      - "olympus-recovery/**"
       - "supabase/functions/olympus-jupiter-quote/**"
       - "supabase/migrations/**"
       - "tests/**"
@@ -114,3 +115,32 @@ jobs:
           node tests/olympus-security-boundaries.cjs
           node tests/olympus-full-page-smoke.cjs
           node tests/olympus-development-readonly-verification.cjs
+  reconstructed-migration-replay:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: olympus_replay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d olympus_replay"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/olympus_replay
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create disposable Supabase auth fixture
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/olympus-reconstruction-fixture.sql
+      - name: Replay reconstructed baseline in clean PostgreSQL 17
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f olympus-recovery/reconstructed-development-baseline.sql
+      - name: Verify reconstructed schema, RLS, paper RPC, and quote cooldown
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/olympus-reconstruction-assertions.sql
+
