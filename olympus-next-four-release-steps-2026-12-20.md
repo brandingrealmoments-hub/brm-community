@@ -64,3 +64,21 @@ Exit criteria: dated screening records, rights documentation, legal/compliance s
 - No live swaps, transaction signing/submission, platform fee collection, Sagi minting, authority changes, liquidity, PR merge, or production deployment.
 - The 1,000 Mayhem bots remain visual/simulation-only and must never generate fake on-chain volume or trade against customers.
 - CI success is not a security certification, and a test plan is not evidence that tests were executed.
+
+
+## Latest verification — 2026-12-20
+
+- New failure-path browser test is included in CI and passed in pull-request run #63 on commit `b85e8fa2f9c99d89ec0ea3fb2540019387e87ca0`. The matching push run #62 also completed successfully.
+- [CI run #62 — push](https://github.com/brandingrealmoments-hub/brm-community/actions/runs/50576288486)
+- [CI run #63 — pull request](https://github.com/brandingrealmoments-hub/brm-community/actions/runs/50576289774)
+- PR #67 was rechecked: open, draft, unmerged. No merge or deployment was performed.
+- Supabase organization inventory returned only project `xsmmjtbzplxswzaxufqx`; it is the existing active project and is not a dedicated disposable Olympus test project. No dedicated non-production test project was found.
+- Read-only inspection of the four Olympus paper-trading tables confirmed RLS enabled, user-scoped SELECT policies, no anon SELECT/INSERT, and no direct authenticated INSERT/UPDATE grants. This is source/configuration evidence only; it does not prove two-account isolation under adversarial requests.
+- Read-only inspection of `olympus_execute_paper_order` confirmed it is SECURITY DEFINER with an empty search_path, derives the caller from `auth.uid()`, and validates inputs, locks the caller's account row, and checks a per-user idempotency key. Authenticated EXECUTE is granted; anon EXECUTE is not. Independent two-user, concurrency, rollback, and abuse tests remain outstanding.
+- Supabase security advisor still reports unrelated SECURITY DEFINER function exposure and leaked-password protection disabled. The paper-order function is also flagged because authenticated users can execute a SECURITY DEFINER RPC; that can be intentional only if the function's authorization and data access are independently validated. No security settings or database objects were changed.
+- Supabase quoted a development-branch compute cost of **$0.01344/hour**. Creating a dedicated isolated test branch is not free; no branch was created because this cost needs your explicit approval.
+- Full-page desktop/Android validation remains unexecuted. No access-controlled non-production preview was available or created.
+
+## Immediate next action requiring Founder approval
+
+Approve creation of a dedicated Supabase development branch at the quoted rate of **$0.01344 per hour** so the two-account paper-trading tests can be performed without touching the existing project. This is a separate approval from any later database changes, wallet actions, merge, or deployment.
