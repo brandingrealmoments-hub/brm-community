@@ -31,11 +31,11 @@ const { chromium } = require('playwright');
             if (!window.olympusSession) return {data:null,error:{message:'Unauthorized'}};
             window.__invokes.push({name, amount: options.body.amount});
             const n = window.__invokes.length;
-            const quote = n === 2 ? {
+            const quote = n === 1 ? {
               inAmount:'100000000', outAmount:'5912136', otherAmountThreshold:'5890000',
               priceImpact:0.076, router:'JupiterZ', routePlan:[{swapInfo:{label:'JupiterZ'}}],
               feeBps:4, platformFee:{feeBps:0,amount:'0'}, feeMint:null, transaction:null
-            } : n === 3 ? {
+            } : n === 2 ? {
               inAmount:'100000000', outAmount:'5912136', transaction:'unexpected-unsigned-transaction'
             } : {
               inAmount:'100000000', outAmount:'not-a-number', transaction:null
