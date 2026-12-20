@@ -29,5 +29,12 @@
     "5_exchange_fee_collection": "disabled_pending_verified_referral_setup_fee_wallet_and_founder_approval"
   },
   "safety_note": "Draft configuration only. Do not mint, revoke authorities, add liquidity, collect fees, or publish without explicit Founder approval and wallet signatures. Never request or store a seed phrase or private key.",
-  "risk_note": "Authority revocation is generally irreversible. Verify the mint, supply, metadata, and recipient allocations before signing. Token creation and liquidity provision can result in permanent loss of funds."
+  "risk_note": "Authority revocation is generally irreversible. Verify the mint, supply, metadata, and recipient allocations before signing. Token creation and liquidity provision can result in permanent loss of funds.",
+  "brand_name": "Sagi",
+  "logo_display_name": "Sagi",
+  "logo_ticker_display": false,
+  "logo_design_status": "temporary_placeholder_retained; replacement_not_created_or_approved",
+  "logo_design_brief": "Calm, clean, distinctive original symbol and Sagi wordmark; no SI letters, no zodiac/Sagittarius iconography, no shine/glitter/glare/glow, no extra text; retain restrained blue and subtle Solana-inspired accent; vector-friendly and legible at small sizes.",
+  "trademark_status": "preliminary_screening_only; not cleared; comprehensive USPTO/common-law/international search and attorney review required",
+  "brand_brief_path": "sagi-brand-brief.md"
 }
