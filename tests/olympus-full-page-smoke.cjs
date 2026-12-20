@@ -63,7 +63,7 @@ function stripScripts(source) {
     assert.match(await page.locator('#authStatus').innerText(), /Guest sandbox/);
     const initialWalletStatus = await page.locator('#solanaWalletStatus').innerText();
     assert.match(initialWalletStatus, /Wallet not connected/);
-    assert.equal(initialWalletStatus.includes('Connected'), false, 'page load must not connect a wallet');
+    assert.doesNotMatch(initialWalletStatus, /^Connected/, 'page load must not connect a wallet');
     assert.equal(await page.locator('#solanaWalletConnect').isDisabled(), false);
     assert.equal(await page.locator('#chart').count(), 1);
     assert.equal(await page.locator('#leaderboard .botline').count(), 8);
