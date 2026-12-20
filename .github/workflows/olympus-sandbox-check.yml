@@ -95,3 +95,4 @@ jobs:
           node --check olympus-solana-swap.js
           node tests/olympus-solana-smoke.cjs
           node tests/olympus-live-token-smoke.cjs
+          node tests/olympus-live-token-failures.cjs
