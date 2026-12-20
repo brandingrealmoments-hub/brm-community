@@ -32,6 +32,7 @@ const EXECUTE_URL = 'https://api.jup.ag/swap/v2/execute';
 let walletProvider = null;
 let walletAddress = null;
 let latestOrder = null;
+let quoteTimestamp = 0;
 let busy = false;
 
 function providerCandidate() {
@@ -41,6 +42,8 @@ function setStatus(message) {
   $('swapQuoteResult').textContent = message;
   $('executeSwap').disabled = true;
   latestOrder = null;
+  quoteTimestamp = 0;
+  $('executeSwap').textContent = 'Review & sign swap';
 }
 function toBase64(bytes) {
   let binary = '';
@@ -127,6 +130,8 @@ function renderQuote(order) {
     ' token units out. Router: ' + (d.router || 'Jupiter') + '. Price impact: ' + impact +
     '. Fee detail: ' + fee + '. Check the mint addresses and wallet popup before signing.';
   latestOrder = order;
+  quoteTimestamp = Date.now();
+  $('executeSwap').textContent = 'Review & sign swap';
   $('executeSwap').disabled = false;
 }
 async function quote() {
@@ -152,9 +157,16 @@ async function executeSwap() {
   $('executeSwap').disabled = true;
   $('getSwapQuote').disabled = true;
   try {
-    // Refresh the order immediately before signing so the wallet is not asked
-    // to approve a stale transaction assembled from an old quote.
-    const order = await getOrder();
+    // If the displayed quote is stale, fetch and display a fresh order first.
+    // The user must click again to sign that newly displayed quote.
+    if (Date.now() - quoteTimestamp > 20000) {
+      const refreshed = await getOrder();
+      renderQuote(refreshed);
+      $('executeSwap').textContent = 'Sign refreshed quote';
+      $('swapQuoteResult').textContent += ' The quote was refreshed; review these details, then press “Sign refreshed quote” to continue.';
+      return;
+    }
+    const order = latestOrder;
     const transaction = VersionedTransaction.deserialize(fromBase64(order.data.transaction));
     const signed = await walletProvider.signTransaction(transaction);
     const signedTransaction = toBase64(signed.serialize());
