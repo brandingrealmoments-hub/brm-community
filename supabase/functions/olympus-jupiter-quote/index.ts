@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
   }
   try {
     const limitResponse = await fetch(
-      supabaseUrl.replace(/\\/$/, "") + "/rest/v1/rpc/olympus_consume_quote_rate_limit",
+      (supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl) + "/rest/v1/rpc/olympus_consume_quote_rate_limit",
       {
         method: "POST",
         headers: {
