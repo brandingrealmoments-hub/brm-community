@@ -118,9 +118,10 @@ async function getQuote() {
       (minimumUnits / 1000000n).toLocaleString() + '.' + String(minimumUnits % 1000000n).padStart(6, '0') + ' USDC';
     // V2 priceImpact is already expressed in percentage points. The deprecated
     // priceImpactPct is a decimal ratio; multiply it by 100 only as a fallback.
-    const impactPct = Number.isFinite(Number(data.priceImpact))
+    const impactPct = data.priceImpact != null && Number.isFinite(Number(data.priceImpact))
       ? Number(data.priceImpact)
-      : Number.isFinite(Number(data.priceImpactPct)) ? Number(data.priceImpactPct) * 100 : null;
+      : data.priceImpactPct != null && Number.isFinite(Number(data.priceImpactPct))
+        ? Number(data.priceImpactPct) * 100 : null;
     const impactText = impactPct == null ? 'Not supplied' : impactPct.toFixed(4) + '%';
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -129,8 +130,9 @@ async function getQuote() {
       ? [...new Set(data.routePlan.map(step => step?.swapInfo?.label).filter(x => typeof x === 'string' && x.length))]
       : [];
     const routeText = routeLabels.length ? routeLabels.map(escapeHtml).join(' → ') : escapeHtml(data.router || 'Jupiter routing');
-    const feeBps = Number.isFinite(Number(data.feeBps)) ? Number(data.feeBps) : null;
-    const platformFeeBps = Number.isFinite(Number(data.platformFee?.feeBps)) ? Number(data.platformFee.feeBps) : null;
+    const feeBps = data.feeBps != null && Number.isFinite(Number(data.feeBps)) ? Number(data.feeBps) : null;
+    const platformFeeBps = data.platformFee?.feeBps != null && Number.isFinite(Number(data.platformFee.feeBps))
+      ? Number(data.platformFee.feeBps) : null;
     // Fee amount is denominated in feeMint base units; do not label it USDC
     // or infer decimals without verified mint metadata.
     const platformFeeAmount = typeof data.platformFee?.amount === 'string' && /^\\d+$/.test(data.platformFee.amount)
