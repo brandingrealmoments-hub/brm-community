@@ -14,7 +14,7 @@ panel.innerHTML = `
   </div>
   <div class="controls"><button id="liveTokenSearch">Search live markets</button><span class="muted" id="liveTokenStatus" aria-live="polite" style="align-self:center;font-size:11px">No live search has been run.</span></div>
   <div id="liveTokenResults" style="margin-top:10px"></div>
-  <div class="notice">Coverage note: Pump.fun and Moonshot tokens appear here when DexScreener has indexed a tradable pair. Unpaired pre-graduation launches are not guaranteed to appear. FOMO is a discovery/curation service rather than a blockchain or DEX; its own token-list API requires a payment signature, so it is not represented as connected here. No API keys or paid subscriptions have been added.</div>
+  <div class="notice">Coverage note: Pump.fun and Moonshot tokens appear here when DexScreener has indexed a tradable pair. Unpaired pre-graduation launches are not guaranteed to appear. FOMO is a separate trading/discovery product, not a blockchain or DEX; no FOMO account or API has been connected. FOMO-related data services have separate authentication and usage terms, so this build does not claim a FOMO feed. No API keys or paid subscriptions have been added.</div>
 `;
 const activity = document.getElementById('feed')?.closest('.panel');
 if (activity?.parentElement) activity.parentElement.insertBefore(panel, activity);
