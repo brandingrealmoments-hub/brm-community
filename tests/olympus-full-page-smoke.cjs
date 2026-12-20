@@ -33,7 +33,7 @@ function stripScripts(source) {
   const module = between(html, '<script type="module">', '</script>');
   const importStart = module.indexOf('import { createClient } from ');
   assert.ok(importStart >= 0, 'expected Supabase client import');
-  const importEnd = module.indexOf('\\n', importStart);
+  const importEnd = module.indexOf('\n', importStart);
   assert.ok(importEnd >= 0, 'expected the Supabase import to occupy one line');
   const app = module.slice(0, importStart) + 'const createClient = () => window.__mockSupabase;' + module.slice(importEnd + 1);
   assert.notEqual(app, module, 'Supabase CDN import must be replaced with the test double');
