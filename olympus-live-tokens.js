@@ -97,7 +97,7 @@ async function fetchDiscovery(kind) {
     } else {
       $('liveTokenResults').innerHTML = filtered.map(row => {
         const address = escapeHTML(row.tokenAddress || '');
-        const url = /^https:\\/\\//.test(row.url || '') ? row.url : '#';
+        const url = String(row.url || '').startsWith('https://') ? row.url : '#';
         const desc = escapeHTML((row.description || '').slice(0,180));
         const boost = row.totalAmount != null ? '<small>Boost total: ' + escapeHTML(row.totalAmount) + '</small>' : '';
         return '<div class="coinrow" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>' + escapeHTML(row.chainId || 'unknown') + ' · ' + address.slice(0,12) + '…</b><div class="muted" style="font-size:10px;overflow-wrap:anywhere">' + address + '</div><small>' + desc + '</small><div class="controls" style="margin-top:6px"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">Open token profile ↗</a><button class="ghost copyLiveMint" data-address="' + address + '" style="padding:5px 8px;font-size:10px">Copy contract</button></div></div><div style="text-align:right">' + boost + '</div></div>';
