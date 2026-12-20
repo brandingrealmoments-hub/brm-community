@@ -146,3 +146,72 @@ order by p.oid::regprocedure::text;
 -- privileges should be true by design.
 -- Every reconciliation mismatch count and unvalidated constraint count should be zero.
 -- This is an operational smoke check, not an independent security audit or launch approval.
+
+-- 8. RLS coverage: five Olympus tables must have RLS enabled; only the four
+-- paper-data tables have owner-scoped client policies. The rate-limit table
+-- intentionally has no client policy because it is reachable only through its RPC.
+select
+  'rls_table_coverage' as check_name,
+  count(*) filter (where c.relrowsecurity) as rls_enabled_tables,
+  count(*) filter (where not c.relrowsecurity) as rls_disabled_tables,
+  count(*) as olympus_tables
+from pg_class c
+join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relkind='r' and c.relname like 'olympus_%';
+
+select
+  'rls_policy_coverage' as check_name,
+  count(*) filter (where tablename <> 'olympus_quote_rate_limits') as paper_table_policies,
+  count(*) filter (where tablename = 'olympus_quote_rate_limits') as rate_limit_table_policies
+from pg_policies
+where schemaname='public' and tablename like 'olympus_%';
+
+-- 9. Client table privileges: anon must have no privileges, authenticated
+-- may SELECT only the four paper tables, and neither role may mutate tables.
+select
+  'client_table_privileges' as check_name,
+  count(*) filter (where has_table_privilege('anon', format('public.%I', c.relname), 'SELECT')) as anon_select_tables,
+  count(*) filter (where has_table_privilege('authenticated', format('public.%I', c.relname), 'INSERT')
+                    or has_table_privilege('authenticated', format('public.%I', c.relname), 'UPDATE')
+                    or has_table_privilege('authenticated', format('public.%I', c.relname), 'DELETE')) as authenticated_write_tables,
+  count(*) filter (where c.relname <> 'olympus_quote_rate_limits'
+                    and not has_table_privilege('authenticated', format('public.%I', c.relname), 'SELECT')) as missing_paper_select_tables
+from pg_class c
+join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='public' and c.relkind='r' and c.relname like 'olympus_%';
+
+-- 10. Index health: all eight expected Olympus indexes must be valid and ready.
+select
+  'index_health' as check_name,
+  count(*) as olympus_indexes,
+  count(*) filter (where i.indisvalid and i.indisready) as valid_ready_indexes,
+  count(*) filter (where not i.indisvalid or not i.indisready) as invalid_or_unready_indexes
+from pg_index i
+join pg_class idx on idx.oid=i.indexrelid
+join pg_namespace n on n.oid=idx.relnamespace
+where n.nspname='public' and idx.relname like 'olympus_%';
+
+-- 11. RPC ACLs: authenticated execution is intentional; anon and PUBLIC
+-- execution must remain revoked. SECURITY DEFINER remains documented for review.
+select
+  'rpc_execute_acl' as check_name,
+  p.oid::regprocedure::text as function_signature,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated_can_execute,
+  has_function_privilege('anon', p.oid, 'EXECUTE') as anon_can_execute,
+  exists (
+    select 1
+    from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    where acl.grantee = 0 and acl.privilege_type = 'EXECUTE'
+  ) as public_can_execute,
+  p.prosecdef as security_definer,
+  coalesce(p.proconfig, array[]::text[]) @> array['search_path=""'] as empty_search_path
+from pg_proc p
+join pg_namespace n on n.oid=p.pronamespace
+where n.nspname='public'
+  and p.proname in ('olympus_consume_quote_rate_limit','olympus_execute_paper_order')
+order by p.oid::regprocedure::text;
+
+-- Expected: 5 RLS-enabled tables, 4 paper-table policies, 0 rate-limit policies,
+-- 0 anon SELECT tables, 0 authenticated write tables, 0 missing paper SELECTs,
+-- 8 valid/ready indexes, authenticated RPC execute=true, anon/PUBLIC=false,
+-- SECURITY DEFINER=true with empty search_path=true pending independent review.
