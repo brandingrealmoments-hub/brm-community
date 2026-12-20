@@ -12,7 +12,7 @@ panel.innerHTML = `
     <div class="field"><label>TOKEN / TICKER / CONTRACT ADDRESS</label><input id="liveTokenQuery" autocomplete="off" placeholder="e.g. BONK or Solana mint address"></div>
     <div class="field"><label>NETWORK</label><select id="liveTokenChain"><option value="solana">Solana</option><option value="">All networks</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bsc">BNB Chain</option></select></div>
   </div>
-  <div class="controls"><button id="liveTokenSearch">Search live markets</button><span class="muted" id="liveTokenStatus" aria-live="polite" style="align-self:center;font-size:11px">No live search has been run.</span></div>
+  <div class="controls"><button id="liveTokenSearch">Search live markets</button><button class="ghost" id="latestProfiles">Latest token profiles</button><button class="ghost" id="latestBoosts">Latest boosted tokens</button><span class="muted" id="liveTokenStatus" aria-live="polite" style="align-self:center;font-size:11px">No live search has been run.</span></div>
   <div id="liveTokenResults" style="margin-top:10px"></div>
   <div class="notice">Coverage note: Pump.fun and Moonshot tokens appear here when DexScreener has indexed a tradable pair. Unpaired pre-graduation launches are not guaranteed to appear. FOMO is a separate trading/discovery product, not a blockchain or DEX; no FOMO account or API has been connected. FOMO-related data services have separate authentication and usage terms, so this build does not claim a FOMO feed. No API keys or paid subscriptions have been added.</div>
 `;
@@ -78,6 +78,41 @@ function renderPairs(pairs) {
     }
   }));
 }
+async function fetchDiscovery(kind) {
+  const button = kind === 'profiles' ? $('latestProfiles') : $('latestBoosts');
+  button.disabled = true;
+  $('liveTokenStatus').textContent = kind === 'profiles' ? 'Loading latest token profiles…' : 'Loading latest boosted tokens…';
+  $('liveTokenResults').innerHTML = '';
+  const endpoint = kind === 'profiles'
+    ? 'https://api.dexscreener.com/token-profiles/latest/v1'
+    : 'https://api.dexscreener.com/token-boosts/latest/v1';
+  try {
+    const response = await fetch(endpoint, {headers:{'accept':'application/json'}});
+    if (!response.ok) throw new Error('Market data provider returned HTTP ' + response.status);
+    const rows = await response.json();
+    const chain = $('liveTokenChain').value;
+    const filtered = (Array.isArray(rows) ? rows : []).filter(row => !chain || row.chainId === chain).slice(0,30);
+    if (!filtered.length) {
+      $('liveTokenResults').innerHTML = '<p class="muted">No results for this network in the current indexed feed.</p>';
+    } else {
+      $('liveTokenResults').innerHTML = filtered.map(row => {
+        const address = escapeHTML(row.tokenAddress || '');
+        const url = /^https:\\/\\//.test(row.url || '') ? row.url : '#';
+        const desc = escapeHTML((row.description || '').slice(0,180));
+        const boost = row.totalAmount != null ? '<small>Boost total: ' + escapeHTML(row.totalAmount) + '</small>' : '';
+        return '<div class="coinrow" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>' + escapeHTML(row.chainId || 'unknown') + ' · ' + address.slice(0,12) + '…</b><div class="muted" style="font-size:10px;overflow-wrap:anywhere">' + address + '</div><small>' + desc + '</small><div class="controls" style="margin-top:6px"><a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">Open token profile ↗</a><button class="ghost copyLiveMint" data-address="' + address + '" style="padding:5px 8px;font-size:10px">Copy contract</button></div></div><div style="text-align:right">' + boost + '</div></div>';
+      }).join('');
+      $('liveTokenResults').querySelectorAll('.copyLiveMint').forEach(el => el.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(el.dataset.address || ''); el.textContent = 'Copied'; }
+        catch { el.textContent = 'Copy unavailable'; }
+      }));
+    }
+    $('liveTokenStatus').textContent = filtered.length + ' live indexed ' + kind + ' · fetched ' + new Date().toLocaleTimeString();
+  } catch (error) {
+    $('liveTokenStatus').textContent = 'Could not load discovery feed: ' + error.message;
+    $('liveTokenResults').innerHTML = '<p class="muted">The read-only discovery request failed. Existing sandbox trading is unaffected.</p>';
+  } finally { button.disabled = false; }
+}
 async function search() {
   const query = $('liveTokenQuery').value.trim();
   if (query.length < 2) {
@@ -105,4 +140,6 @@ async function search() {
   }
 }
 $('liveTokenSearch').addEventListener('click', search);
+$('latestProfiles').addEventListener('click', () => fetchDiscovery('profiles'));
+$('latestBoosts').addEventListener('click', () => fetchDiscovery('boosts'));
 $('liveTokenQuery').addEventListener('keydown', event => { if (event.key === 'Enter') search(); });
