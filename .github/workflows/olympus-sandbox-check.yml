@@ -13,6 +13,7 @@ on:
       - ".github/workflows/olympus-sandbox-check.yml"
   push:
     branches:
+      - "main"
       - "feature/olympus-mayhem-prototype"
       - "feature/olympus-live-token-discovery"
     paths:
