@@ -3,6 +3,9 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 (async () => {
+  const source = require('node:fs').readFileSync(path.resolve('olympus-solana-swap.js'), 'utf8');
+  assert.match(source, /new AbortController\(\)/, 'Jupiter requests must be cancellable');
+  assert.match(source, /setTimeout\(\(\) => controller\.abort\(\), 12000\)/, 'Jupiter quote requests must have a 12-second timeout');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
