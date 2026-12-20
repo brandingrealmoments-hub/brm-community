@@ -21,6 +21,30 @@ if (activity?.parentElement) activity.parentElement.insertBefore(panel, activity
 else document.querySelector('.layout > div')?.appendChild(panel);
 
 const $ = id => document.getElementById(id);
+let discoveryBusy = false;
+let lastDiscoveryRequestAt = 0;
+const DISCOVERY_MIN_INTERVAL_MS = 1100;
+function startDiscovery(button, message) {
+  const now = Date.now();
+  if (discoveryBusy) {
+    $('liveTokenStatus').textContent = 'A market-data request is already running. Please wait.';
+    return false;
+  }
+  const wait = DISCOVERY_MIN_INTERVAL_MS - (now - lastDiscoveryRequestAt);
+  if (wait > 0) {
+    $('liveTokenStatus').textContent = 'Please wait ' + (wait / 1000).toFixed(1) + 's before the next provider request.';
+    return false;
+  }
+  discoveryBusy = true;
+  lastDiscoveryRequestAt = now;
+  ['liveTokenSearch','latestProfiles','latestBoosts'].forEach(id => { $(id).disabled = true; });
+  $('liveTokenStatus').textContent = message;
+  return true;
+}
+function finishDiscovery() {
+  discoveryBusy = false;
+  ['liveTokenSearch','latestProfiles','latestBoosts'].forEach(id => { $(id).disabled = false; });
+}
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[ch]));
@@ -99,8 +123,7 @@ function renderPairs(pairs) {
 }
 async function fetchDiscovery(kind) {
   const button = kind === 'profiles' ? $('latestProfiles') : $('latestBoosts');
-  button.disabled = true;
-  $('liveTokenStatus').textContent = kind === 'profiles' ? 'Loading latest token profiles…' : 'Loading latest boosted tokens…';
+  if (!startDiscovery(button, kind === 'profiles' ? 'Loading latest token profiles…' : 'Loading latest boosted tokens…')) return;
   $('liveTokenResults').innerHTML = '';
   const endpoint = kind === 'profiles'
     ? 'https://api.dexscreener.com/token-profiles/latest/v1'
@@ -133,7 +156,7 @@ async function fetchDiscovery(kind) {
     $('liveTokenStatus').textContent = 'Could not load discovery feed: ' + (error?.message || 'unknown error');
     $('liveTokenResults').innerHTML = '<p class="muted">The read-only discovery request failed. Existing sandbox trading is unaffected.</p>';
   } finally {
-    button.disabled = false;
+    finishDiscovery();
   }
 }
 async function search() {
@@ -143,8 +166,7 @@ async function search() {
     return;
   }
   const button = $('liveTokenSearch');
-  button.disabled = true;
-  $('liveTokenStatus').textContent = 'Fetching indexed live market pairs…';
+  if (!startDiscovery(button, 'Fetching indexed live market pairs…')) return;
   $('liveTokenResults').innerHTML = '';
   try {
     const endpoint = 'https://api.dexscreener.com/latest/dex/search?q=' + encodeURIComponent(query);
@@ -161,7 +183,7 @@ async function search() {
     $('liveTokenStatus').textContent = 'Could not load live market data: ' + (error?.message || 'unknown error');
     $('liveTokenResults').innerHTML = '<p class="muted">The read-only provider request failed. The sandbox exchange and paper trading remain available.</p>';
   } finally {
-    button.disabled = false;
+    finishDiscovery();
   }
 }
 $('liveTokenSearch').addEventListener('click', search);
