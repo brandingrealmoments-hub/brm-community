@@ -78,3 +78,16 @@ Read-only inspection was performed against Supabase project `xsmmjtbzplxswzaxufq
 - A browser smoke test was added to CI to exercise opt-in wallet connect, public-address display, mocked quote rendering, disconnect, input bounds, and safe rendering of provider text. This is not yet confirmed passing; it must complete in GitHub Actions.
 - A separate live browser check opened Jupiter's public quote-only `/swap/v2/order` endpoint for 0.1 SOL to USDC and received a JSON response with no transaction object. The endpoint check does not prove that the full page integration works on all browsers, and the returned quote is volatile.
 - The app itself is not yet browser-tested as a deployed page because the draft branch is not deployed. No production page, wallet signing, swap execution, or fee collection was tested.
+
+
+## Superseding verification addendum — 2026-12-20
+
+This addendum supersedes earlier status sentences in this evolving review that said the smoke test was not yet confirmed or that the Supabase paper-trading backend had not been inspected.
+
+- GitHub Actions run 46 (head commit `4f3a90a72bf4e335e84229411c5b38abbc897e64`) completed successfully. Its single job installed Playwright/Chromium, passed static sandbox and staged Solana assertions, and ran the headless browser smoke test successfully.
+- The browser smoke test uses a mocked Phantom provider and mocked Jupiter response. It verifies opt-in connect, public address display, quote request/rendering, disconnect, amount bounds, and a basic remote-HTML injection assertion. It does not test a deployed full page, real wallet extensions, real signatures, or transaction execution.
+- A separate browser request to Jupiter's quote-only endpoint returned quote JSON for 0.1 SOL to USDC without a transaction object. The quote is volatile and is not a transaction or proof of executable swap functionality.
+- Supabase read-only inspection is now documented in the follow-up backend section above. Two-account adversarial, concurrency, rollback, and independent review remain outstanding.
+- A five-gate transaction threat model and release plan is maintained in `olympus-five-release-gates-and-threat-model-2026-12-20.md`.
+- CI remains a prototype validation check, not an independent security audit or production certification. PR #67 remains open and draft; no merge, deployment, real swap, mint, authority change, liquidity, or fee collection occurred.
+
