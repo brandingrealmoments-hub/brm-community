@@ -131,9 +131,10 @@ async function getQuote() {
     const routeText = routeLabels.length ? routeLabels.map(escapeHtml).join(' → ') : escapeHtml(data.router || 'Jupiter routing');
     const feeBps = Number.isFinite(Number(data.feeBps)) ? Number(data.feeBps) : null;
     const platformFeeBps = Number.isFinite(Number(data.platformFee?.feeBps)) ? Number(data.platformFee.feeBps) : null;
+    // Fee amount is denominated in feeMint base units; do not label it USDC
+    // or infer decimals without verified mint metadata.
     const platformFeeAmount = typeof data.platformFee?.amount === 'string' && /^\\d+$/.test(data.platformFee.amount)
-      ? (BigInt(data.platformFee.amount) / 1000000n).toLocaleString() + '.' +
-        String(BigInt(data.platformFee.amount) % 1000000n).padStart(6, '0') + ' USDC'
+      ? data.platformFee.amount + ' base units'
       : 'Not supplied';
     const feeMint = data.feeMint || data.platformFee?.feeMint || null;
     const feeLines = [
