@@ -56,6 +56,20 @@ const money = value => {
     ? '$' + n.toLocaleString(undefined, {maximumFractionDigits:4})
     : '$' + n.toPrecision(4);
 };
+async function fetchMarketJson(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(url, {headers:{accept:'application/json'}, signal:controller.signal});
+    if (!response.ok) throw new Error('Market data provider returned HTTP ' + response.status);
+    return await response.json();
+  } catch (error) {
+    if (error?.name === 'AbortError') throw new Error('Market data request timed out after 12 seconds.');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 const compact = value => {
   if (value == null || value === '') return '—';
   const n = Number(value);
@@ -129,9 +143,7 @@ async function fetchDiscovery(kind) {
     ? 'https://api.dexscreener.com/token-profiles/latest/v1'
     : 'https://api.dexscreener.com/token-boosts/latest/v1';
   try {
-    const response = await fetch(endpoint, {headers:{accept:'application/json'}});
-    if (!response.ok) throw new Error('Market data provider returned HTTP ' + response.status);
-    const rows = await response.json();
+    const rows = await fetchMarketJson(endpoint);
     const chain = $('liveTokenChain').value;
     const filtered = (Array.isArray(rows) ? rows : []).filter(row => !chain || row.chainId === chain).slice(0,30);
     if (!filtered.length) {
@@ -170,9 +182,7 @@ async function search() {
   $('liveTokenResults').innerHTML = '';
   try {
     const endpoint = 'https://api.dexscreener.com/latest/dex/search?q=' + encodeURIComponent(query);
-    const response = await fetch(endpoint, {headers:{accept:'application/json'}});
-    if (!response.ok) throw new Error('Market data provider returned HTTP ' + response.status);
-    const payload = await response.json();
+    const payload = await fetchMarketJson(endpoint);
     const chain = $('liveTokenChain').value;
     const pairs = (Array.isArray(payload.pairs) ? payload.pairs : [])
       .filter(pair => !chain || pair.chainId === chain)
