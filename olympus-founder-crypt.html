@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08070c">
+<title>Olympus · The Founder’s Crypt</title>
+<style>
+:root{color-scheme:dark;--bg:#08070c;--panel:#15111b;--panel2:#1d1420;--line:#49303d;--blood:#c52d45;--ember:#d58b55;--bone:#eee3d3;--muted:#a99aa4;--green:#79c49b;--amber:#e5b76d;--red:#ff637b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--bone);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -15%,#4c1b2a66,transparent 48%),radial-gradient(ellipse at 90% 45%,#30172c44,transparent 40%),#08070c;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 20% 55%,#8e9aa00d 0 10%,transparent 30%),radial-gradient(ellipse at 70% 65%,#b9a9b00b 0 12%,transparent 34%);filter:blur(28px);animation:fog 28s ease-in-out infinite alternate}
+body:after{animation-duration:38s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes fog{from{transform:translate3d(-3%,2%,0) scale(1)}to{transform:translate3d(4%,-2%,0) scale(1.12)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 1px #c52d4522,0 0 20px #c52d4510}50%{box-shadow:0 0 0 1px #c52d4577,0 0 30px #c52d4533}}
+@keyframes flicker{0%,18%,22%,60%,64%,100%{opacity:1}20%,62%{opacity:.72}}
+@keyframes drift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+@keyframes scan{from{background-position:0 -100vh}to{background-position:0 100vh}}
+*{scrollbar-color:#653344 #100b12}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(18px);background:#0b080de8;border-bottom:1px solid #63344488}
+.head{max-width:1440px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.sigil{width:48px;height:48px;border:1px solid #9e4858;border-radius:50%;display:grid;place-items:center;color:#e7a66d;font:30px Georgia;box-shadow:inset 0 0 18px #b52c4c33,0 0 22px #b52c4c22;animation:pulse 5s infinite}
+.kicker{font-size:10px;letter-spacing:.23em;color:#e2a66d;font-weight:900}.brand h1{font:700 clamp(19px,3vw,27px) Georgia;margin:2px 0;letter-spacing:.1em}.sub{color:var(--muted);font-size:12px}
+.head-right{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{border:1px solid #794050;border-radius:99px;padding:5px 9px;color:#e7c9b6;font-size:10px;letter-spacing:.11em;text-transform:uppercase}.pill.live{border-color:#4c8768;color:#9de0b7}.pill.warn{border-color:#956338;color:#f1c27e}
+main{max-width:1440px;margin:auto;padding:22px}
+.hero{position:relative;overflow:hidden;border:1px solid #633344;border-radius:18px;padding:24px;background:linear-gradient(110deg,#1b0e18ee,#130e17dd 58%,#26111bee);box-shadow:0 18px 70px #0009;animation:pulse 8s infinite}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.15;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px);background-size:100% 7px;animation:scan 22s linear infinite}
+.hero-inner{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}.hero h2{font:700 clamp(28px,5vw,49px) Georgia;margin:6px 0 2px;letter-spacing:.06em;text-shadow:0 0 24px #d23d5c66}.hero p{max-width:720px;color:#c1b1ba;margin:8px 0 0}.hero-mark{font:clamp(58px,11vw,110px) Georgia;color:#9b344d;opacity:.4;line-height:.8;animation:flicker 9s infinite}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button,a.btn{border:1px solid #774151;background:linear-gradient(#2a1723,#1a101a);color:#f4dfd6;padding:9px 12px;border-radius:9px;font:inherit;text-decoration:none;cursor:pointer;transition:transform .15s,border-color .15s,filter .15s}
+button:hover,a.btn:hover{filter:brightness(1.2);border-color:#d17b86;transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.primary{background:linear-gradient(#9e3049,#681b32);border-color:#d05a70;font-weight:800}
+button.safe{border-color:#477b60;background:#14271e;color:#b6e9c7}
+button.ghost{background:#120d15}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.panel,.metric{min-width:0;background:linear-gradient(145deg,#1b1420,#110d15);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 12px 32px #0005}
+.metric{position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:100px;height:100px;right:-40px;top:-45px;border:1px solid #a63c5533;border-radius:50%;box-shadow:0 0 0 12px #a63c5510,0 0 0 25px #a63c5508}
+.label{color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}.value{font:700 clamp(24px,3vw,34px) Georgia;color:#f0d3b2;margin-top:7px;font-variant-numeric:tabular-nums}.caption{font-size:11px;color:var(--muted);margin-top:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.9fr);gap:12px}.panel{margin-bottom:12px}.panel h3{font:700 17px Georgia;color:#efc5a5;margin:0 0 12px;letter-spacing:.04em}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:750}.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.ok{color:var(--green)}.warntext{color:var(--amber)}.danger{color:var(--red)}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 7px;border-bottom:1px solid #ffffff12;text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.07em}.table-wrap{overflow-x:auto}
+.stack{display:grid;gap:9px}.system{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 11px;background:#0f0b13;border:1px solid #35232f;border-radius:9px}.system b{font-size:12px}.system small{display:block;color:var(--muted);font-size:10px}
+.lock{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid #603441;border-radius:9px;background:#210f18}.lock .symbol{font:20px Georgia;color:#ed8290}.lock b{display:block;font-size:12px}.lock small{color:#c1aeb6;font-size:10px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.control{padding:11px;border:1px solid #45303d;border-radius:10px;background:#100c14}.control strong{display:block;font-size:12px}.control small{display:block;color:var(--muted);font-size:10px;margin:3px 0 8px}.control button{width:100%;font-size:11px}
+.log{max-height:220px;overflow:auto;font:11px/1.65 ui-monospace,monospace;color:#c5b4bd}.log div{padding:6px 0;border-bottom:1px solid #ffffff10}
+.notice{margin-top:13px;border:1px solid #805b3b;background:#24170f;color:#e9c99e;border-radius:10px;padding:11px;font-size:11px}
+.auth{max-width:500px;margin:30px auto}.auth input{width:100%;padding:11px;border-radius:8px;border:1px solid #553443;background:#0d0911;color:var(--bone);font:inherit;margin:8px 0 12px}
+.hidden{display:none!important}.right{margin-left:auto}.foot{text-align:center;color:#7d6c77;font-size:10px;letter-spacing:.16em;padding:22px 10px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){main{padding:12px}.head{padding:12px}.sigil{width:40px;height:40px}.hero{padding:18px}.grid{gap:8px}.panel,.metric{padding:12px}.controls{grid-template-columns:1fr 1fr}.hero-mark{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="sigil">☠</div><div><div class="kicker">THE OLYMPIAN FOUNDER'S SEAT</div><h1>THE FOUNDER'S CRYPT</h1><div class="sub">OLYMPUS EXCHANGE · PRIVATE COMMAND ROOM</div></div></div><div class="head-right"><span class="pill warn">Founder access only</span><span id="connection" class="status warntext"><i class="dot"></i> Awaiting sign-in</span><button id="signOut" class="hidden">Sign out</button></div></div></header>
+<main>
+<section class="hero"><div class="hero-inner"><div><div class="kicker">BEHIND THE VEIL · CONTROL / INTELLIGENCE / OVERSIGHT</div><h2>THE OLYMPUS NIGHT WATCH</h2><p>A private Founder-only view into the exchange's paper-trading engine, system boundaries, security posture, and operational signals. Watch the machine without exposing member identities.</p><div class="toolbar"><button class="primary" id="refresh">Refresh intelligence</button><button class="ghost" id="toggleAuto">Auto-refresh: ON</button><a class="btn" href="./olympus-exchange.html">Open member exchange ↗</a></div></div><div class="hero-mark" aria-hidden="true">Ω</div></div></section>
+<section id="authPanel" class="panel auth"><div class="kicker">FOUNDER AUTHENTICATION</div><h3>Enter the crypt</h3><p class="muted">A secure magic link will be sent to the designated Olympus Founder email. This page uses the Development Supabase project and does not request a wallet connection.</p><label for="email">Founder email</label><input id="email" type="email" autocomplete="email" value="mccurtyd400@gmail.com"><button class="primary" id="sendLink">Send secure sign-in link</button><p id="authMessage" class="muted" role="status"></p></section>
+<section id="dashboard" class="hidden">
+<div class="grid">
+<article class="metric"><div class="label">Paper accounts</div><div class="value" id="accounts">—</div><div class="caption">Development sandbox aggregate</div></article>
+<article class="metric"><div class="label">Paper orders</div><div class="value" id="orders">—</div><div class="caption">All saved paper orders</div></article>
+<article class="metric"><div class="label">Open paper orders</div><div class="value" id="openOrders">—</div><div class="caption">Current open-order count</div></article>
+<article class="metric"><div class="label">Open positions</div><div class="value" id="positions">—</div><div class="caption">Paper portfolio rows</div></article>
+</div>
+<div class="layout"><div>
+<section class="panel"><div class="panel-head"><h3>01 / Paper-market activity</h3><span class="pill live">Authenticated snapshot</span></div><div class="table-wrap"><table><thead><tr><th>Market</th><th>Side</th><th>Quantity</th><th>Execution</th><th>Notional</th><th>Status</th><th>Time</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="muted">Waiting for Founder snapshot…</td></tr></tbody></table></div><div class="caption">Latest 12 paper orders only. Member emails and account IDs are intentionally excluded.</div></section>
+<section class="panel"><div class="panel-head"><h3>02 / Treasury & ledger observatory</h3><span class="pill">Paper funds only</span></div><div class="grid" style="margin:0"><div><div class="label">Founder paper cash</div><div class="value" id="cash">$—</div></div><div><div class="label">Ledger entries</div><div class="value" id="ledger">—</div></div></div><div class="notice">These are sandbox records and balances. They are not deposits, customer funds, revenue, or withdrawable assets.</div></section>
+<section class="panel"><h3>03 / Operational event log</h3><div id="log" class="log" aria-live="polite"><div>Crypt console initialized. Waiting for authenticated data.</div></div></section>
+</div><aside>
+<section class="panel"><h3>04 / System watch</h3><div class="stack">
+<div class="system"><div><b>Founder authentication</b><small>Designated account + server-side UID gate</small></div><span class="status ok" id="authState">● VERIFIED</span></div>
+<div class="system"><div><b>Paper trading database</b><small>RLS-scoped sandbox tables</small></div><span class="status ok">● GUARDED</span></div>
+<div class="system"><div><b>Mayhem agents</b><small>1,000 local virtual competitors</small></div><span class="status warntext">● SIMULATED</span></div>
+<div class="system"><div><b>Token discovery</b><small>Read-only external market data</small></div><span class="status warntext">● READ ONLY</span></div>
+<div class="system"><div><b>Solana quotes</b><small>Authenticated quote-only relay</small></div><span class="status warntext">● QUOTE ONLY</span></div>
+<div class="system"><div><b>Live execution</b><small>No signing or transaction submission</small></div><span class="status danger">● LOCKED</span></div>
+</div></section>
+<section class="panel"><h3>05 / Founder safety locks</h3><div class="stack">
+<div class="lock"><span class="symbol">⛓</span><div><b>Live swaps & transaction signing — LOCKED</b><small>No wallet signing, blockchain submission, deposits, or withdrawals.</small></div></div>
+<div class="lock"><span class="symbol">⛓</span><div><b>Token minting & liquidity — LOCKED</b><small>No mint, pool creation, or liquidity operation.</small></div></div>
+<div class="lock"><span class="symbol">⛓</span><div><b>Fee collection & purchases — LOCKED</b><small>Fee simulator only; no revenue collection or paid service activation.</small></div></div>
+<div class="lock"><span class="symbol">⛓</span><div><b>Production environment — UNTOUCHED</b><small>This console reads the Development project only.</small></div></div>
+</div></section>
+<section class="panel"><h3>06 / Console controls</h3><div class="controls">
+<div class="control"><strong>Refresh snapshot</strong><small>Read-only data reload</small><button class="safe" id="refresh2">Refresh</button></div>
+<div class="control"><strong>Auto-refresh</strong><small>Toggle 30-second polling</small><button id="auto2">Turn off</button></div>
+<div class="control"><strong>Horror animation</strong><small>Reduce visual motion locally</small><button id="motion">Reduce motion</button></div>
+<div class="control"><strong>Audit notes</strong><small>Copy current console status</small><button id="copyLog">Copy status</button></div>
+</div><div class="caption">Controls on this page affect display and read-only refresh only. No backend settings or trading permissions can be changed here.</div></section>
+</aside></div>
+<div class="notice">DATA LIMITATION: The current secured Founder snapshot provides aggregate paper-trading counts, cash and ledger totals, and recent paper orders. It does not expose raw server logs, all user activity, live exchange orders, wallet balances, customer identities, or production telemetry. Those are not available in this prototype and are not fabricated here.</div>
+</section>
+<p id="pageError" class="danger" role="alert"></p><div class="foot">OLYMPUS EXCHANGE · THE FOUNDER'S CRYPT · PRIVATE OVERSIGHT · SANDBOX ONLY</div>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+const SUPABASE_URL='https://hcozvaoriwnepkymkhkx.supabase.co';
+const SUPABASE_KEY='sb_publishable_meKULVzP7YQHOwS_Z1jmjg_oGNXj98w';
+const FOUNDER_EMAIL='mccurtyd400@gmail.com';
+const client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let session=null,busy=false,auto=true,timer=null,reduced=false,lastSnapshot=null;
+const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format((Number(c)||0)/100);
+const time=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString();};
+function log(s){const row=document.createElement('div');row.textContent=new Date().toLocaleTimeString()+' · '+s;$('log').prepend(row);while($('log').children.length>30)$('log').lastChild.remove();}
+function status(label,ok){$('connection').innerHTML='<i class="dot"></i> '+label;$('connection').className='status '+(ok?'ok':'warntext');}
+function renderOrders(rows){const body=$('ordersBody');body.replaceChildren();if(!Array.isArray(rows)||!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='No paper orders found.';td.className='muted';tr.append(td);body.append(tr);return;}for(const o of rows){const tr=document.createElement('tr');for(const v of [o.market_symbol,o.side,o.quantity,money(Math.round(Number(o.execution_price)*100)),money(o.notional_cents),o.order_status,time(o.created_at)]){const td=document.createElement('td');td.textContent=v==null?'—':String(v);tr.append(td);}body.append(tr);}}
+async function refresh(){if(!session||busy)return;busy=true;$('refresh').disabled=true;$('refresh2').disabled=true;$('pageError').textContent='';try{const {data,error}=await client.rpc('olympus_founder_dashboard_snapshot');if(error)throw error;if(!data||typeof data!=='object')throw new Error('Founder snapshot returned no usable data.');lastSnapshot=data;$('accounts').textContent=data.paper_accounts??'—';$('orders').textContent=data.paper_orders??'—';$('openOrders').textContent=data.open_orders??'—';$('positions').textContent=data.paper_positions??'—';$('ledger').textContent=data.ledger_entries??'—';$('cash').textContent=money(data.paper_cash_cents);renderOrders(data.recent_orders);status('Founder connected',true);log('Founder snapshot refreshed successfully.');}catch(e){$('pageError').textContent=e?.code==='42501'?'Access denied: this signed-in identity is not authorized as the Olympus Founder.':(e?.message||'Snapshot request failed.');status('Snapshot unavailable',false);log('Snapshot request failed: '+(e?.message||'unknown error'));}finally{busy=false;$('refresh').disabled=false;$('refresh2').disabled=false;}}
+function setAuto(value){auto=value;$('toggleAuto').textContent='Auto-refresh: '+(auto?'ON':'OFF');$('auto2').textContent=auto?'Turn off':'Turn on';if(timer)clearInterval(timer);timer=auto?setInterval(()=>{if(document.visibilityState==='visible')refresh();},30000):null;log('Auto-refresh '+(auto?'enabled':'paused')+' locally.');}
+async function apply(s){session=s;if(s&&s.user?.email?.toLowerCase()===FOUNDER_EMAIL){$('authPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('signOut').classList.remove('hidden');status('Founder session · checking gate',true);log('Founder email session detected; requesting server-authorized snapshot.');await refresh();}else if(s){$('authPanel').classList.add('hidden');$('dashboard').classList.add('hidden');$('signOut').classList.remove('hidden');$('pageError').textContent='This account is not the designated Olympus Founder identity.';status('Identity not authorized',false);$('authState').textContent='● DENIED';}else{$('authPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');$('signOut').classList.add('hidden');status('Awaiting sign-in',false);}}
+$('sendLink').addEventListener('click',async()=>{const email=$('email').value.trim().toLowerCase();if(email!==FOUNDER_EMAIL){$('authMessage').textContent='Use the designated Olympus Founder email.';return;}$('sendLink').disabled=true;$('authMessage').textContent='Sending secure sign-in link…';const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});$('authMessage').textContent=error?error.message:'Secure sign-in link sent. Open it on this device.';$('sendLink').disabled=false;});
+$('refresh').addEventListener('click',refresh);$('refresh2').addEventListener('click',refresh);$('toggleAuto').addEventListener('click',()=>setAuto(!auto));$('auto2').addEventListener('click',()=>setAuto(!auto));
+$('motion').addEventListener('click',()=>{reduced=!reduced;document.documentElement.style.setProperty('--motion',reduced?'0':'1');document.body.classList.toggle('reduced-motion',reduced);$('motion').textContent=reduced?'Restore animation':'Reduce motion';let style=document.getElementById('motionStyle');if(!style){style=document.createElement('style');style.id='motionStyle';document.head.append(style);}style.textContent=reduced?'*,*:before,*:after{animation:none!important;transition:none!important}':'';log('Visual motion '+(reduced?'reduced':'restored')+' on this device.');});
+$('copyLog').addEventListener('click',async()=>{const data={console:'Olympus Founder Crypt',environment:'Development only',autoRefresh:auto,lastSnapshotAt:lastSnapshot?.generated_at||null,metrics:lastSnapshot?{paper_accounts:lastSnapshot.paper_accounts,paper_orders:lastSnapshot.paper_orders,open_orders:lastSnapshot.open_orders,paper_positions:lastSnapshot.paper_positions,ledger_entries:lastSnapshot.ledger_entries}:null,safety:'Live execution, signing, minting, liquidity, fees, and production changes remain locked.'};try{await navigator.clipboard.writeText(JSON.stringify(data,null,2));log('Console status copied to clipboard.');}catch{log('Clipboard unavailable; status was not copied.');}});
+$('signOut').addEventListener('click',async()=>{await client.auth.signOut();await apply(null);log('Founder signed out.');});
+client.auth.onAuthStateChange((_event,s)=>queueMicrotask(()=>apply(s)));
+const {data:{session:initial}}=await client.auth.getSession();await apply(initial);setAuto(true);
+</script>
+</body></html>
