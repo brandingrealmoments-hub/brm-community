@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>Olympus Founder Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#151a24;--line:#293243;--gold:#d6b46a;--muted:#9ba7b8;--text:#f4f6fa;--green:#73d6a0;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#293044 0,#0b0e14 48%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px max(18px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.18em;font-weight:800}.brand{font-size:clamp(20px,3vw,28px);font-weight:800;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 54px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,a.btn{border:1px solid #5c5139;background:#211f1a;color:#f5e5bc;border-radius:10px;padding:10px 14px;font:inherit;text-decoration:none;cursor:pointer}
+button.primary{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:800}button:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:linear-gradient(160deg,#191f2b,#121720);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
+.auth{max-width:480px;margin:38px auto}.auth input{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b0f17;color:var(--text);margin:8px 0 12px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.metric{font-size:clamp(23px,4vw,32px);font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}.metric-label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.two{display:grid;grid-template-columns:1.35fr .85fr;gap:12px;margin-top:12px}.panel h2{font-size:15px;margin:0 0 12px}.status{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:12px;font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}td.num{text-align:right;font-variant-numeric:tabular-nums}.table-wrap{overflow-x:auto}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted)}.notice{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:13px;margin-top:14px}.hidden{display:none!important}.right{margin-left:auto}.error{color:var(--red)}.ok{color:var(--green)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:430px){header{align-items:flex-start}.grid{gap:8px}.panel{padding:13px}.metric{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="eyebrow">THE OLYMPIAN FOUNDER'S SEAT</div><div class="brand">OLYMPUS CONTROL CENTER</div><div class="sub">Private Founder view · Olympus Exchange only</div></div>
+ <div class="toolbar"><span id="connection" class="status"><i class="dot"></i> Not connected</span><button id="signOut" class="hidden">Sign out</button></div>
+</header>
+<main>
+ <section id="authPanel" class="panel auth">
+  <div class="eyebrow">FOUNDER ACCESS</div><h1 style="font-size:23px;margin:5px 0">Open your private console</h1>
+  <p class="muted">Sign in with the Founder email already assigned to Olympus. A secure email link will be sent. No password is stored on this page.</p>
+  <label for="email">Founder email</label><input id="email" type="email" autocomplete="email" value="mccurtyd400@gmail.com">
+  <button id="sendLink" class="primary">Send secure sign-in link</button>
+  <p id="authMessage" class="muted" role="status"></p>
+ </section>
+
+ <section id="dashboard" class="hidden">
+  <div class="toolbar"><div><div class="eyebrow">FOUNDER / READ-ONLY OVERVIEW</div><div id="welcome" class="sub">Authenticated Founder session</div></div><button id="refresh" class="primary right">Refresh now</button></div>
+  <div class="grid">
+   <article class="panel"><div class="metric-label">Paper accounts</div><div id="accounts" class="metric">—</div></article>
+   <article class="panel"><div class="metric-label">Paper orders</div><div id="orders" class="metric">—</div></article>
+   <article class="panel"><div class="metric-label">Open orders</div><div id="openOrders" class="metric">—</div></article>
+   <article class="panel"><div class="metric-label">Open positions</div><div id="positions" class="metric">—</div></article>
+  </div>
+  <div class="two">
+   <section class="panel"><h2>Recent exchange activity · paper orders only</h2><div class="table-wrap"><table><thead><tr><th>Market</th><th>Side</th><th>Quantity</th><th>Execution price</th><th>Notional</th><th>Status</th><th>Time</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div></section>
+   <section class="panel"><h2>Exchange systems</h2>
+    <p><span class="status"><i class="dot"></i> Founder authorization active</span></p>
+    <p><strong>Market discovery</strong><br><span class="muted">Read-only live token discovery in the exchange page.</span></p>
+    <p><strong>Mayhem simulation</strong><br><span class="muted">1,000 local simulated agents; not real market participants or volume.</span></p>
+    <p><strong>Solana connection</strong><br><span class="muted">Optional public-address connection and quote-only SOL/USDC. No signing or submission.</span></p>
+    <p><strong>Founder paper cash</strong><br><span id="cash" class="metric">$—</span></p>
+    <p><strong>Ledger entries</strong><br><span id="ledger" class="metric">—</span></p>
+   </section>
+  </div>
+  <div class="links"><a class="btn" href="./olympus-exchange.html">Open Olympus Exchange ↗</a><a class="btn" href="https://github.com/brandingrealmoments-hub/brm-community">Source repository ↗</a></div>
+  <div class="notice">This console is read-only. It shows global paper-trading aggregates and recent paper orders without exposing member email addresses or account IDs. No deposits, real trades, token minting, fee collection, or purchases are enabled. Auto-refreshes every 30 seconds while this page is visible. Last updated: <span id="updated">—</span>.</div>
+ </section>
+ <p id="pageError" class="error" role="alert"></p>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+const SUPABASE_URL='https://hcozvaoriwnepkymkhkx.supabase.co';
+const SUPABASE_KEY='sb_publishable_meKULVzP7YQHOwS_Z1jmjg_oGNXj98w';
+const FOUNDER_EMAIL='mccurtyd400@gmail.com';
+const client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let currentSession=null, refreshTimer=null, loading=false;
+function setConnection(label,ok=false){$('connection').innerHTML='<i class="dot"></i> '+label;$('connection').className='status '+(ok?'ok':'');}
+function money(cents){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format((Number(cents)||0)/100);}
+function shortTime(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString();}
+function cell(row,value,cls=''){const td=document.createElement('td');td.textContent=value==null?'—':String(value);if(cls)td.className=cls;row.appendChild(td);}
+function renderOrders(rows){
+ const body=$('ordersBody');body.replaceChildren();
+ if(!Array.isArray(rows)||!rows.length){const tr=document.createElement('tr');cell(tr,'No paper orders yet.');body.appendChild(tr);return;}
+ for(const order of rows){const tr=document.createElement('tr');cell(tr,order.market_symbol);cell(tr,order.side);cell(tr,order.quantity);cell(tr,money(Math.round(Number(order.execution_price)*100)));cell(tr,money(order.notional_cents),'num');cell(tr,order.order_status);cell(tr,shortTime(order.created_at));body.appendChild(tr);}
+}
+async function loadSnapshot(){
+ if(!currentSession||loading)return;loading=true;$('refresh').disabled=true;$('pageError').textContent='';
+ try{
+  const {data,error}=await client.rpc('olympus_founder_dashboard_snapshot');
+  if(error)throw error;
+  if(!data||typeof data!=='object')throw new Error('The Founder dashboard returned an invalid response.');
+  $('accounts').textContent=data.paper_accounts??'—';$('orders').textContent=data.paper_orders??'—';$('openOrders').textContent=data.open_orders??'—';$('positions').textContent=data.paper_positions??'—';$('ledger').textContent=data.ledger_entries??'—';$('cash').textContent=money(data.paper_cash_cents);renderOrders(data.recent_orders);$('updated').textContent=shortTime(data.generated_at);setConnection('Founder connected',true);
+ }catch(error){$('pageError').textContent=error?.code==='42501'?'Access denied: this signed-in account is not the Olympus Founder.':(error?.message||'Could not load the Founder snapshot.');setConnection('Dashboard unavailable');}
+ finally{loading=false;$('refresh').disabled=false;}
+}
+async function applySession(session){
+ currentSession=session;
+ if(session&&session.user?.email?.toLowerCase()===FOUNDER_EMAIL){
+  $('authPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('signOut').classList.remove('hidden');$('welcome').textContent='Signed in as '+session.user.email+' · Founder role';setConnection('Checking Founder access');await loadSnapshot();
+ }else if(session){
+  $('authPanel').classList.add('hidden');$('dashboard').classList.add('hidden');$('signOut').classList.remove('hidden');$('pageError').textContent='This account is not the designated Olympus Founder account.';setConnection('Access denied');
+ }else{
+  $('authPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');$('signOut').classList.add('hidden');setConnection('Not connected');
+ }
+}
+$('sendLink').addEventListener('click',async()=>{
+ const email=$('email').value.trim().toLowerCase();if(email!==FOUNDER_EMAIL){$('authMessage').textContent='Use the designated Founder email for this console.';return;}
+ $('sendLink').disabled=true;$('authMessage').textContent='Sending secure sign-in link…';
+ const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href}});
+ $('authMessage').textContent=error?error.message:'Secure sign-in link sent. Open it on this device to continue.';$('sendLink').disabled=false;
+});
+$('refresh').addEventListener('click',loadSnapshot);
+$('signOut').addEventListener('click',async()=>{await client.auth.signOut();await applySession(null);});
+client.auth.onAuthStateChange((_event,session)=>{queueMicrotask(()=>applySession(session));});
+const {data:{session}}=await client.auth.getSession();await applySession(session);
+refreshTimer=window.setInterval(()=>{if(document.visibilityState==='visible'&&currentSession)loadSnapshot();},30000);
+</script>
+</body>
+</html>
