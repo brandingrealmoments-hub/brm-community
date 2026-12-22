@@ -4,6 +4,9 @@ const fs = require('node:fs');
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const html = read('olympus-exchange.html');
+const founder = read('olympus-founder.html');
+const crypt = read('olympus-founder-crypt.html');
+const founderSnapshotSql = read('olympus-recovery/olympus-founder-dashboard-snapshot.sql');
 const swap = read('olympus-solana-swap.js');
 const live = read('olympus-live-tokens.js');
 const edge = read('supabase/functions/olympus-jupiter-quote/index.ts');
@@ -13,6 +16,15 @@ const profile = JSON.parse(read('sagi-token-profile.json'));
 const metadata = JSON.parse(read('sagi-metadata-draft.json'));
 
 const checks = [
+  ['CI runs when Founder consoles change', workflow.includes('olympus-founder.html') && workflow.includes('olympus-founder-crypt.html')],
+  ['Founder landing page links to the Crypt console', founder.includes('./olympus-founder-crypt.html')],
+  ['Founder Crypt targets Development Supabase only', crypt.includes('https://hcozvaoriwnepkymkhkx.supabase.co') && !crypt.includes('xsmmjtbzplxswzaxufqx')],
+  ['Founder Crypt uses only a publishable key', crypt.includes('sb_publishable_') && !/service_role|sb_secret_[A-Za-z0-9_-]+/i.test(crypt)],
+  ['Founder Crypt calls the protected snapshot RPC', crypt.includes("rpc('olympus_founder_dashboard_snapshot')")],
+  ['Founder Crypt contains no wallet signing or transaction submission', !/signTransaction|signAllTransactions|sendTransaction|sendRawTransaction|VersionedTransaction|swap\\/v2\\/execute/.test(crypt)],
+  ['Founder snapshot SQL verifies the exact Founder UID', founderSnapshotSql.includes('auth.uid() is distinct from') && founderSnapshotSql.includes('6f984fc5-2d83-47e1-a739-7ae93adb5e44')],
+  ['Founder snapshot SQL uses a fixed search path', /security definer\\s+set search_path = pg_catalog, public/i.test(founderSnapshotSql)],
+  ['Founder snapshot SQL exposes no member email or account IDs', !/jsonb_build_object\\([\\s\\S]*?email|jsonb_build_object\\([\\s\\S]*?user_id/i.test(founderSnapshotSql)],
   ['CI has read-only repository permissions', /permissions:\s+contents:\s+read/.test(workflow)],
   ['CI cancels superseded runs', /cancel-in-progress:\s*true/.test(workflow)],
   ['CI runs for Edge Function changes', workflow.includes('supabase/functions/olympus-jupiter-quote/**')],
