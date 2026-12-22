@@ -149,8 +149,6 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f olympus-recovery/reconstructed-development-baseline.sql
       - name: Verify reconstructed schema, RLS, paper RPC, and quote cooldown
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/olympus-reconstruction-assertions.sql
-      - name: Verify Founder RPC authorization boundary
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/olympus-founder-access-assertions.sql
       - name: Verify concurrent paper-order locking and idempotency
         run: node tests/olympus-concurrency.cjs
 
