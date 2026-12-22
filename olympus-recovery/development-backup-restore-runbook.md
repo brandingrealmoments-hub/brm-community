@@ -14,12 +14,13 @@ The live Development catalog was inspected read-only on 2026-12-20:
 - Indexes: 8; all valid and ready.
 - Owner-scoped SELECT policies: 4.
 - Olympus constraints: all validated.
-- RPCs: 2 SECURITY DEFINER functions with an empty fixed `search_path`.
+- RPCs: 3 SECURITY DEFINER functions; `olympus_consume_quote_rate_limit()` and `olympus_execute_paper_order(...)` use an empty fixed `search_path`, while `olympus_founder_dashboard_snapshot()` uses fixed `search_path=pg_catalog, public` and checks the Founder UUID.
 - Migration history currently records four versions:
   - `20261220035339` `create_olympus_paper_trading_sandbox`
   - `20261220035359` `index_olympus_paper_ledger`
   - `20261220054139` `harden_paper_order_overflow_and_idempotency`
   - `20261220103101` `olympus_durable_quote_rate_limit`
+  - `20261221041151` `olympus_founder_dashboard_snapshot`
 
 The repository baseline at `olympus-recovery/reconstructed-development-baseline.sql` is a **reconstruction from the live catalog**, not the original historical migration chain. The isolated PostgreSQL 17 replay and assertions passed in CI. Do not use this baseline to repair remote migration history or claim historical equivalence.
 
@@ -109,7 +110,7 @@ The rehearsal is **not passed** until all of the following are evidenced:
 - [ ] All three dump files exist, are non-empty, and pass checksum verification after encrypted off-site copy.
 - [ ] A disposable PostgreSQL 17/Supabase-compatible target was restored without touching live Development or Production.
 - [ ] Required synthetic Auth identity fixtures were documented; no real passwords or credentials were copied.
-- [ ] All five Olympus tables, eight indexes, four owner policies, constraints, and both RPCs were restored and verified.
+- [ ] All five Olympus tables, eight indexes, four owner policies, constraints, and all three RPCs were restored and verified.
 - [ ] Row counts and reconciliation checks match the intended exported snapshot.
 - [ ] The restore procedure, elapsed time, errors, and any manual reconfiguration are documented.
 - [ ] A second person independently reviews the export and restore evidence.
@@ -126,7 +127,7 @@ The rehearsal is **not passed** until all of the following are evidenced:
 The live Supabase Security Issues check returned these findings:
 
 - **Warning — leaked-password protection disabled.** The Auth feature is currently off. This was not changed because it may be plan-gated and no paid upgrade or Auth configuration change was approved.
-- **Warning — two authenticated-callable SECURITY DEFINER RPCs.** These are the intended paper-order and quote-rate-limit RPC entry points. Both verify `auth.uid()`, use a fixed empty `search_path`, and are granted to `authenticated` for the app's paper-only workflow. Do not revoke or change them without redesigning and re-testing the client flow; obtain independent security review.
+- **Warning — three authenticated-callable SECURITY DEFINER RPCs.** These are the intended paper-order, quote-rate-limit, and Founder snapshot RPC entry points. All three verify `auth.uid()`; the paper-order and rate-limit functions use an empty fixed `search_path`, while the Founder snapshot uses `pg_catalog, public` and checks the hard-coded Founder UUID. All three are granted to `authenticated`; anonymous execution is false. The Founder snapshot returns aggregate paper metrics and a limited recent-order view, not member emails or account IDs. Do not revoke or change them without redesigning and re-testing the client flow; obtain independent security review.
 - **Informational — quote-rate-limit table has RLS but no client policy.** This is intentional: the client has no direct table privileges, and access is mediated by the authenticated RPC.
 
 The health checks returned no health issues. These findings remain open; they are not represented as resolved.
@@ -141,3 +142,8 @@ The health checks returned no health issues. These findings remain open; they ar
 **Production:** untouched.
 
 This runbook makes the remaining recovery steps reproducible; it does not claim a backup exists until the export, checksum, encrypted-copy, and isolated-restore evidence are complete.
+
+
+## Read-only verification update — 2026-12-22
+
+A fresh Development-only check confirmed five migration records, the five Olympus tables with RLS enabled, and the active `olympus-jupiter-quote` Edge Function (version 2, JWT verification enabled). Three SECURITY DEFINER functions are executable by `authenticated` and not by `anon`; see the updated security review for the function-specific search paths and authorization boundaries. Paper integrity query returned 1 account, 6 orders, 6 ledger entries, 2 positions, aggregate cash 1,000,000 cents, and zero cash, position, duplicate-idempotency, invalid/non-paper, or negative-balance mismatches. This was read-only verification only; it did not create a backup or test a restore.
