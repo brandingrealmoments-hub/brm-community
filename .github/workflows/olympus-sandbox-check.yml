@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "olympus-exchange.html"
+      - "olympus-founder.html"
+      - "olympus-founder-crypt.html"
       - "olympus-live-tokens.js"
       - "olympus-solana-swap.js"
       - "sagi-*.json"
