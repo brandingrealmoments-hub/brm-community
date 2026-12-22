@@ -50,7 +50,7 @@ jobs:
           node-version: "22"
       - name: Install headless browser test dependencies
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright pg
           npx playwright install --with-deps chromium
       - name: Validate application syntax and staged Solana safety boundaries
         shell: bash
@@ -137,10 +137,18 @@ jobs:
         uses: actions/checkout@v4
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Set up Node.js for concurrent database regression tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install PostgreSQL test driver
+        run: npm install --no-save pg
       - name: Create disposable Supabase auth fixture
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/olympus-reconstruction-fixture.sql
       - name: Replay reconstructed baseline in clean PostgreSQL 17
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f olympus-recovery/reconstructed-development-baseline.sql
       - name: Verify reconstructed schema, RLS, paper RPC, and quote cooldown
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/olympus-reconstruction-assertions.sql
+      - name: Verify concurrent paper-order locking and idempotency
+        run: node tests/olympus-concurrency.cjs
 
