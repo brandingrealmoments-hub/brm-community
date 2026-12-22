@@ -13,7 +13,7 @@
 | 1 | Correct project identity | PASS | Project name is Olympus Development; ref is `hcozvaoriwnepkymkhkx`. |
 | 2 | Project health | PASS | Supabase reports `ACTIVE_HEALTHY`. |
 | 3 | PostgreSQL compatibility | PASS | PostgreSQL 17.12.0.010; major version 17. |
-| 4 | Migration inventory | PASS | Four recorded versions: `20261220035339`, `20261220035359`, `20261220054139`, `20261220103101`. No migration history was changed. |
+| 4 | Migration inventory | PASS | Five recorded versions: `20261220035339`, `20261220035359`, `20261220054139`, `20261220103101`, `20261221041151` (`olympus_founder_dashboard_snapshot`). No migration history was changed. |
 | 5 | Quote Edge Function state | PASS | `olympus-jupiter-quote` is ACTIVE, version 2. |
 | 6 | Edge Function JWT gateway | PASS | `verify_jwt=true`; no auth-mode change was made. |
 | 7 | Deployed/source review | PASS WITH LIMIT | Live function source and repository source were inspected and their logic matched in this review; this is not a cryptographic source-build attestation. |
@@ -28,7 +28,7 @@
 | 16 | Transaction payload rejection | PASS STATIC REVIEW | Unexpected transaction payload is rejected; safe response sets `transaction: null`. |
 | 17 | Table RLS and owner policies | PASS | RLS enabled on all five Olympus tables; four owner-scoped paper-table policies. Rate-limit table intentionally has no client policy. |
 | 18 | Direct client table privileges | PASS | Authenticated has SELECT only on the four paper tables; anon/authenticated have no direct grants on the rate-limit table. |
-| 19 | Privileged RPC boundary | PASS WITH REVIEW REQUIRED | Both RPCs are SECURITY DEFINER with fixed empty search_path; anon cannot execute; authenticated can execute. Their authorization and behavior still require independent review. |
+| 19 | Privileged RPC boundary | PASS WITH REVIEW REQUIRED | Three RPCs are SECURITY DEFINER; anon cannot execute and authenticated can execute. The quote-rate-limit and paper-order functions use an empty fixed search_path. The Founder snapshot uses `search_path=pg_catalog, public` and rejects callers whose `auth.uid()` is not the hard-coded Founder UUID. Their authorization and behavior still require independent review. |
 | 20 | Current data integrity | PASS | Counts: 1 paper account, 6 paper orders, 2 paper positions, 6 ledger rows, 0 rate-limit rows. Negative cash, negative positions, non-paper orders, duplicate idempotency groups, and ledger/order mismatches: all zero. |
 
 ## Additional source-boundary observations
@@ -44,7 +44,7 @@
 ## Open findings — not represented as fixed
 
 1. Supabase leaked-password protection remains disabled. No plan upgrade or Auth configuration change was made.
-2. Supabase flags two authenticated-callable SECURITY DEFINER functions. They are intended paper/quote RPCs, but need independent security review; do not blindly revoke their grants or change their security mode.
+2. Supabase flags three authenticated-callable SECURITY DEFINER functions. They are intended paper/quote RPCs, but need independent security review; do not blindly revoke their grants or change their security mode.
 3. The rate-limit table has RLS enabled and no policy by design; client grants remain absent and the RPC mediates access.
 
 ## Work deliberately not performed
@@ -71,3 +71,15 @@
 ## Approval-state update — 2026-12-22
 
 The Founder authorized the previously deferred safe Development recovery work. This authorization does not establish that an export, encrypted off-site copy, or isolated restore has been completed. Those remain evidence-gated tasks. No Production access, paid resource, remote schema mutation, or real-money capability is authorized by this update.
+
+
+## Fresh read-only verification update — 2026-12-22
+
+- Development remains `ACTIVE_HEALTHY` on PostgreSQL 17.12.
+- Migration inventory now contains five versions, including `20261221041151` (`olympus_founder_dashboard_snapshot`).
+- All five Olympus public tables remain RLS-enabled. The quote-rate-limit table has no policy and no direct client grant by design; access is mediated through its RPC.
+- The three SECURITY DEFINER functions are executable by `authenticated`, not by `anon`. `olympus_consume_quote_rate_limit()` and `olympus_execute_paper_order(...)` use `search_path=''`; `olympus_founder_dashboard_snapshot()` uses `search_path=pg_catalog, public` and checks the Founder UUID before returning aggregate paper metrics and up to 12 recent paper orders. It does not return member emails or account IDs.
+- Current paper integrity query: 1 account, 6 orders, 6 ledger entries, 2 positions, aggregate cash 1,000,000 cents; zero cash mismatches, position mismatches, duplicate idempotency groups, invalid/non-paper orders, negative cash accounts, or negative positions.
+- Current Supabase issues remain: leaked-password protection disabled (warning); three authenticated-callable SECURITY DEFINER functions (warning); RLS enabled with no policy on the rate-limit table (informational).
+
+This update is read-only. It is not an independent security audit, a two-account browser test, a concurrency test, a backup/restore proof, or launch approval.
