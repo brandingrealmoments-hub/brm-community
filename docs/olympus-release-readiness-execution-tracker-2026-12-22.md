@@ -97,3 +97,15 @@ These are point-in-time checks, not a penetration test, independent audit, produ
 ## Current decision
 
 **NO-GO for a real-money launch.** Continue with isolated, test-only engineering and independent review. Do not merge this tracker as a production change or treat this document as implementation of the listed systems.
+
+## Latest verification addendum — 2026-12-23
+
+A further read-only review was performed after the wallet lifecycle CI attempt:
+
+- Supabase ACL inspection confirms anonymous users cannot execute the three reviewed Olympus SECURITY DEFINER functions. The `authenticated` role and `service_role` can execute all three. This matches the current sandbox RPC path for paper orders and quote rate limiting, but the Founder snapshot remains an exposed public-schema RPC guarded by a hard-coded Founder UUID check. Keep this as an explicit security-review item; do not revoke grants blindly because that may break the sandbox.
+- The four owner-scoped paper-table SELECT policies were re-read. Each compares `auth.uid()` to `user_id`. No direct client policy exists for `olympus_quote_rate_limits`. Authenticated table grants are SELECT-only on the four paper tables; the service role has broad table privileges.
+- Supabase's current security checks continue to flag all three authenticated-callable SECURITY DEFINER functions and report leaked-password protection disabled. No database grants, functions, RLS policies, or Auth settings were changed.
+- PR #94 workflow run #194 failed in the wallet lifecycle smoke test at the account-change assertion: the UI intentionally abbreviates public addresses, while the test expected the entire address. The test assertion was corrected in commit `4c3d02ed7cb2c44b7703b9c114de124365cdd57b` to expect the abbreviated display. A CI run for that exact commit has not yet been observed; PR #94 remains draft and unmerged.
+- This is a test expectation correction, not proof that wallet lifecycle behavior is fully validated. Provider/device testing remains outstanding.
+
+No production resources, secrets, wallet settings, token authorities, liquidity, fees, live transaction paths, or database state were changed in this pass.
