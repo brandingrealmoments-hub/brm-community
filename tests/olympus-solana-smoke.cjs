@@ -105,6 +105,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('No transaction was submitted'));
     assert.equal(await page.evaluate(() => window.__walletDisconnects), 1);
 
+    await page.waitForTimeout(2300);
     await page.locator('#solanaQuoteAmount').fill('101');
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     assert.match(await page.locator('#solanaQuoteStatus').innerText(), /between 0\.001 and 100 SOL/);
