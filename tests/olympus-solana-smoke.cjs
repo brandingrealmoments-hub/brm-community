@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(() => typeof window.__walletEvents.disconnect), 'function');
 
     await page.evaluate(() => window.__walletEvents.accountChanged({toBase58:()=> '22222222222222222222222222222222'}));
-    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('22222222222222222222222222222222'));
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('2222…2222'));
     assert.match(await page.locator('#solanaWalletStatus').innerText(), /public address only/);
 
     await page.evaluate(() => window.__walletEvents.accountChanged('not-a-valid-address'));
