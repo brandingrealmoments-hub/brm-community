@@ -62,6 +62,12 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('22222222222222222222222222222222'));
     assert.match(await page.locator('#solanaWalletStatus').innerText(), /public address only/);
 
+    await page.evaluate(() => window.__walletEvents.accountChanged('not-a-valid-address'));
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Reconnect to continue'));
+    assert.equal(await page.locator('#solanaWalletDisconnect').isDisabled(), true, 'invalid wallet addresses must not remain connected');
+    await page.getByRole('button', { name: 'Connect wallet' }).click();
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
+
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote received'));
     assert.match(requestedUrl, /amount=100000000/);
