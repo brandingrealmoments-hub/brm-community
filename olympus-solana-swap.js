@@ -26,6 +26,7 @@ const $ = id => document.getElementById(id);
 let walletProvider = null;
 let walletAddress = null;
 let lastQuoteAt = 0;
+const lifecycleProviders = new WeakSet();
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const shortAddress = value => value ? value.slice(0,4) + '…' + value.slice(-4) : '';
@@ -65,7 +66,8 @@ function handleWalletDisconnected(provider) {
   $('solanaWalletStatus').textContent = 'Wallet disconnected. No transaction was submitted.';
 }
 function attachWalletLifecycle(provider) {
-  if (typeof provider.on !== 'function') return;
+  if (typeof provider.on !== 'function' || lifecycleProviders.has(provider)) return;
+  lifecycleProviders.add(provider);
   provider.on('accountChanged', publicKey => handleWalletAccountChanged(provider, publicKey));
   provider.on('disconnect', () => handleWalletDisconnected(provider));
 }
