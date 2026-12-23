@@ -1,24 +1,38 @@
 # OLYMPUS EXCHANGE — release-readiness execution tracker
 
-**Updated:** 2026-12-22  
+**Updated:** 2026-12-22 (late verification)  
 **Status:** engineering preparation only — NOT production-ready, NOT a live exchange.  
 **Scope:** OLYMPUS EXCHANGE · MAYHEM only. This tracker does not authorize money movement, mainnet transactions, deposits, withdrawals, token issuance, fee collection, or production deployment.
 
+## Latest verification addendum — 2026-12-22
+
+A second read-only verification pass was performed against the connected Supabase account:
+
+- The connected account lists exactly two Supabase projects: **Olympus Development** (`hcozvaoriwnepkymkhkx`) and **brandingrealmoments@gmail.com's Project** (`xsmmjtbzplxswzaxufqx`). No separately provisioned Olympus production project was found. The second project is not being repurposed as Olympus production.
+- Olympus Development is healthy and contains one active Edge Function, `olympus-jupiter-quote`, with JWT verification enabled. It remains a quote-only endpoint.
+- Supabase's current security checks report three authenticated-callable SECURITY DEFINER functions in the public schema:
+  - `olympus_consume_quote_rate_limit()`
+  - `olympus_execute_paper_order(...)`
+  - `olympus_founder_dashboard_snapshot()`
+- Their inspected definitions include authentication checks and an empty search_path for the quote-rate-limit and paper-order functions. The Founder snapshot checks a hard-coded Founder UUID. These are useful controls but do not replace independent review, two-account adversarial tests, or a verified server-side role lifecycle.
+- Supabase also reports leaked-password protection disabled. This should be addressed through supported Auth settings after confirming compatibility with the Founder sign-in method; do not weaken authentication or change sign-in settings blindly.
+- No production project was created, no database grants or functions were changed, no Auth settings were changed, and no paid resources were provisioned.
+
 ## Current verified baseline
 
-The following checks were performed read-only against the Olympus Development Supabase project and the GitHub source on 2026-12-22:
+The following checks were performed read-only against the Olympus Development Supabase project and the GitHub source:
 
 - Development project reported healthy; PostgreSQL 17.
 - Five Olympus public tables exist: paper accounts, paper orders, paper ledger, paper positions, and quote rate limits.
 - RLS is enabled on all five tables. Owner-scoped SELECT policies were found on the four user-owned paper tables; the quote-rate-limit table has no direct client policy.
-- Three reviewed SECURITY DEFINER functions are callable by authenticated users; anonymous execution is denied. These functions still require independent review.
+- Three reviewed SECURITY DEFINER functions are callable by authenticated users; anonymous execution is denied. Current Supabase advisors flag all three for independent review.
 - The designated Founder identity exists in the Development project's auth user table.
 - The five-table schema has 25 constraints and eight indexes; no Olympus table triggers were found.
 - The sampled paper data passed the checked invariants: no negative cash/positions, duplicate order idempotency groups, or orphaned order/ledger references. Current sample contained six paper orders, six ledger entries, two positions, one paper account, and zero quote-rate-limit rows.
 - The Solana browser module is quote-only. Static source inspection found no wallet transaction signing, transaction submission, or transaction instruction construction.
 - The Jupiter quote Edge Function requires JWT authentication and uses rate limiting and origin checks. It is not a swap-execution service.
 - Existing Mayhem agents remain simulations. Sagi remains unminted. No liquidity or real fee collection is configured.
-- The current codebase has existing draft work: PR #67 (sandbox/live-discovery staging), PR #75 (live Solana upgrade plan), and PR #76 (quote transparency). These are not production approvals.
+- Existing draft work: PR #67 (sandbox/live-discovery staging), PR #75 (live Solana upgrade plan), and PR #76 (quote transparency). These are not production approvals.
 
 These are point-in-time checks, not a penetration test, independent audit, production certification, or guarantee against undiscovered defects.
 
@@ -51,21 +65,24 @@ These are point-in-time checks, not a penetration test, independent audit, produ
 
 1. Real transaction construction, signing, submission, confirmation, and settlement are absent from the inspected browser integration.
 2. The quote function is not an execution backend and must not be treated as one.
-3. The Development project's SECURITY DEFINER functions require independent review even though anonymous EXECUTE was denied.
-4. Separate real authenticated browser sessions and true concurrent API tests remain outstanding.
-5. A private full-page preview and real desktop browser validation remain outstanding; mocked CI is not a substitute.
-6. Android/device validation, wallet-provider lifecycle tests, and accessibility checks remain outstanding.
-7. Leaked-password protection was previously reported disabled on the Free plan; current account-level remediation/availability must be checked with Supabase. Do not weaken authentication to avoid this warning.
-8. The production environment's configuration, secrets, database permissions, monitoring, and rollback have not been certified in this pass.
-9. Independent security review, legal/compliance review, token screening, brand clearance, and customer support/incident processes are not complete.
-10. Sagi remains unminted; token authority, metadata, liquidity, and fee recipient are intentionally not configured.
+3. The Development project's three SECURITY DEFINER functions are flagged by Supabase advisors and require review. The paper-order RPC must remain available for the sandbox unless a tested replacement is provided; do not blindly revoke all authenticated execution.
+4. No separate Olympus production Supabase project exists in the connected account inventory.
+5. Leaked-password protection is disabled in Auth and needs a supported-settings review.
+6. Separate real authenticated browser sessions and true concurrent API tests remain outstanding.
+7. A private full-page preview and real desktop browser validation remain outstanding; mocked CI is not a substitute.
+8. Android/device validation, wallet-provider lifecycle tests, and accessibility checks remain outstanding.
+9. Production environment configuration, secrets, database permissions, monitoring, and rollback have not been certified.
+10. Independent security review, legal/compliance review, token screening, brand clearance, and customer support/incident processes are not complete.
+11. Sagi remains unminted; token authority, metadata, liquidity, and fee recipient are intentionally not configured.
 
 ## Safe work completed in this pass
 
 - Rechecked repository metadata and existing open Olympus PRs to avoid duplicating or merging draft work.
-- Rechecked the Development project's tables, RLS/policy posture, function execution grants, schema counts, and paper-data invariants.
+- Rechecked the Development project's tables, RLS/policy posture, function definitions and grants, schema counts, and paper-data invariants.
+- Ran current Supabase security/health checks and recorded the three SECURITY DEFINER warnings and disabled leaked-password protection.
+- Confirmed the connected Supabase project inventory; no separate Olympus production project exists.
 - Rechecked the quote-only wallet integration and quote Edge Function boundary.
-- Preserved the existing paper sandbox and left both Development and production databases unchanged.
+- Preserved the existing paper sandbox and left both connected databases unchanged.
 - No secrets, wallet keys, production settings, token authorities, liquidity, fees, or transaction execution paths were changed.
 
 ## Release rules
