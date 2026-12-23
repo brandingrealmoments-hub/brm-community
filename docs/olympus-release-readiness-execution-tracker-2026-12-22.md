@@ -109,3 +109,9 @@ A further read-only review was performed after the wallet lifecycle CI attempt:
 - This is a test expectation correction, not proof that wallet lifecycle behavior is fully validated. Provider/device testing remains outstanding.
 
 No production resources, secrets, wallet settings, token authorities, liquidity, fees, live transaction paths, or database state were changed in this pass.
+
+### Wallet CI follow-up — 2026-12-23, later pass
+
+- The CI run for PR #94 commit `4c3d02ed7cb2c44b7703b9c114de124365cdd57b` passed the prior account-change assertion but failed the final invalid-amount assertion because the test attempted it before the quote throttle interval elapsed.
+- The smoke test now waits 2.3 seconds before that final invalid-amount assertion in commit `d6a019adf947c599240e261845e93b590ef0ff70`.
+- No workflow run for this latest commit has been observed yet. The change remains unvalidated; PR #94 remains draft and unmerged.
