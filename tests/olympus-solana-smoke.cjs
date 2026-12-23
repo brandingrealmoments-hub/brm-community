@@ -4,8 +4,8 @@ const { chromium } = require('playwright');
 
 (async () => {
   const source = require('node:fs').readFileSync(path.resolve('olympus-solana-swap.js'), 'utf8');
-  assert.match(source, /new AbortController\\(\\)/, 'Jupiter requests must be cancellable');
-  assert.match(source, /setTimeout\\(\\(\\) => controller\\.abort\\(\\), 12000\\)/, 'Jupiter quote requests must have a 12-second timeout');
+  assert.match(source, /new AbortController\(\)/, 'Jupiter requests must be cancellable');
+  assert.match(source, /setTimeout\(\(\) => controller\.abort\(\), 12000\)/, 'Jupiter quote requests must have a 12-second timeout');
   assert.match(source, /accountChanged/, 'wallet account changes must be observed');
   assert.match(source, /handleWalletDisconnected/, 'wallet disconnect events must clear stale connection state');
   const browser = await chromium.launch({ headless: true });
@@ -65,8 +65,8 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: /Get live SOL/ }).click();
     await page.waitForFunction(() => document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote received'));
     assert.match(requestedUrl, /amount=100000000/);
-    assert.match(await page.locator('#solanaQuoteResult').innerText(), /5\\.912136 USDC/);
-    assert.match(await page.locator('#solanaQuoteResult').innerText(), /0\\.0760%/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /5\.912136 USDC/);
+    assert.match(await page.locator('#solanaQuoteResult').innerText(), /0\.0760%/);
     assert.match(await page.locator('#solanaQuoteResult').innerText(), /transaction: not requested/);
     assert.equal(await page.locator('#solanaQuoteResult img').count(), 0, 'remote quote text must not inject HTML');
 
@@ -101,7 +101,7 @@ const { chromium } = require('playwright');
 
     await page.locator('#solanaQuoteAmount').fill('101');
     await page.getByRole('button', { name: /Get live SOL/ }).click();
-    assert.match(await page.locator('#solanaQuoteStatus').innerText(), /between 0\\.001 and 100 SOL/);
+    assert.match(await page.locator('#solanaQuoteStatus').innerText(), /between 0\.001 and 100 SOL/);
 
     console.log('PASS: wallet opt-in, account-change/disconnect lifecycle, public address only, quote validation, rejection of transaction payloads, amount bounds, and no remote HTML injection.');
   } finally {
