@@ -26,6 +26,7 @@ const $ = id => document.getElementById(id);
 let walletProvider = null;
 let walletAddress = null;
 let lastQuoteAt = 0;
+const lifecycleProviders = new WeakSet();
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const shortAddress = value => value ? value.slice(0,4) + '…' + value.slice(-4) : '';
@@ -42,6 +43,34 @@ function renderWallet() {
   $('solanaWalletConnect').disabled = !!walletAddress;
   $('solanaWalletDisconnect').disabled = !walletAddress;
 }
+function readPublicAddress(key) {
+  if (!key) return null;
+  const value = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+  return typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ? value : null;
+}
+function handleWalletAccountChanged(provider, publicKey) {
+  if (provider !== walletProvider) return;
+  const nextAddress = readPublicAddress(publicKey);
+  walletAddress = nextAddress;
+  renderWallet();
+  if (!nextAddress) {
+    walletProvider = null;
+    $('solanaWalletStatus').textContent = 'Wallet account disconnected or unavailable. Reconnect to continue.';
+  }
+}
+function handleWalletDisconnected(provider) {
+  if (provider !== walletProvider) return;
+  walletProvider = null;
+  walletAddress = null;
+  renderWallet();
+  $('solanaWalletStatus').textContent = 'Wallet disconnected. No transaction was submitted.';
+}
+function attachWalletLifecycle(provider) {
+  if (typeof provider.on !== 'function' || lifecycleProviders.has(provider)) return;
+  lifecycleProviders.add(provider);
+  provider.on('accountChanged', publicKey => handleWalletAccountChanged(provider, publicKey));
+  provider.on('disconnect', () => handleWalletDisconnected(provider));
+}
 async function connectWallet() {
   const provider = findWallet();
   if (!provider || typeof provider.connect !== 'function') {
@@ -52,23 +81,29 @@ async function connectWallet() {
   try {
     const response = await provider.connect();
     const key = response?.publicKey || provider.publicKey;
-    if (!key) throw new Error('Wallet did not return a public address.');
+    const address = readPublicAddress(key);
+    if (!address) throw new Error('Wallet did not return a public address.');
     walletProvider = provider;
-    walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+    walletAddress = address;
+    attachWalletLifecycle(provider);
     renderWallet();
     $('solanaWalletStatus').textContent = 'Connected · ' + walletAddress + ' · public address only';
   } catch (error) {
+    walletProvider = null;
+    walletAddress = null;
+    renderWallet();
     $('solanaWalletStatus').textContent = 'Wallet connection was not completed: ' + (error?.message || 'request cancelled');
-    $('solanaWalletConnect').disabled = false;
   }
 }
 async function disconnectWallet() {
-  try {
-    if (walletProvider && typeof walletProvider.disconnect === 'function') await walletProvider.disconnect();
-  } catch {}
+  const provider = walletProvider;
   walletProvider = null;
   walletAddress = null;
   renderWallet();
+  try {
+    if (provider && typeof provider.disconnect === 'function') await provider.disconnect();
+  } catch {}
+  $('solanaWalletStatus').textContent = 'Wallet disconnected. No transaction was submitted.';
 }
 function toBaseUnits(value, decimals) {
   const text = String(value).trim();

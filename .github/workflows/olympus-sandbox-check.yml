@@ -73,7 +73,7 @@ jobs:
           for (const forbidden of ['signTransaction', 'api.jup.ag/swap/v2/execute', 'VersionedTransaction', 'sendTransaction', 'referralAccount']) {
             if (swap.includes(forbidden)) throw new Error('Read-only Solana module contains money-moving capability: ' + forbidden);
           }
-          if (!swap.includes('provider.connect()') || !swap.includes('walletProvider.disconnect()')) {
+          if (!swap.includes('provider.connect()') || !swap.includes('provider.disconnect()') || !swap.includes('async function disconnectWallet()')) {
             throw new Error('Explicit user-initiated wallet connect/disconnect controls are required');
           }
           const live = fs.readFileSync('olympus-live-tokens.js', 'utf8');
