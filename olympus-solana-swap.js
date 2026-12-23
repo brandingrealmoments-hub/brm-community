@@ -42,6 +42,33 @@ function renderWallet() {
   $('solanaWalletConnect').disabled = !!walletAddress;
   $('solanaWalletDisconnect').disabled = !walletAddress;
 }
+function readPublicAddress(key) {
+  if (!key) return null;
+  const value = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+function handleWalletAccountChanged(provider, publicKey) {
+  if (provider !== walletProvider) return;
+  const nextAddress = readPublicAddress(publicKey);
+  walletAddress = nextAddress;
+  renderWallet();
+  if (!nextAddress) {
+    walletProvider = null;
+    $('solanaWalletStatus').textContent = 'Wallet account disconnected or unavailable. Reconnect to continue.';
+  }
+}
+function handleWalletDisconnected(provider) {
+  if (provider !== walletProvider) return;
+  walletProvider = null;
+  walletAddress = null;
+  renderWallet();
+  $('solanaWalletStatus').textContent = 'Wallet disconnected. No transaction was submitted.';
+}
+function attachWalletLifecycle(provider) {
+  if (typeof provider.on !== 'function') return;
+  provider.on('accountChanged', publicKey => handleWalletAccountChanged(provider, publicKey));
+  provider.on('disconnect', () => handleWalletDisconnected(provider));
+}
 async function connectWallet() {
   const provider = findWallet();
   if (!provider || typeof provider.connect !== 'function') {
@@ -52,27 +79,33 @@ async function connectWallet() {
   try {
     const response = await provider.connect();
     const key = response?.publicKey || provider.publicKey;
-    if (!key) throw new Error('Wallet did not return a public address.');
+    const address = readPublicAddress(key);
+    if (!address) throw new Error('Wallet did not return a public address.');
     walletProvider = provider;
-    walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+    walletAddress = address;
+    attachWalletLifecycle(provider);
     renderWallet();
     $('solanaWalletStatus').textContent = 'Connected · ' + walletAddress + ' · public address only';
   } catch (error) {
+    walletProvider = null;
+    walletAddress = null;
+    renderWallet();
     $('solanaWalletStatus').textContent = 'Wallet connection was not completed: ' + (error?.message || 'request cancelled');
-    $('solanaWalletConnect').disabled = false;
   }
 }
 async function disconnectWallet() {
-  try {
-    if (walletProvider && typeof walletProvider.disconnect === 'function') await walletProvider.disconnect();
-  } catch {}
+  const provider = walletProvider;
   walletProvider = null;
   walletAddress = null;
   renderWallet();
+  try {
+    if (provider && typeof provider.disconnect === 'function') await provider.disconnect();
+  } catch {}
+  $('solanaWalletStatus').textContent = 'Wallet disconnected. No transaction was submitted.';
 }
 function toBaseUnits(value, decimals) {
   const text = String(value).trim();
-  if (!/^\d+(\.\d+)?$/.test(text)) throw new Error('Enter a valid SOL amount.');
+  if (!/^\\d+(\\.\\d+)?$/.test(text)) throw new Error('Enter a valid SOL amount.');
   const [whole, fraction = ''] = text.split('.');
   if (fraction.length > decimals) throw new Error('Amount supports up to ' + decimals + ' decimal places.');
   return (BigInt(whole) * (10n ** BigInt(decimals)) + BigInt((fraction + '0'.repeat(decimals)).slice(0, decimals))).toString();
@@ -105,7 +138,7 @@ async function getQuote() {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Jupiter returned an invalid quote response.');
     if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
     if (data.inAmount != null && String(data.inAmount) !== amount) throw new Error('Jupiter quote input did not match the requested amount.');
-    if (typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
+    if (typeof data.outAmount !== 'string' || !/^\\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
       throw new Error(data.errorMessage || 'Jupiter did not return a valid positive output amount.');
     }
     const outputUnits = BigInt(data.outAmount);
