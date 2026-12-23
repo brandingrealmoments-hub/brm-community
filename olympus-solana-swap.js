@@ -46,7 +46,7 @@ function renderWallet() {
 function readPublicAddress(key) {
   if (!key) return null;
   const value = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
-  return typeof value === 'string' && value.length > 0 ? value : null;
+  return typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ? value : null;
 }
 function handleWalletAccountChanged(provider, publicKey) {
   if (provider !== walletProvider) return;
