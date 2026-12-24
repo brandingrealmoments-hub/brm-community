@@ -142,7 +142,7 @@ function beginSwapReview() {
     quoteReceivedAt: latestQuote.receivedAt
   });
   const input = (BigInt(latestReview.inputLamports) / 1000000000n).toString() + '.' +
-    String(BigInt(latestReview.inputLamports) % 1000000000n).padStart(9, '0').replace(/0+$/, '');
+    String(BigInt(latestReview.inputLamports) % 1000000000n).padStart(9, '0');
   const output = (BigInt(q.outAmount) / 1000000n).toString() + '.' +
     String(BigInt(q.outAmount) % 1000000n).padStart(6, '0');
   const minimum = (BigInt(q.otherAmountThreshold) / 1000000n).toString() + '.' +
