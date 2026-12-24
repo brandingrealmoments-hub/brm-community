@@ -210,9 +210,18 @@ async function getQuote() {
     const data = quote?.quote;
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Olympus quote service returned an invalid response.');
     if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
-    if (data.inAmount != null && String(data.inAmount) !== amount) throw new Error('Jupiter quote input did not match the requested amount.');
-    if (typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
+    if (data.inputMint !== SOL_MINT || data.outputMint !== USDC_MINT) {
+      throw new Error('Jupiter quote mint pair did not match the approved SOL/USDC market.');
+    }
+    if (typeof data.inAmount !== 'string' || !/^\\d+$/.test(data.inAmount) || data.inAmount !== amount) {
+      throw new Error('Jupiter quote input did not exactly match the requested SOL amount.');
+    }
+    if (typeof data.outAmount !== 'string' || !/^\\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
       throw new Error(data.errorMessage || 'Jupiter did not return a valid positive output amount.');
+    }
+    if (typeof data.otherAmountThreshold !== 'string' || !/^\\d+$/.test(data.otherAmountThreshold) ||
+        BigInt(data.otherAmountThreshold) <= 0n || BigInt(data.otherAmountThreshold) > BigInt(data.outAmount)) {
+      throw new Error('Jupiter quote minimum-output threshold is missing or inconsistent. The quote was rejected.');
     }
     const outputUnits = BigInt(data.outAmount);
     const outputWhole = outputUnits / 1000000n;
