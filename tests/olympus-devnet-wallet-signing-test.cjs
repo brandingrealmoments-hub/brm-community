@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   assert.match(source, /MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr/, 'only the Memo program is allowed');
   assert.match(source, /provider\.signTransaction\(unsignedTransaction\)/, 'wallet signature must be explicit');
   assert.match(source, /verifySignatures\(\)/, 'wallet signature must be verified locally');
-  assert.doesNotMatch(source, /(?:provider|connection|rpc)\\.(?:sendTransaction|sendRawTransaction|sendAndConfirmTransaction)\\s*\\(|swap\\/v2\\/execute|api\\.mainnet/, 'test must never submit or use Mainnet');
+  assert.doesNotMatch(source, /(?:provider|connection|rpc)\.(?:sendTransaction|sendRawTransaction|sendAndConfirmTransaction)\s*\(|swap\/v2\/execute|api\.mainnet/, 'test must never submit or use Mainnet');
 
   const browser = await chromium.launch({ headless: true });
   try {
