@@ -1,0 +1,75 @@
+# Olympus Exchange · Next 50 Engineering Steps
+Updated: 2026-12-24
+
+## Release boundary
+
+The approved first-release direction is a non-custodial Solana swap interface: users connect their own wallets and approve each transaction in their wallet. Olympus does not custody user assets. This tracker does not authorize production deployment, Mainnet signing/submission, fees, token minting, liquidity commitments, or spending. Those require separate technical, legal, security, and Founder release gates.
+
+## Current milestone
+
+| # | Work item | Status |
+|---:|---|---|
+| 1 | Confirm PR #96 Devnet memo-signing harness CI | PASS — run 203 |
+| 2 | Require exact SOL input mint and USDC output mint in quote response | IMPLEMENTED — awaiting CI |
+| 3 | Require exact requested input amount in quote response | IMPLEMENTED — awaiting CI |
+| 4 | Require a positive minimum-output threshold not greater than quoted output | IMPLEMENTED — awaiting CI |
+| 5 | Add browser regressions for wrong mint pair and inconsistent minimum output | IMPLEMENTED — awaiting CI |
+| 6 | Confirm all checks pass on this milestone branch | PENDING |
+| 7 | Review quote Edge Function response contract and server-side validation | NOT STARTED |
+| 8 | Add quote response schema/version validation and reject unknown shapes | NOT STARTED |
+| 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
+| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
+| 11 | Add request cancellation and out-of-order response tests | NOT STARTED |
+| 12 | Add explicit quote expiry countdown and refresh behavior | NOT STARTED |
+| 13 | Validate price-impact bounds and malformed numeric fields | NOT STARTED |
+| 14 | Validate route-plan structure without rendering untrusted HTML | PARTIAL |
+| 15 | Verify fee fields and fee mint metadata against authoritative mint decimals | NOT STARTED |
+| 16 | Add supported-token allowlist and mint metadata provenance | NOT STARTED |
+| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | NOT STARTED |
+| 18 | Add SOL balance and estimated network-fee preview without signing | NOT STARTED |
+| 19 | Add destination wallet and fee-payer identity checks | NOT STARTED |
+| 20 | Define immutable swap-review snapshot schema | NOT STARTED |
+| 21 | Design Jupiter Swap API adapter against current documented API version | BLOCKED — API design review |
+| 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
+| 23 | Keep Devnet memo signing isolated from any swap transaction code | IN PROGRESS |
+| 24 | Add transaction deserialization and instruction allowlist design | NOT STARTED |
+| 25 | Reject unexpected programs, accounts, fee transfers, and token approvals | NOT STARTED |
+| 26 | Verify transaction fee payer equals the connected customer wallet | NOT STARTED |
+| 27 | Verify transaction input/output mints and amounts against approved review | NOT STARTED |
+| 28 | Verify minimum output, slippage, and quote expiry immediately before signing | NOT STARTED |
+| 29 | Add blockhash expiry and stale-transaction rejection tests | NOT STARTED |
+| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | NOT STARTED |
+| 31 | Add explicit customer-only sign action with no automatic signing | NOT STARTED |
+| 32 | Add independent signature verification for a swap transaction | NOT STARTED |
+| 33 | Add a separately approved submission adapter with no retry ambiguity | NOT STARTED |
+| 34 | Add transaction status polling and finalized settlement handling | NOT STARTED |
+| 35 | Add idempotent order intent and duplicate-submit prevention | NOT STARTED |
+| 36 | Add failed, expired, dropped, and partially observed transaction recovery | NOT STARTED |
+| 37 | Add reconciliation between wallet signature, chain result, and UI state | NOT STARTED |
+| 38 | Add two-account and adversarial authorization tests | NOT STARTED |
+| 39 | Independently review SECURITY DEFINER functions and RLS policies | BLOCKED — independent reviewer |
+| 40 | Verify Founder-only authorization server-side, not by UI visibility | NOT STARTED |
+| 41 | Create separate production Supabase project and least-privilege roles | BLOCKED — explicit production approval |
+| 42 | Configure production secrets, origins, rate limits, and key rotation | BLOCKED — production environment |
+| 43 | Add monitoring, alerting, audit logs, and incident response runbook | NOT STARTED |
+| 44 | Test backup, restore, rollback, and disaster recovery | NOT STARTED |
+| 45 | Complete independent Solana transaction/security audit | BLOCKED — qualified auditor |
+| 46 | Complete jurisdiction-specific legal/compliance review for exchange activity | BLOCKED — qualified counsel |
+| 47 | Define customer disclosures, support, complaints, and risk warnings | NOT STARTED |
+| 48 | Complete Chromebook, desktop browser, Android, and real-wallet QA | BLOCKED — device QA |
+| 49 | Complete release-candidate acceptance tests and Founder sign-off | BLOCKED — all prior gates |
+| 50 | Production launch only after all gates pass and separate explicit approval | BLOCKED — not authorized |
+
+## Current safety invariants
+
+- No Mainnet swap transaction is built, signed, or submitted by the current implementation.
+- The Devnet test harness signs only a Memo-program test transaction after a separate user click; it never broadcasts it.
+- No private keys, seed phrases, or wallet custody are requested.
+- No Olympus platform fee collection, token mint, liquidity commitment, or paid service is enabled.
+- A passing CI run is evidence for automated checks only, not a security audit or production approval.
+
+## Evidence links
+
+- PR #96 Devnet signature harness: https://github.com/brandingrealmoments-hub/brm-community/pull/96
+- Prior passing run 203: https://github.com/brandingrealmoments-hub/brm-community/actions/runs/51681972968
+- Quote integrity milestone branch: feat/olympus-quote-integrity-and-launch-50-steps-2026-12-24
