@@ -119,7 +119,7 @@ No production resources, secrets, wallet settings, token authorities, liquidity,
 
 ## Latest verification addendum — 2026-12-24
 
-Founder-approved scope for this pass: continue safe engineering and readiness work across the launch priorities, with priority **#14 explicitly deferred**. No changes to #14's idempotent live-order-record implementation or verification are included in this pass.
+Founder-approved scope for this pass: continue safe engineering and readiness work across the 20 items in the immediately preceding assistant response, except that response's **step 14: review Founder-only permissions, emergency controls, and database security**. That Founder-controls/security-review work is intentionally excluded from this pass. Numbering differs from the 20-row tracker table below: tracker priority #14 (idempotent live-order records) is a separate item and remains NOT DONE; it was not the excluded step.
 
 ### CI evidence
 - PR #95, commit `cf66ec717645aae4a55a74b84bff49b7a037c45f`: GitHub Actions run #200 / run ID `51676576903` completed successfully.
@@ -139,7 +139,7 @@ Founder-approved scope for this pass: continue safe engineering and readiness wo
 - #6 (wallet adapter lifecycle): mocked lifecycle coverage now passes CI; real provider/device validation and full compatibility review remain outstanding.
 - #10 (explicit wallet confirmation): a review-only, local test confirmation exists; actual transaction preview and wallet signature confirmation remain NOT DONE.
 - #11–#13 (submission, independent verification, settlement): remain NOT DONE.
-- #14 (idempotent live order records): explicitly DEFERRED at the Founder's request; do not implement or claim complete in this pass.
+- Tracker #14 (idempotent live order records): remains NOT DONE and was not the excluded step in the user's preceding 20-step request.
 - All production, security, compliance, Devnet acceptance, and release-gate blockers remain unless separately evidenced.
 
 ### Safety and change log
