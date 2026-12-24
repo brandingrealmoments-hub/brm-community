@@ -48,6 +48,23 @@ function renderWallet() {
   $('solanaWalletDisconnect').disabled = !walletAddress;
   updateReviewControls();
 }
+function handleWalletAccountChanged(key) {
+  if (!key) {
+    handleWalletDisconnect();
+    return;
+  }
+  walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+  latestReview = null;
+  renderWallet();
+  $('solanaSwapReview').textContent = 'Wallet account changed. The previous review was invalidated; review the swap again before confirming.';
+}
+function handleWalletDisconnect() {
+  walletProvider = null;
+  walletAddress = null;
+  latestReview = null;
+  renderWallet();
+  $('solanaSwapReview').textContent = 'Wallet disconnected. The previous review was invalidated.';
+}
 async function connectWallet() {
   const provider = findWallet();
   if (!provider || typeof provider.connect !== 'function') {
@@ -61,6 +78,10 @@ async function connectWallet() {
     if (!key) throw new Error('Wallet did not return a public address.');
     walletProvider = provider;
     walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+    if (typeof provider.on === 'function') {
+      provider.on('accountChanged', handleWalletAccountChanged);
+      provider.on('disconnect', handleWalletDisconnect);
+    }
     renderWallet();
     $('solanaWalletStatus').textContent = 'Connected · ' + walletAddress + ' · public address only';
     latestReview = null;
@@ -71,8 +92,16 @@ async function connectWallet() {
   }
 }
 async function disconnectWallet() {
+  const provider = walletProvider;
   try {
-    if (walletProvider && typeof walletProvider.disconnect === 'function') await walletProvider.disconnect();
+    if (provider && typeof provider.off === 'function') {
+      provider.off('accountChanged', handleWalletAccountChanged);
+      provider.off('disconnect', handleWalletDisconnect);
+    } else if (provider && typeof provider.removeListener === 'function') {
+      provider.removeListener('accountChanged', handleWalletAccountChanged);
+      provider.removeListener('disconnect', handleWalletDisconnect);
+    }
+    if (provider && typeof provider.disconnect === 'function') await provider.disconnect();
   } catch {}
   walletProvider = null;
   walletAddress = null;
