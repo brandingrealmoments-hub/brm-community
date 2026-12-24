@@ -115,3 +115,35 @@ No production resources, secrets, wallet settings, token authorities, liquidity,
 - The CI run for PR #94 commit `4c3d02ed7cb2c44b7703b9c114de124365cdd57b` passed the prior account-change assertion but failed the final invalid-amount assertion because the test attempted it before the quote throttle interval elapsed.
 - The smoke test now waits 2.3 seconds before that final invalid-amount assertion in commit `d6a019adf947c599240e261845e93b590ef0ff70`.
 - No workflow run for this latest commit has been observed yet. The change remains unvalidated; PR #94 remains draft and unmerged.
+
+
+## Latest verification addendum — 2026-12-24
+
+Founder-approved scope for this pass: continue safe engineering and readiness work across the launch priorities, with priority **#14 explicitly deferred**. No changes to #14's idempotent live-order-record implementation or verification are included in this pass.
+
+### CI evidence
+- PR #95, commit `cf66ec717645aae4a55a74b84bff49b7a037c45f`: GitHub Actions run #200 / run ID `51676576903` completed successfully.
+- Both jobs passed: `static-sandbox-check` and `reconstructed-migration-replay`.
+- The static job completed application syntax and staged Solana safety-boundary checks, including the new quote-bound swap-review preflight test.
+- The reconstructed migration replay job completed its PostgreSQL 17 replay and schema/RLS/paper-RPC/quote-cooldown/concurrent-paper-order regression checks.
+- PR #94, commit `d6a019adf947c599240e261845e93b590ef0ff70`: GitHub Actions run #196 / run ID `51250486340` completed successfully; its `static-sandbox-check` job passed.
+- PR #94 and #95 remain open, draft, and unmerged. CI success is not a device-wallet test, independent audit, or production approval.
+
+### What this evidence establishes
+- PR #95 adds a wallet-required, quote-bound review screen with a 30-second quote freshness check, minimum-output display, and invalidation on account change/disconnect.
+- Its automated test verifies that the preflight path does not invoke wallet signing or transaction submission.
+- The feature remains review-only: it does not construct a transaction, request a signature, submit to Solana, or execute a swap.
+- PR #94's mocked lifecycle smoke checks passed in CI, but real Phantom/Solflare extension and device/browser validation remain outstanding.
+
+### Updated interpretation of priorities
+- #6 (wallet adapter lifecycle): mocked lifecycle coverage now passes CI; real provider/device validation and full compatibility review remain outstanding.
+- #10 (explicit wallet confirmation): a review-only, local test confirmation exists; actual transaction preview and wallet signature confirmation remain NOT DONE.
+- #11–#13 (submission, independent verification, settlement): remain NOT DONE.
+- #14 (idempotent live order records): explicitly DEFERRED at the Founder's request; do not implement or claim complete in this pass.
+- All production, security, compliance, Devnet acceptance, and release-gate blockers remain unless separately evidenced.
+
+### Safety and change log
+- No PR was merged.
+- No production deployment, production project, database mutation, secret change, wallet-fund access, token mint, liquidity action, fee collection, or live transaction execution occurred.
+- The Olympus paper sandbox remains distinct from BRMMONEY Community and is not a live exchange.
+- Current release decision remains **NO-GO for real-money launch**.
