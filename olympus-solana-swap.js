@@ -17,6 +17,9 @@ section.innerHTML = `
   <div class="field"><label for="solanaQuoteAmount">QUOTE AMOUNT · SOL</label><input id="solanaQuoteAmount" type="number" min="0.001" max="100" step="0.001" value="0.1"></div>
   <div class="controls"><button id="solanaGetQuote">Get live SOL → USDC quote</button><span id="solanaQuoteStatus" class="muted" aria-live="polite" style="align-self:center;font-size:11px">No quote requested.</span></div>
   <div id="solanaQuoteResult" class="notice" aria-live="polite">Jupiter Swap API v2 · quote-only request · no wallet or transaction required.</div>
+  <div class="controls"><button id="solanaReviewSwap" disabled>Review swap intent</button></div>
+  <div id="solanaSwapReview" class="notice" aria-live="polite">Preflight only: connect your wallet and request a fresh quote to review a swap intent. No transaction is prepared or signed.</div>
+  <div class="controls"><button id="solanaConfirmReview" disabled>Confirm review · test only</button></div>
   <p class="muted" style="font-size:11px">Wallet support: detected Phantom or Solflare browser extension. Wallet connection only shares the public address. Quotes are relayed through an authenticated Olympus server function; output is indicative and may change.</p>
   <div class="notice danger"><b>Live swaps remain locked.</b> No transaction signing, transaction submission, platform fee collection, token minting, or liquidity actions are enabled. Those require separate transaction review and your explicit approval.</div>
 `;
@@ -26,6 +29,8 @@ const $ = id => document.getElementById(id);
 let walletProvider = null;
 let walletAddress = null;
 let lastQuoteAt = 0;
+let latestQuote = null;
+let latestReview = null;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const shortAddress = value => value ? value.slice(0,4) + '…' + value.slice(-4) : '';
@@ -41,6 +46,7 @@ function renderWallet() {
     : 'Wallet not connected · no wallet permission requested';
   $('solanaWalletConnect').disabled = !!walletAddress;
   $('solanaWalletDisconnect').disabled = !walletAddress;
+  updateReviewControls();
 }
 async function connectWallet() {
   const provider = findWallet();
@@ -57,6 +63,8 @@ async function connectWallet() {
     walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
     renderWallet();
     $('solanaWalletStatus').textContent = 'Connected · ' + walletAddress + ' · public address only';
+    latestReview = null;
+    updateReviewControls();
   } catch (error) {
     $('solanaWalletStatus').textContent = 'Wallet connection was not completed: ' + (error?.message || 'request cancelled');
     $('solanaWalletConnect').disabled = false;
@@ -68,7 +76,66 @@ async function disconnectWallet() {
   } catch {}
   walletProvider = null;
   walletAddress = null;
+  latestReview = null;
   renderWallet();
+}
+
+function updateReviewControls() {
+  const fresh = !!latestQuote && Date.now() - latestQuote.receivedAt <= 30000;
+  $('solanaReviewSwap').disabled = !walletAddress || !fresh;
+  $('solanaConfirmReview').disabled = !latestReview || latestReview.walletAddress !== walletAddress;
+}
+function beginSwapReview() {
+  if (!walletAddress) {
+    $('solanaSwapReview').textContent = 'Connect your wallet first. No transaction has been prepared.';
+    return;
+  }
+  if (!latestQuote || Date.now() - latestQuote.receivedAt > 30000) {
+    latestQuote = null;
+    latestReview = null;
+    updateReviewControls();
+    $('solanaSwapReview').textContent = 'Quote expired. Request a fresh quote before reviewing. No transaction has been prepared.';
+    return;
+  }
+  const q = latestQuote.data;
+  if (!q || q.transaction != null || !/^\\d+$/.test(String(q.outAmount)) ||
+      !/^\\d+$/.test(String(q.otherAmountThreshold || ''))) {
+    $('solanaSwapReview').textContent = 'Quote is missing required safe-review fields. No transaction has been prepared.';
+    return;
+  }
+  latestReview = Object.freeze({
+    walletAddress,
+    inputMint: SOL_MINT,
+    outputMint: USDC_MINT,
+    inputLamports: latestQuote.amount,
+    quotedOutputBaseUnits: q.outAmount,
+    minimumOutputBaseUnits: q.otherAmountThreshold,
+    quoteReceivedAt: latestQuote.receivedAt
+  });
+  const input = (BigInt(latestReview.inputLamports) / 1000000000n).toString() + '.' +
+    String(BigInt(latestReview.inputLamports) % 1000000000n).padStart(9, '0').replace(/0+$/, '');
+  const output = (BigInt(q.outAmount) / 1000000n).toString() + '.' +
+    String(BigInt(q.outAmount) % 1000000n).padStart(6, '0');
+  const minimum = (BigInt(q.otherAmountThreshold) / 1000000n).toString() + '.' +
+    String(BigInt(q.otherAmountThreshold) % 1000000n).padStart(6, '0');
+  $('solanaSwapReview').textContent =
+    'REVIEW ONLY · Wallet ' + shortAddress(walletAddress) + ' · Spend ' + input +
+    ' SOL · Indicative receive ' + output + ' USDC · Minimum threshold ' + minimum +
+    ' USDC · Quote expires in 30 seconds. This is not an executable transaction.';
+  $('solanaConfirmReview').disabled = false;
+}
+function confirmSwapReview() {
+  if (!latestReview || latestReview.walletAddress !== walletAddress ||
+      Date.now() - latestReview.quoteReceivedAt > 30000) {
+    latestReview = null;
+    updateReviewControls();
+    $('solanaSwapReview').textContent = 'Review is no longer valid. Request a fresh quote and review again.';
+    return;
+  }
+  $('solanaSwapReview').textContent += ' · LOCAL TEST CONFIRMATION RECORDED. No blockchain transaction was created, signed, submitted, or sent.';
+  $('solanaConfirmReview').disabled = true;
+  latestReview = null;
+  updateReviewControls();
 }
 function toBaseUnits(value, decimals) {
   const text = String(value).trim();
@@ -92,6 +159,9 @@ async function getQuote() {
     return;
   }
   lastQuoteAt = now;
+  latestQuote = null;
+  latestReview = null;
+  updateReviewControls();
   $('solanaGetQuote').disabled = true;
   $('solanaQuoteStatus').textContent = 'Requesting live Jupiter route…';
   $('solanaQuoteResult').textContent = 'Fetching current SOL/USDC route. No transaction is being created.';
@@ -158,11 +228,16 @@ async function getQuote() {
       '<div style="margin-top:8px"><b>Route</b><div class="muted">' + routeText + '</div></div>' +
       '<div style="margin-top:8px"><b>Fee breakdown</b><div class="muted">' + feeLines.map(escapeHtml).join('<br>') + '</div></div>' +
       '<small>Quote only · no transaction requested · ' + new Date().toLocaleTimeString() + '</small>';
+    latestQuote = {amount, data, receivedAt: Date.now()};
+    updateReviewControls();
     $('solanaQuoteStatus').textContent = 'Live quote received · not an executable order';
   } catch (error) {
     $('solanaQuoteStatus').textContent = error?.name === 'AbortError'
       ? 'Quote timed out after 12 seconds. Try again.'
       : 'Quote unavailable: ' + (error?.message || 'unknown error');
+    latestQuote = null;
+    latestReview = null;
+    updateReviewControls();
     $('solanaQuoteResult').textContent = 'No funds were accessed. The sandbox remains available.';
   } finally {
     clearTimeout(timeout);
@@ -172,4 +247,6 @@ async function getQuote() {
 $('solanaWalletConnect').addEventListener('click', connectWallet);
 $('solanaWalletDisconnect').addEventListener('click', disconnectWallet);
 $('solanaGetQuote').addEventListener('click', getQuote);
+$('solanaReviewSwap').addEventListener('click', beginSwapReview);
+$('solanaConfirmReview').addEventListener('click', confirmSwapReview);
 renderWallet();
