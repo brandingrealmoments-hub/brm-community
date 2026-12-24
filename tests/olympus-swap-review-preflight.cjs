@@ -17,10 +17,14 @@ const { chromium } = require('playwright');
     await page.evaluate(() => {
       window.__signCalls = 0;
       window.__sendCalls = 0;
+      const listeners = {};
       window.solana = {
         isPhantom: true,
         connect: async () => ({publicKey:{toBase58:()=> '11111111111111111111111111111111'}}),
         disconnect: async () => {},
+        on: (name, callback) => { (listeners[name] ||= []).push(callback); },
+        off: (name, callback) => { listeners[name] = (listeners[name] || []).filter(fn => fn !== callback); },
+        emit: (name, value) => (listeners[name] || []).forEach(fn => fn(value)),
         signTransaction: async () => { window.__signCalls++; throw new Error('must never be called'); },
         sendTransaction: async () => { window.__sendCalls++; throw new Error('must never be called'); }
       };
@@ -44,6 +48,11 @@ const { chromium } = require('playwright');
     assert.match(review,/Indicative receive 5\.912136 USDC/);
     assert.match(review,/Minimum threshold 5\.890000 USDC/);
     assert.match(review,/REVIEW ONLY/);
+    await page.evaluate(() => window.solana.emit('accountChanged',{toBase58:()=> 'AbCdEfgh12345678'}));
+    assert.equal(await page.locator('#solanaConfirmReview').isDisabled(),true,'account change invalidates prior confirmation');
+    assert.match(await page.locator('#solanaSwapReview').innerText(),/account changed/);
+    await page.getByRole('button',{name:'Review swap intent'}).click();
+    assert.match(await page.locator('#solanaSwapReview').innerText(),/AbCd…5678/);
     await page.getByRole('button',{name:/Confirm review/}).click();
     const confirmed=await page.locator('#solanaSwapReview').innerText();
     assert.match(confirmed,/LOCAL TEST CONFIRMATION RECORDED/);
