@@ -101,7 +101,7 @@ async function disconnectWallet() {
       provider.removeListener('accountChanged', handleWalletAccountChanged);
       provider.removeListener('disconnect', handleWalletDisconnect);
     }
-    if (provider && typeof provider.disconnect === 'function') await provider.disconnect();
+    if (walletProvider && typeof walletProvider.disconnect === 'function') await walletProvider.disconnect();
   } catch {}
   walletProvider = null;
   walletAddress = null;
