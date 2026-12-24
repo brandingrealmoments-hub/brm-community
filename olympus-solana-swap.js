@@ -127,8 +127,8 @@ function beginSwapReview() {
     return;
   }
   const q = latestQuote.data;
-  if (!q || q.transaction != null || !/^\\d+$/.test(String(q.outAmount)) ||
-      !/^\\d+$/.test(String(q.otherAmountThreshold || ''))) {
+  if (!q || q.transaction != null || !/^\d+$/.test(String(q.outAmount)) ||
+      !/^\d+$/.test(String(q.otherAmountThreshold || ''))) {
     $('solanaSwapReview').textContent = 'Quote is missing required safe-review fields. No transaction has been prepared.';
     return;
   }
