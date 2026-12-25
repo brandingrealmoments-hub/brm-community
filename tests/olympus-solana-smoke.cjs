@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
               outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
               inAmount:'100000000', outAmount:'not-a-number', transaction:null
             };
-            return {data:{quote},error:null};
+            return {data:{schemaVersion:1,mode:'quote_only',quote},error:null};
           }
         }
       };
