@@ -190,7 +190,7 @@ Deno.serve(async (req: Request) => {
       timeTaken: typeof quote.timeTaken === "number" ? quote.timeTaken : null,
       transaction: null,
     };
-    return json(200, { quote: safeQuote, mode: "quote_only" }, headers);
+    return json(200, { schemaVersion: 1, quote: safeQuote, mode: "quote_only" }, headers);
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "AbortError";
     return json(503, {
