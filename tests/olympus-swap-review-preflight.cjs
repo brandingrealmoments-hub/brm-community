@@ -1,0 +1,70 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+(async () => {
+  const source = require('node:fs').readFileSync(path.resolve('olympus-solana-swap.js'), 'utf8');
+  assert.match(source, /Review swap intent/, 'review action must be visible');
+  assert.match(source, /Confirm review · test only/, 'confirmation must be explicitly test-only');
+  assert.match(source, /quoteReceivedAt/, 'review must be tied to quote timestamp');
+  assert.match(source, /Date\.now\(\) - latestQuote\.receivedAt > 30000/, 'review must reject stale quotes');
+  assert.doesNotMatch(source, /signTransaction|sendTransaction|VersionedTransaction|swap\/v2\/execute/, 'preflight must not contain transaction execution capabilities');
+
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<main><div class="layout"><div id="primary"></div></div></main>');
+    await page.evaluate(() => {
+      window.__signCalls = 0;
+      window.__sendCalls = 0;
+      const listeners = {};
+      window.solana = {
+        isPhantom: true,
+        connect: async () => ({publicKey:{toBase58:()=> '11111111111111111111111111111111'}}),
+        disconnect: async () => {},
+        on: (name, callback) => { (listeners[name] ||= []).push(callback); },
+        off: (name, callback) => { listeners[name] = (listeners[name] || []).filter(fn => fn !== callback); },
+        emit: (name, value) => (listeners[name] || []).forEach(fn => fn(value)),
+        signTransaction: async () => { window.__signCalls++; throw new Error('must never be called'); },
+        sendTransaction: async () => { window.__sendCalls++; throw new Error('must never be called'); }
+      };
+      window.olympusSession = {access_token:'test-token',user:{id:'test-user'}};
+      window.olympusSupabase = {functions:{invoke:async()=>({data:{quote:{
+        inAmount:'100000000',outAmount:'5912136',otherAmountThreshold:'5890000',
+        priceImpact:0.076,router:'JupiterZ',routePlan:[{swapInfo:{label:'JupiterZ'}}],
+        feeBps:4,platformFee:{feeBps:0,amount:'0'},feeMint:null,transaction:null
+      }},error:null})}};
+    });
+    await page.addScriptTag({path:path.resolve('olympus-solana-swap.js'),type:'module'});
+    assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'review starts disabled');
+    await page.getByRole('button',{name:/Get live SOL/}).click();
+    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote received'));
+    assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'wallet is required before review');
+    await page.getByRole('button',{name:'Connect wallet'}).click();
+    await page.waitForFunction(()=>!document.querySelector('#solanaReviewSwap')?.disabled);
+    await page.getByRole('button',{name:'Review swap intent'}).click();
+    const review=await page.locator('#solanaSwapReview').innerText();
+    assert.match(review,/Spend 0\.100000000 SOL/);
+    assert.match(review,/Indicative receive 5\.912136 USDC/);
+    assert.match(review,/Minimum threshold 5\.890000 USDC/);
+    assert.match(review,/REVIEW ONLY/);
+    await page.evaluate(() => window.solana.emit('accountChanged',{toBase58:()=> 'AbCdEfgh12345678'}));
+    assert.equal(await page.locator('#solanaConfirmReview').isDisabled(),true,'account change invalidates prior confirmation');
+    assert.match(await page.locator('#solanaSwapReview').innerText(),/account changed/);
+    await page.getByRole('button',{name:'Review swap intent'}).click();
+    assert.match(await page.locator('#solanaSwapReview').innerText(),/AbCd…5678/);
+    await page.getByRole('button',{name:/Confirm review/}).click();
+    const confirmed=await page.locator('#solanaSwapReview').innerText();
+    assert.match(confirmed,/LOCAL TEST CONFIRMATION RECORDED/);
+    assert.match(confirmed,/No blockchain transaction was created, signed, submitted, or sent/);
+    assert.equal(await page.evaluate(()=>window.__signCalls),0,'wallet signing must not be invoked');
+    assert.equal(await page.evaluate(()=>window.__sendCalls),0,'wallet submission must not be invoked');
+    assert.equal(await page.locator('#solanaConfirmReview').isDisabled(),true,'confirmation is one-shot');
+    console.log('PASS: quote-bound review, wallet-required preflight, minimum-output display, explicit local confirmation, and zero signing/submission calls.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
