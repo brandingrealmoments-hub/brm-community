@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
         priceImpact:0.076,router:'JupiterZ',routePlan:[{swapInfo:{label:'JupiterZ'}}],
         feeBps:4,platformFee:{feeBps:0,amount:'0'},feeMint:null,transaction:null
       };
-      window.olympusSupabase = {functions:{invoke:async()=>({data:{quote:window.__quoteData},error:null})}};
+      window.olympusSupabase = {functions:{invoke:async()=>({data:{schemaVersion:1,mode:'quote_only',quote:window.__quoteData},error:null})}};
     });
     await page.addScriptTag({path:path.resolve('olympus-solana-swap.js'),type:'module'});
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'review starts disabled');
