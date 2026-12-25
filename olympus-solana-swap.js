@@ -31,6 +31,8 @@ let walletAddress = null;
 let lastQuoteAt = 0;
 let latestQuote = null;
 let latestReview = null;
+let activeQuoteController = null;
+let quoteRequestSequence = 0;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const shortAddress = value => value ? value.slice(0,4) + '…' + value.slice(-4) : '';
@@ -184,10 +186,13 @@ async function getQuote() {
     amount = toBaseUnits($('solanaQuoteAmount').value, 9);
     if (BigInt(amount) < 1000000n || BigInt(amount) > 100000000000n) throw new Error('Quote size must be between 0.001 and 100 SOL.');
   } catch (error) {
+    if (requestId !== quoteRequestSequence) return;
     $('solanaQuoteStatus').textContent = error.message;
     return;
   }
   lastQuoteAt = now;
+  activeQuoteController?.abort();
+  const requestId = ++quoteRequestSequence;
   latestQuote = null;
   latestReview = null;
   updateReviewControls();
@@ -195,6 +200,7 @@ async function getQuote() {
   $('solanaQuoteStatus').textContent = 'Requesting live Jupiter route…';
   $('solanaQuoteResult').textContent = 'Fetching current SOL/USDC route. No transaction is being created.';
   const controller = new AbortController();
+  activeQuoteController = controller;
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const session = window.olympusSession;
@@ -206,6 +212,7 @@ async function getQuote() {
       body: {amount},
       signal: controller.signal
     });
+    if (requestId !== quoteRequestSequence) return;
     if (quoteError) throw new Error(quoteError.message || 'The authenticated quote service is unavailable.');
     if (!quote || typeof quote !== 'object' || Array.isArray(quote) || quote.schemaVersion !== 1 || quote.mode !== 'quote_only') {
       throw new Error('Olympus quote service returned an unsupported response schema.');
@@ -282,9 +289,17 @@ async function getQuote() {
     $('solanaQuoteResult').textContent = 'No funds were accessed. The sandbox remains available.';
   } finally {
     clearTimeout(timeout);
-    $('solanaGetQuote').disabled = false;
+    if (requestId === quoteRequestSequence) {
+      activeQuoteController = null;
+      $('solanaGetQuote').disabled = false;
+    }
   }
 }
+window.addEventListener('pagehide', () => {
+  quoteRequestSequence++;
+  activeQuoteController?.abort();
+  activeQuoteController = null;
+});
 $('solanaWalletConnect').addEventListener('click', connectWallet);
 $('solanaWalletDisconnect').addEventListener('click', disconnectWallet);
 $('solanaGetQuote').addEventListener('click', getQuote);
