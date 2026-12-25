@@ -15,8 +15,8 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 4 | Require a positive minimum-output threshold not greater than quoted output | IMPLEMENTED — awaiting CI |
 | 5 | Add browser regressions for wrong mint pair and inconsistent minimum output | IMPLEMENTED — awaiting CI |
 | 6 | Confirm all checks pass on this milestone branch | PENDING |
-| 7 | Review quote Edge Function response contract and server-side validation | NOT STARTED |
-| 8 | Add quote response schema/version validation and reject unknown shapes | NOT STARTED |
+| 7 | Review quote Edge Function response contract and server-side validation | IMPLEMENTED — server validates provider mint pair, exact input, output amount, and minimum-output threshold; CI pending |
+| 8 | Add quote response schema/version validation and reject unknown shapes | IMPLEMENTED — schemaVersion 1 and quote_only mode required; CI pending |
 | 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
 | 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
 | 11 | Add request cancellation and out-of-order response tests | NOT STARTED |
