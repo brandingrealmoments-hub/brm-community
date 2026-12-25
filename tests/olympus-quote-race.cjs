@@ -1,3 +1,4 @@
+// Regression: a late response must never replace a newer quote.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
