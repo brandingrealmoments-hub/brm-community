@@ -207,7 +207,10 @@ async function getQuote() {
       signal: controller.signal
     });
     if (quoteError) throw new Error(quoteError.message || 'The authenticated quote service is unavailable.');
-    const data = quote?.quote;
+    if (!quote || typeof quote !== 'object' || Array.isArray(quote) || quote.schemaVersion !== 1 || quote.mode !== 'quote_only') {
+      throw new Error('Olympus quote service returned an unsupported response schema.');
+    }
+    const data = quote.quote;
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Olympus quote service returned an invalid response.');
     if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
     if (data.inputMint !== SOL_MINT || data.outputMint !== USDC_MINT) {
