@@ -186,7 +186,6 @@ async function getQuote() {
     amount = toBaseUnits($('solanaQuoteAmount').value, 9);
     if (BigInt(amount) < 1000000n || BigInt(amount) > 100000000000n) throw new Error('Quote size must be between 0.001 and 100 SOL.');
   } catch (error) {
-    if (requestId !== quoteRequestSequence) return;
     $('solanaQuoteStatus').textContent = error.message;
     return;
   }
