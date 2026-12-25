@@ -213,13 +213,13 @@ async function getQuote() {
     if (data.inputMint !== SOL_MINT || data.outputMint !== USDC_MINT) {
       throw new Error('Jupiter quote mint pair did not match the approved SOL/USDC market.');
     }
-    if (typeof data.inAmount !== 'string' || !/^\\d+$/.test(data.inAmount) || data.inAmount !== amount) {
+    if (typeof data.inAmount !== 'string' || !/^\d+$/.test(data.inAmount) || data.inAmount !== amount) {
       throw new Error('Jupiter quote input did not exactly match the requested SOL amount.');
     }
-    if (typeof data.outAmount !== 'string' || !/^\\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
+    if (typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
       throw new Error(data.errorMessage || 'Jupiter did not return a valid positive output amount.');
     }
-    if (typeof data.otherAmountThreshold !== 'string' || !/^\\d+$/.test(data.otherAmountThreshold) ||
+    if (typeof data.otherAmountThreshold !== 'string' || !/^\d+$/.test(data.otherAmountThreshold) ||
         BigInt(data.otherAmountThreshold) <= 0n || BigInt(data.otherAmountThreshold) > BigInt(data.outAmount)) {
       throw new Error('Jupiter quote minimum-output threshold is missing or inconsistent. The quote was rejected.');
     }
