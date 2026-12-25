@@ -19,7 +19,7 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 8 | Add quote response schema/version validation and reject unknown shapes | IMPLEMENTED — schemaVersion 1 and quote_only mode required; CI pending |
 | 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
 | 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
-| 11 | Add request cancellation and out-of-order response tests | NOT STARTED |
+| 11 | Add request cancellation and out-of-order response tests | IMPLEMENTED — superseded requests are aborted and late responses ignored; CI pending |
 | 12 | Add explicit quote expiry countdown and refresh behavior | NOT STARTED |
 | 13 | Validate price-impact bounds and malformed numeric fields | NOT STARTED |
 | 14 | Validate route-plan structure without rendering untrusted HTML | PARTIAL |
