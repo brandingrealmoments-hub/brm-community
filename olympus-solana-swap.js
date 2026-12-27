@@ -15,6 +15,7 @@ section.innerHTML = `
     <div class="controls"><button id="solanaWalletConnect">Connect wallet</button><button id="solanaWalletDisconnect" class="ghost" disabled>Disconnect</button></div>
   </div>
   <div class="field"><label for="solanaQuoteAmount">QUOTE AMOUNT · SOL</label><input id="solanaQuoteAmount" type="number" min="0.001" max="100" step="0.001" value="0.1"></div>
+  <div class="field"><label for="solanaSlippageCeiling">MAXIMUM SLIPPAGE · REVIEW LIMIT</label><select id="solanaSlippageCeiling"><option value="25">0.25%</option><option value="50">0.50%</option><option value="100" selected>1.00% · default</option><option value="200">2.00%</option><option value="300">3.00% · hard maximum</option></select></div>
   <div class="controls"><button id="solanaGetQuote">Get live SOL → USDC quote</button><span id="solanaQuoteStatus" class="muted" aria-live="polite" style="align-self:center;font-size:11px">No quote requested.</span></div>
   <div id="solanaQuoteResult" class="notice" aria-live="polite">Jupiter Swap API v2 · quote-only request · no wallet or transaction required.</div>
   <div class="controls"><button id="solanaReviewSwap" disabled>Review swap intent</button></div>
@@ -142,6 +143,18 @@ function updateReviewControls() {
   $('solanaReviewSwap').disabled = !walletAddress || !fresh;
   $('solanaConfirmReview').disabled = !latestReview || latestReview.walletAddress !== walletAddress;
 }
+function selectedSlippageCeilingBps() {
+  const value = Number($('solanaSlippageCeiling')?.value);
+  return Number.isInteger(value) && value >= 25 && value <= 300 ? value : 100;
+}
+function quoteWithinSlippageCeiling(data) {
+  if (!data || typeof data.outAmount !== 'string' || !/^\\d+$/.test(data.outAmount) ||
+      typeof data.otherAmountThreshold !== 'string' || !/^\\d+$/.test(data.otherAmountThreshold)) return false;
+  const output = BigInt(data.outAmount);
+  const minimum = BigInt(data.otherAmountThreshold);
+  const ceiling = BigInt(selectedSlippageCeilingBps());
+  return output > 0n && minimum > 0n && minimum * 10000n >= output * (10000n - ceiling);
+}
 function beginSwapReview() {
   if (!walletAddress) {
     $('solanaSwapReview').textContent = 'Connect your wallet first. No transaction has been prepared.';
@@ -155,6 +168,12 @@ function beginSwapReview() {
     return;
   }
   const q = latestQuote.data;
+  if (!quoteWithinSlippageCeiling(q)) {
+    latestReview = null;
+    updateReviewControls();
+    $('solanaSwapReview').textContent = 'Quote exceeds the selected slippage ceiling. Choose a wider limit or request a new quote. No transaction has been prepared.';
+    return;
+  }
   if (!q || q.transaction != null || !/^\d+$/.test(String(q.outAmount)) ||
       !/^\d+$/.test(String(q.otherAmountThreshold || ''))) {
     $('solanaSwapReview').textContent = 'Quote is missing required safe-review fields. No transaction has been prepared.';
@@ -164,6 +183,9 @@ function beginSwapReview() {
     schemaVersion: 1,
     mode: 'quote_review_only',
     walletAddress,
+    destinationAddress: walletAddress,
+    feePayerAddress: walletAddress,
+    maximumSlippageBps: selectedSlippageCeilingBps(),
     inputMint: SOL_MINT,
     outputMint: USDC_MINT,
     inputLamports: latestQuote.amount,
@@ -186,6 +208,8 @@ function beginSwapReview() {
 }
 function confirmSwapReview() {
   if (!latestReview || latestReview.walletAddress !== walletAddress ||
+      latestReview.destinationAddress !== walletAddress || latestReview.feePayerAddress !== walletAddress ||
+      latestReview.maximumSlippageBps !== selectedSlippageCeilingBps() ||
       Date.now() - latestReview.quoteReceivedAt > 30000) {
     latestReview = null;
     updateReviewControls();
@@ -282,6 +306,9 @@ async function getQuote() {
     }
     if (data.feeMint != null && (typeof data.feeMint !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.feeMint))) {
       throw new Error('Jupiter quote fee mint metadata is malformed.');
+    }
+    if (!quoteWithinSlippageCeiling(data)) {
+      throw new Error('Jupiter quote minimum output exceeds the selected slippage ceiling. Increase the limit only if you accept the additional price risk, or request a new quote.');
     }
     const outputUnits = BigInt(data.outAmount);
     const outputWhole = outputUnits / 1000000n;
