@@ -55,7 +55,13 @@ function validateDecodedSwapCandidate(candidate, policy) {
         !Array.isArray(item.allowedKinds) || item.allowedKinds.length === 0) return fail('allowlist_incomplete');
     allowedPrograms.set(item.programId, new Set(item.allowedKinds));
   }
-  const allowedAccounts = new Set(policy.accounts);
+  const allowedAccounts = new Map();
+  for (const item of policy.accounts) {
+    if (!item || typeof item.address !== 'string' || !item.address || allowedAccounts.has(item.address) ||
+        !Array.isArray(item.allowedRoles) || item.allowedRoles.length === 0 ||
+        typeof item.isSigner !== 'boolean' || typeof item.isWritable !== 'boolean') return fail('allowlist_incomplete');
+    allowedAccounts.set(item.address, item);
+  }
   const seenKinds = [];
   for (const instruction of candidate.instructions) {
     if (!instruction || typeof instruction !== 'object' || Array.isArray(instruction)) return fail('malformed_instruction');
@@ -65,13 +71,21 @@ function validateDecodedSwapCandidate(candidate, policy) {
       return fail('unapproved_instruction_kind');
     }
     if (!Array.isArray(instruction.accounts) || instruction.accounts.length === 0) return fail('instruction_accounts_missing');
+    let feePayerAccountCount = 0;
     for (const account of instruction.accounts) {
       if (!account || typeof account.address !== 'string' || !allowedAccounts.has(account.address)) return fail('unapproved_account');
+      const approvedAccount = allowedAccounts.get(account.address);
       if (typeof account.isSigner !== 'boolean' || typeof account.isWritable !== 'boolean' ||
           typeof account.role !== 'string' || !account.role || account.role === 'unknown') return fail('unknown_account_role_or_flags');
       if (account.isSigner && account.address !== candidate.walletAddress) return fail('unexpected_instruction_signer');
-      if (account.role === 'fee_payer' && (account.address !== candidate.walletAddress || !account.isSigner || !account.isWritable)) return fail('fee_payer_instruction_mismatch');
+      if (!approvedAccount.allowedRoles.includes(account.role) || account.isSigner !== approvedAccount.isSigner ||
+          account.isWritable !== approvedAccount.isWritable) return fail('unapproved_account_role_or_flags');
+      if (account.role === 'fee_payer') {
+        feePayerAccountCount++;
+        if (account.address !== candidate.walletAddress || !account.isSigner || !account.isWritable) return fail('fee_payer_instruction_mismatch');
+      }
     }
+    if (feePayerAccountCount !== 1) return fail('fee_payer_account_count_mismatch');
     if (instruction.kind.toLowerCase().includes('fee') || instruction.kind.toLowerCase().includes('tip')) {
       return fail('fee_or_tip_instruction_forbidden');
     }
