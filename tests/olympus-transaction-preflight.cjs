@@ -9,7 +9,7 @@ const inputMint = 'So11111111111111111111111111111111111111112';
 const outputMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const attacker = 'AttackerWallet111111111111111111111111111';
 const policy = {
-  cluster:'mainnet-beta',inputMint, outputMint,inputAmount:'100000000',
+  cluster:'mainnet-beta',walletAddress:wallet,destinationAddress:wallet,inputMint,outputMint,inputAmount:'100000000',outputAmount:'2000000',minimumOutput:'1990000',maximumSlippageBps:100,quoteExpiresAt:2000,
   programs: [{programId:swapProgram,allowedKinds:['swap']}],
   accounts: [wallet,source,destination,attacker]
 };
@@ -34,21 +34,26 @@ function validCandidate() {
 assert.equal(validateDecodedSwapCandidate(validCandidate(),policy).ok,true);
 for (const [name,mutate,expected] of [
   ['wrong cluster',x=>x.cluster='devnet', 'unsupported_cluster'],
+  ['wrong review wallet',x=>x.walletAddress='AttackerWallet', 'wallet_review_mismatch'],
   ['wrong fee payer',x=>x.feePayer='AttackerWallet', 'fee_payer_mismatch'],
   ['extra signer',x=>x.requiredSigners.push('AttackerWallet'), 'unexpected_required_signers'],
   ['wrong destination',x=>x.destinationAddress='AttackerWallet', 'destination_mismatch'],
   ['wrong input mint',x=>x.inputMint='BadMint', 'mint_pair_mismatch'],
   ['wrong output mint',x=>x.outputMint='BadMint', 'mint_pair_mismatch'],
   ['altered input amount',x=>x.inputAmount='100000001', 'input_amount_mismatch'],
-  ['zero output',x=>x.outputAmount='0', 'invalid_output_amount'],
-  ['minimum output above output',x=>x.minimumOutput='2000001', 'invalid_minimum_output'],
-  ['slippage beyond ceiling',x=>x.minimumOutput='1900000', 'slippage_ceiling_exceeded'],
+  ['zero output',x=>x.outputAmount='0', 'output_amount_review_mismatch'],
+  ['altered quoted output',x=>x.outputAmount='2000001', 'output_amount_review_mismatch'],
+  ['minimum output above output',x=>x.minimumOutput='2000001', 'minimum_output_review_mismatch'],
+  ['altered review minimum',x=>x.minimumOutput='1980000', 'minimum_output_review_mismatch'],
+  ['slippage beyond ceiling',x=>x.minimumOutput='1900000', 'minimum_output_review_mismatch'],
+  ['changed slippage selection',x=>x.maximumSlippageBps=200, 'invalid_slippage_ceiling'],
   ['unknown program',x=>x.instructions[0].programId='UnreviewedProgram', 'unapproved_program'],
   ['token approval',x=>x.instructions[0].kind='approveChecked', 'unapproved_instruction_kind'],
   ['arbitrary token transfer',x=>x.instructions[0].kind='transferChecked', 'unapproved_instruction_kind'],
   ['unapproved account',x=>x.instructions[0].accounts[1].address='AttackerAccount', 'unapproved_account'],
   ['unknown account role',x=>x.instructions[0].accounts[1].role='unknown', 'unknown_account_role_or_flags'],
   ['missing expiry',x=>x.quoteExpiresAt=undefined, 'quote_expired'],
+  ['altered quote expiry',x=>x.quoteExpiresAt=3000, 'quote_expired'],
   ['unexpected signer in instruction',x=>x.instructions[0].accounts.push({address:attacker,role:'extra_signer',isSigner:true,isWritable:false}), 'unexpected_instruction_signer'],
   ['unresolved lookup table',x=>x.lookupTables=[{address:'LookupTable',resolved:false}], 'unresolved_lookup_table'],
   ['unexplained lamport debit',x=>x.unexplainedLamportDebit=true, 'unexplained_debit'],
