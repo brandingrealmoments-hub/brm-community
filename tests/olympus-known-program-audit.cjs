@@ -15,6 +15,6 @@ r=decodeKnownProgramInstruction({programId:TOKEN_2022_PROGRAM_ID,dataBase64:b64(
 assert.equal(r.ok,true);assert.equal(r.kind,'transferChecked');assert.equal(r.decimals,6);
 assert.equal(decodeKnownProgramInstruction({programId:SYSTEM_PROGRAM_ID,dataBase64:b64(Buffer.from([2,0,0])),accounts:[]}).reason,'truncated_system_instruction');
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(Buffer.from([3,0])),accounts:[]}).reason,'malformed_token_instruction_data');
-assert.equal(decodeKnownProgramInstruction({programId:PublicKey.default.toBase58(),dataBase64:'',accounts:[]}).reason,'program_semantics_not_registered');
+assert.equal(decodeKnownProgramInstruction({programId:'BPFLoaderUpgradeab1e11111111111111111111111',dataBase64:'',accounts:[]}).reason,'program_semantics_not_registered');
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(Buffer.from([255])),accounts:[]}).reason,'unknown_or_unhandled_token_instruction_variant');
 console.log('Known-program audit fixtures passed; unknown swap programs remain unapproved.');
