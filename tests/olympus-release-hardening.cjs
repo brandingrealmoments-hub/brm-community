@@ -67,7 +67,7 @@ const checks = [
   ['Jupiter quote path does not execute transactions', !swap.includes('/swap/v2/execute')],
   ['Jupiter quote module does not sign transactions', !swap.includes('signTransaction')],
   ['unexpected transaction payloads are rejected', swap.includes('data.transaction != null')],
-  ['quote input amount is checked against request', swap.includes('String(data.inAmount) !== amount')],
+  ['quote input amount is checked against request', swap.includes("typeof data.inAmount !== 'string'") && swap.includes('data.inAmount !== amount')],
   ['quote output must be a positive integer string', swap.includes("!/^\\d+$/.test(data.outAmount)")],
   ['quote output is parsed with BigInt precision', swap.includes('BigInt(data.outAmount)')],
   ['Sagi remains unminted draft', profile.launch_status === 'draft_not_minted' && profile.mint_address === null],

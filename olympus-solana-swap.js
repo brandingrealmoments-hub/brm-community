@@ -31,6 +31,8 @@ let walletAddress = null;
 let lastQuoteAt = 0;
 let latestQuote = null;
 let latestReview = null;
+let activeQuoteController = null;
+let quoteRequestSequence = 0;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const shortAddress = value => value ? value.slice(0,4) + '…' + value.slice(-4) : '';
@@ -188,6 +190,8 @@ async function getQuote() {
     return;
   }
   lastQuoteAt = now;
+  activeQuoteController?.abort();
+  const requestId = ++quoteRequestSequence;
   latestQuote = null;
   latestReview = null;
   updateReviewControls();
@@ -195,6 +199,7 @@ async function getQuote() {
   $('solanaQuoteStatus').textContent = 'Requesting live Jupiter route…';
   $('solanaQuoteResult').textContent = 'Fetching current SOL/USDC route. No transaction is being created.';
   const controller = new AbortController();
+  activeQuoteController = controller;
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const session = window.olympusSession;
@@ -206,13 +211,26 @@ async function getQuote() {
       body: {amount},
       signal: controller.signal
     });
+    if (requestId !== quoteRequestSequence) return;
     if (quoteError) throw new Error(quoteError.message || 'The authenticated quote service is unavailable.');
-    const data = quote?.quote;
+    if (!quote || typeof quote !== 'object' || Array.isArray(quote) || quote.schemaVersion !== 1 || quote.mode !== 'quote_only') {
+      throw new Error('Olympus quote service returned an unsupported response schema.');
+    }
+    const data = quote.quote;
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Olympus quote service returned an invalid response.');
     if (data.transaction != null) throw new Error('A transaction payload was unexpectedly returned. It was rejected; no signing or submission is available.');
-    if (data.inAmount != null && String(data.inAmount) !== amount) throw new Error('Jupiter quote input did not match the requested amount.');
+    if (data.inputMint !== SOL_MINT || data.outputMint !== USDC_MINT) {
+      throw new Error('Jupiter quote mint pair did not match the approved SOL/USDC market.');
+    }
+    if (typeof data.inAmount !== 'string' || !/^\d+$/.test(data.inAmount) || data.inAmount !== amount) {
+      throw new Error('Jupiter quote input did not exactly match the requested SOL amount.');
+    }
     if (typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) || BigInt(data.outAmount) <= 0n) {
       throw new Error(data.errorMessage || 'Jupiter did not return a valid positive output amount.');
+    }
+    if (typeof data.otherAmountThreshold !== 'string' || !/^\d+$/.test(data.otherAmountThreshold) ||
+        BigInt(data.otherAmountThreshold) <= 0n || BigInt(data.otherAmountThreshold) > BigInt(data.outAmount)) {
+      throw new Error('Jupiter quote minimum-output threshold is missing or inconsistent. The quote was rejected.');
     }
     const outputUnits = BigInt(data.outAmount);
     const outputWhole = outputUnits / 1000000n;
@@ -270,9 +288,17 @@ async function getQuote() {
     $('solanaQuoteResult').textContent = 'No funds were accessed. The sandbox remains available.';
   } finally {
     clearTimeout(timeout);
-    $('solanaGetQuote').disabled = false;
+    if (requestId === quoteRequestSequence) {
+      activeQuoteController = null;
+      $('solanaGetQuote').disabled = false;
+    }
   }
 }
+window.addEventListener('pagehide', () => {
+  quoteRequestSequence++;
+  activeQuoteController?.abort();
+  activeQuoteController = null;
+});
 $('solanaWalletConnect').addEventListener('click', connectWallet);
 $('solanaWalletDisconnect').addEventListener('click', disconnectWallet);
 $('solanaGetQuote').addEventListener('click', getQuote);

@@ -29,11 +29,14 @@ const { chromium } = require('playwright');
         sendTransaction: async () => { window.__sendCalls++; throw new Error('must never be called'); }
       };
       window.olympusSession = {access_token:'test-token',user:{id:'test-user'}};
-      window.olympusSupabase = {functions:{invoke:async()=>({data:{quote:{
+      window.__quoteData = {
+        inputMint:'So11111111111111111111111111111111111111112',
+        outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
         inAmount:'100000000',outAmount:'5912136',otherAmountThreshold:'5890000',
         priceImpact:0.076,router:'JupiterZ',routePlan:[{swapInfo:{label:'JupiterZ'}}],
         feeBps:4,platformFee:{feeBps:0,amount:'0'},feeMint:null,transaction:null
-      }},error:null})}};
+      };
+      window.olympusSupabase = {functions:{invoke:async()=>({data:{schemaVersion:1,mode:'quote_only',quote:window.__quoteData},error:null})}};
     });
     await page.addScriptTag({path:path.resolve('olympus-solana-swap.js'),type:'module'});
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'review starts disabled');
@@ -60,7 +63,25 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(()=>window.__signCalls),0,'wallet signing must not be invoked');
     assert.equal(await page.evaluate(()=>window.__sendCalls),0,'wallet submission must not be invoked');
     assert.equal(await page.locator('#solanaConfirmReview').isDisabled(),true,'confirmation is one-shot');
-    console.log('PASS: quote-bound review, wallet-required preflight, minimum-output display, explicit local confirmation, and zero signing/submission calls.');
+
+    // A mismatched mint pair must fail closed and never enable review.
+    await page.waitForTimeout(2300);
+    await page.evaluate(() => { window.__quoteData.inputMint = 'BadMint'; });
+    await page.getByRole('button',{name:/Get live SOL/}).click();
+    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('mint pair'));
+    assert.equal(await page.locator('#solanaReviewSwap').isDisabled(),true,'mismatched mint pair cannot be reviewed');
+
+    // A minimum output above the quoted output is internally inconsistent.
+    await page.waitForTimeout(2300);
+    await page.evaluate(() => {
+      window.__quoteData.inputMint = 'So11111111111111111111111111111111111111112';
+      window.__quoteData.otherAmountThreshold = '99999999';
+    });
+    await page.getByRole('button',{name:/Get live SOL/}).click();
+    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('minimum-output threshold'));
+    assert.equal(await page.locator('#solanaReviewSwap').isDisabled(),true,'inconsistent minimum output cannot be reviewed');
+
+    console.log('PASS: quote-bound review, wallet-required preflight, exact mint/amount checks, consistent minimum output, explicit local confirmation, and zero signing/submission calls.');
   } finally {
     await browser.close();
   }

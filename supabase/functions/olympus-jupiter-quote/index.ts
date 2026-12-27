@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+// Version 1 response is quote-only and validates provider fields before returning them.
 const SOL_MINT = "So11111111111111111111111111111111111111112";
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const MAX_SOL_LAMPORTS = 100_000_000_000n;
@@ -145,11 +146,20 @@ Deno.serve(async (req: Request) => {
     if (quote.transaction != null) {
       return json(502, { error: "Unexpected transaction payload rejected. No transaction was returned to the browser." }, headers);
     }
-    if (quote.inAmount != null && String(quote.inAmount) !== amount) {
-      return json(502, { error: "Jupiter quote amount did not match the request." }, headers);
+    if (quote.inputMint !== SOL_MINT || quote.outputMint !== USDC_MINT) {
+      return json(502, { error: "Jupiter quote mint pair did not match the approved SOL/USDC market." }, headers);
+    }
+    if (typeof quote.inAmount !== "string" || quote.inAmount !== amount) {
+      return json(502, { error: "Jupiter quote amount did not exactly match the request." }, headers);
     }
     if (typeof quote.outAmount !== "string" || !/^\d+$/.test(quote.outAmount) || BigInt(quote.outAmount) <= 0n) {
       return json(502, { error: "Jupiter did not return a valid positive output amount." }, headers);
+    }
+    if (typeof quote.otherAmountThreshold !== "string" ||
+        !/^\d+$/.test(quote.otherAmountThreshold) ||
+        BigInt(quote.otherAmountThreshold) <= 0n ||
+        BigInt(quote.otherAmountThreshold) > BigInt(quote.outAmount)) {
+      return json(502, { error: "Jupiter quote minimum-output threshold is missing or inconsistent." }, headers);
     }
 
     const routePlan = Array.isArray(quote.routePlan)
@@ -162,12 +172,11 @@ Deno.serve(async (req: Request) => {
       ? quote.platformFee as Record<string, unknown>
       : null;
     const safeQuote = {
-      inputMint: SOL_MINT,
-      outputMint: USDC_MINT,
-      inAmount: amount,
+      inputMint: quote.inputMint,
+      outputMint: quote.outputMint,
+      inAmount: quote.inAmount,
       outAmount: quote.outAmount,
-      otherAmountThreshold: typeof quote.otherAmountThreshold === "string" && /^\d+$/.test(quote.otherAmountThreshold)
-        ? quote.otherAmountThreshold : null,
+      otherAmountThreshold: quote.otherAmountThreshold,
       priceImpact: typeof quote.priceImpact === "number" || typeof quote.priceImpact === "string" ? quote.priceImpact : null,
       priceImpactPct: typeof quote.priceImpactPct === "number" || typeof quote.priceImpactPct === "string" ? quote.priceImpactPct : null,
       routePlan,
@@ -182,7 +191,7 @@ Deno.serve(async (req: Request) => {
       timeTaken: typeof quote.timeTaken === "number" ? quote.timeTaken : null,
       transaction: null,
     };
-    return json(200, { quote: safeQuote, mode: "quote_only" }, headers);
+    return json(200, { schemaVersion: 1, quote: safeQuote, mode: "quote_only" }, headers);
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "AbortError";
     return json(503, {

@@ -32,15 +32,21 @@ const { chromium } = require('playwright');
             window.__invokes.push({name, amount: options.body.amount});
             const n = window.__invokes.length;
             const quote = n === 1 ? {
+              inputMint:'So11111111111111111111111111111111111111112',
+              outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
               inAmount:'100000000', outAmount:'5912136', otherAmountThreshold:'5890000',
               priceImpact:0.076, router:'JupiterZ', routePlan:[{swapInfo:{label:'JupiterZ'}}],
               feeBps:4, platformFee:{feeBps:0,amount:'0'}, feeMint:null, transaction:null
             } : n === 2 ? {
+              inputMint:'So11111111111111111111111111111111111111112',
+              outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
               inAmount:'100000000', outAmount:'5912136', transaction:'unexpected-unsigned-transaction'
             } : {
+              inputMint:'So11111111111111111111111111111111111111112',
+              outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
               inAmount:'100000000', outAmount:'not-a-number', transaction:null
             };
-            return {data:{quote},error:null};
+            return {data:{schemaVersion:1,mode:'quote_only',quote},error:null};
           }
         }
       };
