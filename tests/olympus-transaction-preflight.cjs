@@ -11,7 +11,11 @@ const attacker = 'AttackerWallet111111111111111111111111111';
 const policy = {
   cluster:'mainnet-beta',walletAddress:wallet,destinationAddress:wallet,inputMint,outputMint,inputAmount:'100000000',outputAmount:'2000000',minimumOutput:'1990000',maximumSlippageBps:100,quoteExpiresAt:2000,
   programs: [{programId:swapProgram,allowedKinds:['swap']}],
-  accounts: [wallet,source,destination,attacker]
+  accounts: [
+    {address:wallet,allowedRoles:['fee_payer'],isSigner:true,isWritable:true},
+    {address:source,allowedRoles:['source_token_account'],isSigner:false,isWritable:true},
+    {address:destination,allowedRoles:['destination_token_account'],isSigner:false,isWritable:true}
+  ]
 };
 
 function validCandidate() {
@@ -52,9 +56,12 @@ for (const [name,mutate,expected] of [
   ['arbitrary token transfer',x=>x.instructions[0].kind='transferChecked', 'unapproved_instruction_kind'],
   ['unapproved account',x=>x.instructions[0].accounts[1].address='AttackerAccount', 'unapproved_account'],
   ['unknown account role',x=>x.instructions[0].accounts[1].role='unknown', 'unknown_account_role_or_flags'],
+  ['spoofed account role',x=>x.instructions[0].accounts[1].role='fee_payer', 'unapproved_account_role_or_flags'],
+  ['writable flag escalation',x=>x.instructions[0].accounts[1].isWritable=false, 'unapproved_account_role_or_flags'],
+  ['missing fee payer account',x=>x.instructions[0].accounts.shift(), 'fee_payer_account_count_mismatch'],
   ['missing expiry',x=>x.quoteExpiresAt=undefined, 'quote_expired'],
   ['altered quote expiry',x=>x.quoteExpiresAt=3000, 'quote_expired'],
-  ['unexpected signer in instruction',x=>x.instructions[0].accounts.push({address:attacker,role:'extra_signer',isSigner:true,isWritable:false}), 'unexpected_instruction_signer'],
+  ['unexpected signer in instruction',x=>x.instructions[0].accounts[1].isSigner=true, 'unexpected_instruction_signer'],
   ['unresolved lookup table',x=>x.lookupTables=[{address:'LookupTable',resolved:false}], 'unresolved_lookup_table'],
   ['unexplained lamport debit',x=>x.unexplainedLamportDebit=true, 'unexplained_debit'],
   ['authority change',x=>x.hasAuthorityChange=true, 'approval_or_authority_change'],
