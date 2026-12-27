@@ -40,6 +40,7 @@ async function exerciseProvider(browser, label, installProvider) {
     assert.match(await page.locator('#solanaSwapReview').innerText(),/account changed/i);
     await page.getByRole('button',{name:'Disconnect'}).click();
     await page.waitForFunction(()=>document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet not connected'));
+    assert.match(await page.locator('#solanaSwapReview').innerText(),/previous review was invalidated/i,label+' clears stale review after disconnect');
     assert.equal(await page.evaluate(()=>window.__providerCalls.disconnect),1,label+' disconnects once');
     assert.equal(await page.evaluate(()=>window.__providerCalls.sign),0,label+' never signs');
     assert.equal(await page.evaluate(()=>window.__providerCalls.send),0,label+' never submits');
