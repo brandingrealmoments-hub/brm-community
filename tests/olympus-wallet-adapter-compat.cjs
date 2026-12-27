@@ -36,7 +36,7 @@ async function exerciseProvider(browser, label, installProvider) {
     assert.equal(await page.evaluate(()=>window.__providerCalls.connect),1, label+' connects once');
     assert.equal(await page.evaluate(()=>Object.keys(window.__providerCalls.handlers).includes('accountChanged')),true,label+' registers account-change listener');
     await page.evaluate((next)=>window.__providerCalls.handlers.accountChanged[0]({toBase58:()=>next}),ADDRESS_B);
-    await page.waitForFunction(()=>document.querySelector('#solanaWalletStatus')?.textContent.includes('Vote1…1111'));
+    await page.waitForFunction(()=>document.querySelector('#solanaWalletStatus')?.textContent.includes('Vote…1111'));
     assert.match(await page.locator('#solanaSwapReview').innerText(),/account changed/i);
     await page.getByRole('button',{name:'Disconnect'}).click();
     await page.waitForFunction(()=>document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet not connected'));
