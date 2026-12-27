@@ -32,6 +32,7 @@ const { chromium } = require('playwright');
         signTransaction: async () => { window.__signCalls++; throw new Error('must never be called'); },
         sendTransaction: async () => { window.__sendCalls++; throw new Error('must never be called'); }
       };
+      window.fetch = async () => ({ok:true,json:async()=>({jsonrpc:'2.0',id:1,result:{context:{slot:123},value:2500000000}})});
       window.olympusSession = {access_token:'test-token',user:{id:'test-user'}};
       window.__quoteData = {
         inputMint:'So11111111111111111111111111111111111111112',
@@ -49,6 +50,9 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'wallet is required before review');
     await page.getByRole('button',{name:'Connect wallet'}).click();
     await page.waitForFunction(()=>!document.querySelector('#solanaReviewSwap')?.disabled);
+    await page.waitForFunction(()=>document.querySelector('#solanaWalletBalance')?.textContent.includes('2.500000000 SOL'));
+    assert.match(await page.locator('#solanaWalletBalance').innerText(),/Read-only wallet balance/);
+    assert.match(await page.locator('body').innerText(),/Network fee estimate unavailable in quote-only mode/);
     await page.locator('#solanaSlippageCeiling').selectOption('25');
     await page.waitForTimeout(2300);
     await page.getByRole('button',{name:/Get live SOL/}).click();
