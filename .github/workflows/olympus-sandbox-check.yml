@@ -50,7 +50,7 @@ jobs:
           node-version: "22"
       - name: Install headless browser test dependencies
         run: |
-          npm install --no-save playwright pg
+          npm install --no-save playwright pg @solana/web3.js@1.98.4
           npx playwright install --with-deps chromium
       - name: Validate application syntax and staged Solana safety boundaries
         shell: bash
@@ -120,6 +120,7 @@ jobs:
           node tests/olympus-full-page-smoke.cjs
           node tests/olympus-development-readonly-verification.cjs
           node tests/olympus-transaction-preflight.cjs
+          node tests/olympus-solana-transaction-decoder.cjs
           node tests/olympus-wallet-adapter-compat.cjs
   reconstructed-migration-replay:
     runs-on: ubuntu-latest
