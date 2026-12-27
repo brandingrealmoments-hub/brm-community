@@ -176,7 +176,7 @@ Deno.serve(async (req: Request) => {
       return { swapInfo: { label: typeof label === "string" ? label : "" } };
     });
     const validBps = (value: unknown) => value == null ||
-      ((typeof value === "number" || (typeof value === "string" && /^\\d+$/.test(value))) &&
+      ((typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value))) &&
        Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 10000);
     if (!validBps(quote.feeBps)) {
       return json(502, { error: "Jupiter fee metadata is outside supported bounds." }, headers);
@@ -188,7 +188,7 @@ Deno.serve(async (req: Request) => {
       ? quote.platformFee as Record<string, unknown>
       : null;
     if (platformFee && (!validBps(platformFee.feeBps) ||
-        (platformFee.amount != null && (typeof platformFee.amount !== "string" || !/^\\d+$/.test(platformFee.amount))))) {
+        (platformFee.amount != null && (typeof platformFee.amount !== "string" || !/^\d+$/.test(platformFee.amount))))) {
       return json(502, { error: "Jupiter platform fee metadata is malformed." }, headers);
     }
     if (quote.feeMint != null && (typeof quote.feeMint !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(quote.feeMint))) {
