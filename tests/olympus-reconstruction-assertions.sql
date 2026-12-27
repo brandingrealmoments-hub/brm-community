@@ -150,6 +150,115 @@ end;
 $assert$;
 
 
+-- SECURITY DEFINER and RLS regression guard for the reconstructed Development contract.
+do $security$
+declare
+  v_fn record;
+  v_function_count integer := 0;
+  v_policy_count integer;
+  v_rls_count integer;
+begin
+  for v_fn in
+    select p.oid, p.proname, p.proconfig, p.proacl, p.proowner,
+           p.prosecdef, pg_get_userbyid(p.proowner) as owner_name
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.proname in (
+         'olympus_consume_quote_rate_limit',
+         'olympus_execute_paper_order',
+         'olympus_founder_dashboard_snapshot'
+       )
+  loop
+    v_function_count := v_function_count + 1;
+    if not v_fn.prosecdef then
+      raise exception 'Expected SECURITY DEFINER on %', v_fn.proname;
+    end if;
+    if v_fn.owner_name <> 'postgres' then
+      raise exception 'Unexpected SECURITY DEFINER owner for %: %', v_fn.proname, v_fn.owner_name;
+    end if;
+    if v_fn.proconfig is null
+       or not exists (select 1 from unnest(v_fn.proconfig) setting where setting like 'search_path=%') then
+      raise exception 'SECURITY DEFINER function % lacks a fixed search_path', v_fn.proname;
+    end if;
+    if v_fn.proname = 'olympus_founder_dashboard_snapshot' then
+      if not (v_fn.proconfig @> array['search_path=pg_catalog, public']) then
+        raise exception 'Founder snapshot search_path differs from reviewed baseline';
+      end if;
+    elsif not (v_fn.proconfig @> array['search_path=""']) then
+      raise exception 'Paper/rate-limit function % must use an empty search_path', v_fn.proname;
+    end if;
+    if exists (
+      select 1
+        from aclexplode(coalesce(v_fn.proacl, acldefault('f', v_fn.proowner))) privilege
+       where privilege.grantee = 0
+         and privilege.privilege_type = 'EXECUTE'
+    ) then
+      raise exception 'PUBLIC can execute SECURITY DEFINER function %', v_fn.proname;
+    end if;
+  end loop;
+
+  if v_function_count <> 3 then
+    raise exception 'Expected exactly three reviewed Olympus SECURITY DEFINER functions; found %', v_function_count;
+  end if;
+
+  select count(*) into v_rls_count
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public'
+     and c.relname in (
+       'olympus_paper_accounts',
+       'olympus_paper_orders',
+       'olympus_paper_positions',
+       'olympus_paper_ledger',
+       'olympus_quote_rate_limits'
+     )
+     and c.relrowsecurity;
+  if v_rls_count <> 5 then
+    raise exception 'RLS must be enabled on all five Olympus paper/rate-limit tables';
+  end if;
+
+  select count(*) into v_policy_count
+    from pg_policies
+   where schemaname = 'public'
+     and tablename in (
+       'olympus_paper_accounts',
+       'olympus_paper_orders',
+       'olympus_paper_positions',
+       'olympus_paper_ledger'
+     )
+     and cmd = 'SELECT'
+     and 'authenticated' = any(roles)
+     and position('auth.uid' in coalesce(qual, '')) > 0
+     and position('user_id' in coalesce(qual, '')) > 0;
+  if v_policy_count <> 4 then
+    raise exception 'Expected four owner-scoped authenticated SELECT policies; found %', v_policy_count;
+  end if;
+
+  if exists (
+    select 1 from pg_policies
+     where schemaname = 'public'
+       and tablename in (
+         'olympus_paper_accounts',
+         'olympus_paper_orders',
+         'olympus_paper_positions',
+         'olympus_paper_ledger'
+       )
+       and (cmd <> 'SELECT' or not ('authenticated' = any(roles)))
+  ) then
+    raise exception 'Unexpected write or non-authenticated policy on customer paper tables';
+  end if;
+
+  if exists (
+    select 1 from pg_policies
+     where schemaname = 'public'
+       and tablename = 'olympus_quote_rate_limits'
+  ) then
+    raise exception 'Quote rate-limit table must remain without direct API policies';
+  end if;
+end;
+$security$;
+
 -- Founder dashboard RPC is callable only by the exact Founder subject, not by email/UI claims.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
