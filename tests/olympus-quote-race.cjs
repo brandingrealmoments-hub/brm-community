@@ -23,8 +23,8 @@ const { chromium } = require('playwright');
     await page.getByRole('button',{name:/Get live SOL/}).click();
     await page.waitForFunction(()=>window.__requests.length===2);
     assert.equal(await page.evaluate(()=>window.__requests[0].options.signal.aborted),true,'starting a newer quote must abort the older request');
-    // Resolve the newer request first; the older mock deliberately remains pending despite abort.
-    await page.evaluate(()=>window.__requests[1].resolve({data:{schemaVersion:1,mode:'quote_only',quote:{inputMint:'So11111111111111111111111111111111111111112',outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',inAmount:'100000000',outAmount:'2000000',otherAmountThreshold:'1900000',priceImpact:0,routePlan:[],router:'Test',feeBps:0,platformFee:null,feeMint:null,transaction:null}},error:null}));
+    // Resolve the newer request first; its minimum output is within the default 1% ceiling.
+    await page.evaluate(()=>window.__requests[1].resolve({data:{schemaVersion:1,mode:'quote_only',quote:{inputMint:'So11111111111111111111111111111111111111112',outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',inAmount:'100000000',outAmount:'2000000',otherAmountThreshold:'1990000',priceImpact:0,routePlan:[],router:'Test',feeBps:0,platformFee:null,feeMint:null,transaction:null}},error:null}));
     await page.waitForFunction(()=>document.querySelector('#solanaQuoteResult')?.textContent.includes('2.000000 USDC'));
     await page.evaluate(()=>window.__requests[0].resolve({data:{schemaVersion:1,mode:'quote_only',quote:{inputMint:'So11111111111111111111111111111111111111112',outputMint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',inAmount:'100000000',outAmount:'1000000',otherAmountThreshold:'900000',priceImpact:0,routePlan:[],router:'Late stale response',feeBps:0,platformFee:null,feeMint:null,transaction:null}},error:null}));
     await page.waitForTimeout(100);
