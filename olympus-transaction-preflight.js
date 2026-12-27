@@ -22,6 +22,7 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if ((candidate.cluster !== 'mainnet-beta' && candidate.cluster !== 'devnet') || candidate.cluster !== policy.cluster) return fail('unsupported_cluster');
   if (candidate.signatureStatus !== 'unsigned') return fail('candidate_must_be_unsigned');
   if (typeof candidate.walletAddress !== 'string' || !candidate.walletAddress) return fail('wallet_missing');
+  if (candidate.walletAddress !== policy.walletAddress) return fail('wallet_review_mismatch');
   if (candidate.feePayer !== candidate.walletAddress) return fail('fee_payer_mismatch');
   if (!Array.isArray(candidate.requiredSigners) ||
       candidate.requiredSigners.length !== 1 ||
@@ -39,7 +40,9 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if (BigInt(candidate.minimumOutput) * 10000n <
       BigInt(candidate.outputAmount) * BigInt(10000 - candidate.maximumSlippageBps)) return fail('slippage_ceiling_exceeded');
   if (!Array.isArray(candidate.instructions) || candidate.instructions.length === 0) return fail('instructions_missing');
-  if (!Number.isFinite(candidate.auditTimestamp) || !Number.isFinite(candidate.quoteExpiresAt) || candidate.quoteExpiresAt <= candidate.auditTimestamp) return fail('quote_expired');
+  if (!Number.isFinite(candidate.auditTimestamp) || !Number.isFinite(candidate.quoteExpiresAt) ||
+      candidate.quoteExpiresAt <= candidate.auditTimestamp || candidate.quoteExpiresAt !== policy.quoteExpiresAt) return fail('quote_expired');
+  if (typeof candidate.messageDigest !== 'string' || !candidate.messageDigest) return fail('message_digest_missing');
   if (!Array.isArray(candidate.lookupTables) || candidate.lookupTables.some(x => !x || x.resolved !== true)) return fail('unresolved_lookup_table');
   if (!Array.isArray(policy.programs) || !Array.isArray(policy.accounts) || !policy.cluster) return fail('allowlist_incomplete');
 
