@@ -31,7 +31,8 @@ function normalizeInstruction(raw, group, index) {
 }
 function auditJupiterBuildResponse(build) {
   if (!build || typeof build!=='object' || Array.isArray(build)) return fail('build_response_missing');
-  if (build.transactionVersion!=='0') return fail('unsupported_or_missing_transaction_version');
+  const version=build.transactionVersion;
+  if (version!=='0' && version!=='1') return fail('unsupported_or_missing_transaction_version');
   if (!build.swapInstruction || !Array.isArray(build.setupInstructions) ||
       !Array.isArray(build.computeBudgetInstructions) || !Array.isArray(build.otherInstructions) ||
       !(build.cleanupInstruction===null || (build.cleanupInstruction && typeof build.cleanupInstruction==='object')) ||
@@ -44,6 +45,17 @@ function auditJupiterBuildResponse(build) {
     if (!validAddress(key) || !Array.isArray(addresses) || addresses.some(a=>!validAddress(a))) {
       return fail('lookup_table_map_malformed');
     }
+  }
+  let computeUnitPrice=null;
+  if (version==='0') {
+    if (typeof build.computeUnitPrice!=='undefined') return fail('v0_compute_unit_price_shape_unexpected');
+  } else {
+    if (build.computeBudgetInstructions.length!==0) return fail('v1_compute_budget_instructions_must_be_empty');
+    if (Object.keys(build.addressesByLookupTableAddress).length!==0) return fail('v1_lookup_table_map_must_be_empty');
+    if (typeof build.computeUnitPrice!=='string' || !/^\d{1,20}$/.test(build.computeUnitPrice)) {
+      return fail('v1_compute_unit_price_malformed');
+    }
+    computeUnitPrice=build.computeUnitPrice;
   }
   if (!build.blockhashWithMetadata || !Array.isArray(build.blockhashWithMetadata.blockhash) ||
       build.blockhashWithMetadata.blockhash.length!==32 ||
@@ -81,7 +93,8 @@ function auditJupiterBuildResponse(build) {
     allTopLevelInstructionsDecoded:unknown.length===0,
     mode:'jupiter_build_audit_only',
     executionAuthorized:false,
-    transactionVersion:build.transactionVersion,
+    transactionVersion:version,
+    computeUnitPrice,
     instructionCount:normalized.length,
     instructionAudit:audited,
     unresolvedInstructionCount:unknown.length,

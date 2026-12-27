@@ -33,7 +33,27 @@ r=auditJupiterBuildResponse({...base,tipInstruction:ix()});
 assert.equal(r.instructionCount,2);
 assert.equal(r.instructionAudit[1].group,'tipInstruction');
 
-r=auditJupiterBuildResponse({...base,transactionVersion:'1'});
+// Current Jupiter V2 v1 envelope: no instruction-based CU price or ALTs;
+// the compute-unit price is a decimal string on the message configuration.
+const v1={...base,transactionVersion:'1',computeUnitPrice:'12500'};
+r=auditJupiterBuildResponse(v1);
+assert.equal(r.structureValid,true);
+assert.equal(r.transactionVersion,'1');
+assert.equal(r.computeUnitPrice,'12500');
+assert.deepEqual(r.lookupTableAddresses,[]);
+assert.equal(r.executionAuthorized,false);
+assert.equal(r.completeSemanticCoverage,false);
+
+r=auditJupiterBuildResponse({...v1,computeBudgetInstructions:[ix()]});
+assert.equal(r.reason,'v1_compute_budget_instructions_must_be_empty');
+r=auditJupiterBuildResponse({...v1,addressesByLookupTableAddress:{[key()]:[key()]}});
+assert.equal(r.reason,'v1_lookup_table_map_must_be_empty');
+r=auditJupiterBuildResponse({...v1,computeUnitPrice:12500});
+assert.equal(r.reason,'v1_compute_unit_price_malformed');
+r=auditJupiterBuildResponse({...v1,computeUnitPrice:'12.5'});
+assert.equal(r.reason,'v1_compute_unit_price_malformed');
+
+r=auditJupiterBuildResponse({...base,transactionVersion:'2'});
 assert.equal(r.reason,'unsupported_or_missing_transaction_version');
 r=auditJupiterBuildResponse({...base,swapInstruction:{...ix(),data:'***'}});
 assert.equal(r.reason,'instruction_payload_malformed');
@@ -44,4 +64,4 @@ assert.equal(r.reason,'blockhash_metadata_malformed');
 r=auditJupiterBuildResponse({...base,otherInstructions:[ix('BPFLoaderUpgradeab1e11111111111111111111111')]});
 assert.equal(r.allTopLevelInstructionsDecoded,false);
 assert.equal(r.unresolvedInstructionCount,1);
-console.log('Jupiter Build envelope audit fixtures passed; unresolved semantics fail closed.');
+console.log('Jupiter Build v0/v1 envelope fixtures passed; unresolved semantics fail closed.');
