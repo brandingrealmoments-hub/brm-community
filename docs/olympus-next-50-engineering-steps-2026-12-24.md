@@ -105,3 +105,10 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Requires the exact lookup-table account set referenced by the message; rejects malformed payloads, unsupported versions, signed transactions, and unresolved/mismatched lookup tables.
 - Offline synthetic Memo fixtures verify structural parsing and rejection paths. No Jupiter API, RPC, wallet, Mainnet, signing, or broadcast is used.
 - Instruction semantics intentionally remain undecoded; this output is not a safety verdict and is not connected to the app.\n
+
+## Read-only chain context milestone (PR branch)
+
+- Added `olympus-solana-chain-context.js`, an injected-connection, read-only resolver for current slot, recent-blockhash validity, and exact address lookup table retrieval.
+- Added offline mocked-RPC tests for valid/invalid blockhash observations, unavailable lookup tables, malformed message versions, and RPC failures.
+- Added the test to the Olympus sandbox CI workflow.
+- This is an observation layer only. It does not declare a transaction safe, verify semantic instruction behavior, or authorize signing/submission. RPC results are time-sensitive and require independent review.
