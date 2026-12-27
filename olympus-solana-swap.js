@@ -33,6 +33,7 @@ let latestQuote = null;
 let latestReview = null;
 let activeQuoteController = null;
 let quoteRequestSequence = 0;
+let quoteExpiryTimer = null;
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const shortAddress = value => value ? value.slice(0,4) + '…' + value.slice(-4) : '';
@@ -111,8 +112,33 @@ async function disconnectWallet() {
   renderWallet();
 }
 
+function clearQuoteExpiryTimer() {
+  if (quoteExpiryTimer !== null) clearInterval(quoteExpiryTimer);
+  quoteExpiryTimer = null;
+}
+function expireQuoteIfNeeded() {
+  if (!latestQuote || Date.now() - latestQuote.receivedAt < 30000) return false;
+  clearQuoteExpiryTimer();
+  latestQuote = null;
+  latestReview = null;
+  updateReviewControls();
+  $('solanaQuoteStatus').textContent = 'Quote expired · request a fresh quote to continue.';
+  $('solanaQuoteResult').textContent = 'The 30-second quote window has ended. No transaction was created.';
+  $('solanaSwapReview').textContent = 'Quote expired. Request a fresh quote before reviewing.';
+  return true;
+}
+function startQuoteExpiryTimer() {
+  clearQuoteExpiryTimer();
+  const tick = () => {
+    if (expireQuoteIfNeeded()) return;
+    const remaining = Math.max(0, 30 - Math.floor((Date.now() - latestQuote.receivedAt) / 1000));
+    $('solanaQuoteStatus').textContent = 'Live quote · expires in ' + remaining + 's · quote only';
+  };
+  tick();
+  quoteExpiryTimer = setInterval(tick, 1000);
+}
 function updateReviewControls() {
-  const fresh = !!latestQuote && Date.now() - latestQuote.receivedAt <= 30000;
+  const fresh = !!latestQuote && Date.now() - latestQuote.receivedAt < 30000;
   $('solanaReviewSwap').disabled = !walletAddress || !fresh;
   $('solanaConfirmReview').disabled = !latestReview || latestReview.walletAddress !== walletAddress;
 }
@@ -135,13 +161,16 @@ function beginSwapReview() {
     return;
   }
   latestReview = Object.freeze({
+    schemaVersion: 1,
+    mode: 'quote_review_only',
     walletAddress,
     inputMint: SOL_MINT,
     outputMint: USDC_MINT,
     inputLamports: latestQuote.amount,
     quotedOutputBaseUnits: q.outAmount,
     minimumOutputBaseUnits: q.otherAmountThreshold,
-    quoteReceivedAt: latestQuote.receivedAt
+    quoteReceivedAt: latestQuote.receivedAt,
+    quoteExpiresAt: latestQuote.receivedAt + 30000
   });
   const input = (BigInt(latestReview.inputLamports) / 1000000000n).toString() + '.' +
     String(BigInt(latestReview.inputLamports) % 1000000000n).padStart(9, '0');
@@ -190,6 +219,7 @@ async function getQuote() {
     return;
   }
   lastQuoteAt = now;
+  clearQuoteExpiryTimer();
   activeQuoteController?.abort();
   const requestId = ++quoteRequestSequence;
   latestQuote = null;
@@ -231,6 +261,27 @@ async function getQuote() {
     if (typeof data.otherAmountThreshold !== 'string' || !/^\d+$/.test(data.otherAmountThreshold) ||
         BigInt(data.otherAmountThreshold) <= 0n || BigInt(data.otherAmountThreshold) > BigInt(data.outAmount)) {
       throw new Error('Jupiter quote minimum-output threshold is missing or inconsistent. The quote was rejected.');
+    }
+    const impactRaw = data.priceImpact != null ? Number(data.priceImpact) :
+      data.priceImpactPct != null ? Number(data.priceImpactPct) * 100 : null;
+    if (impactRaw !== null && (!Number.isFinite(impactRaw) || impactRaw < 0 || impactRaw > 100)) {
+      throw new Error('Jupiter quote price impact is malformed or outside the supported 0–100% range.');
+    }
+    if (data.routePlan != null && (!Array.isArray(data.routePlan) || data.routePlan.length > 12 ||
+        data.routePlan.some(step => !step || typeof step !== 'object' || Array.isArray(step) ||
+          !step.swapInfo || typeof step.swapInfo !== 'object' ||
+          (step.swapInfo.label != null && (typeof step.swapInfo.label !== 'string' || step.swapInfo.label.length > 80))))) {
+      throw new Error('Jupiter quote route plan is malformed or exceeds the supported route limit.');
+    }
+    const validBps = value => value == null || ((typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) && Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 10000);
+    if (!validBps(data.feeBps) || (data.platformFee != null &&
+        (typeof data.platformFee !== 'object' || Array.isArray(data.platformFee) ||
+         !validBps(data.platformFee.feeBps) ||
+         (data.platformFee.amount != null && (typeof data.platformFee.amount !== 'string' || !/^\d+$/.test(data.platformFee.amount)))))) {
+      throw new Error('Jupiter quote fee metadata is malformed or outside supported bounds.');
+    }
+    if (data.feeMint != null && (typeof data.feeMint !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.feeMint))) {
+      throw new Error('Jupiter quote fee mint metadata is malformed.');
     }
     const outputUnits = BigInt(data.outAmount);
     const outputWhole = outputUnits / 1000000n;
@@ -277,11 +328,12 @@ async function getQuote() {
       '<small>Quote only · no transaction requested · ' + new Date().toLocaleTimeString() + '</small>';
     latestQuote = {amount, data, receivedAt: Date.now()};
     updateReviewControls();
-    $('solanaQuoteStatus').textContent = 'Live quote received · not an executable order';
+    startQuoteExpiryTimer();
   } catch (error) {
     $('solanaQuoteStatus').textContent = error?.name === 'AbortError'
       ? 'Quote timed out after 12 seconds. Try again.'
       : 'Quote unavailable: ' + (error?.message || 'unknown error');
+    clearQuoteExpiryTimer();
     latestQuote = null;
     latestReview = null;
     updateReviewControls();
@@ -295,6 +347,7 @@ async function getQuote() {
   }
 }
 window.addEventListener('pagehide', () => {
+  clearQuoteExpiryTimer();
   quoteRequestSequence++;
   activeQuoteController?.abort();
   activeQuoteController = null;

@@ -41,7 +41,7 @@ const { chromium } = require('playwright');
     await page.addScriptTag({path:path.resolve('olympus-solana-swap.js'),type:'module'});
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'review starts disabled');
     await page.getByRole('button',{name:/Get live SOL/}).click();
-    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote received'));
+    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote · expires in'));
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'wallet is required before review');
     await page.getByRole('button',{name:'Connect wallet'}).click();
     await page.waitForFunction(()=>!document.querySelector('#solanaReviewSwap')?.disabled);
