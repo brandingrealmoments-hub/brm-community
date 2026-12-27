@@ -35,7 +35,7 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if (typeof candidate.minimumOutput !== 'string' || !/^\d+$/.test(candidate.minimumOutput) ||
       BigInt(candidate.minimumOutput) <= 0n || BigInt(candidate.minimumOutput) > BigInt(candidate.outputAmount)) return fail('invalid_minimum_output');
   if (!Number.isInteger(candidate.maximumSlippageBps) ||
-      candidate.maximumSlippageBps < 1 || candidate.maximumSlippageBps > 300) return fail('invalid_slippage_ceiling');
+      candidate.maximumSlippageBps < 25 || candidate.maximumSlippageBps > 300) return fail('invalid_slippage_ceiling');
   if (BigInt(candidate.minimumOutput) * 10000n <
       BigInt(candidate.outputAmount) * BigInt(10000 - candidate.maximumSlippageBps)) return fail('slippage_ceiling_exceeded');
   if (!Array.isArray(candidate.instructions) || candidate.instructions.length === 0) return fail('instructions_missing');
@@ -72,9 +72,9 @@ function validateDecodedSwapCandidate(candidate, policy) {
     seenKinds.push(instruction.kind);
   }
 
-  if (candidate.unexplainedLamportDebit === true || candidate.unexplainedTokenDebit === true) return fail('unexplained_debit');
-  if (candidate.hasTokenApproval === true || candidate.hasAuthorityChange === true) return fail('approval_or_authority_change');
-  if (candidate.hasAdditionalFeeRecipient === true) return fail('additional_fee_recipient');
+  if (candidate.unexplainedLamportDebit !== false || candidate.unexplainedTokenDebit !== false) return fail('unexplained_debit');
+  if (candidate.hasTokenApproval !== false || candidate.hasAuthorityChange !== false) return fail('approval_or_authority_change');
+  if (candidate.hasAdditionalFeeRecipient !== false) return fail('additional_fee_recipient');
   if (candidate.blockhashValid !== true) return fail('stale_or_unverified_blockhash');
   return {
     ok: true,
