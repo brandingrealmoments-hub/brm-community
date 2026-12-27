@@ -43,7 +43,7 @@ for (const [name,mutate,expected] of [
   ['altered input amount',x=>x.inputAmount='100000001', 'input_amount_mismatch'],
   ['zero output',x=>x.outputAmount='0', 'invalid_output_amount'],
   ['altered quoted output',x=>x.outputAmount='2000001', 'output_amount_review_mismatch'],
-  ['minimum output above output',x=>x.minimumOutput='2000001', 'minimum_output_review_mismatch'],
+  ['minimum output above output',x=>x.minimumOutput='2000001', 'invalid_minimum_output'],
   ['altered review minimum',x=>x.minimumOutput='1980000', 'minimum_output_review_mismatch'],
   ['slippage beyond ceiling',x=>x.minimumOutput='1900000', 'minimum_output_review_mismatch'],
   ['changed slippage selection',x=>x.maximumSlippageBps=200, 'invalid_slippage_ceiling'],
