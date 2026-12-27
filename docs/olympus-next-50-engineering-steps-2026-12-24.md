@@ -17,8 +17,8 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 6 | Confirm all checks pass on this milestone branch | PASS — run 52048156574 |
 | 7 | Review quote Edge Function response contract and server-side validation | PASS — PR #100 merged; run 52048156574 |
 | 8 | Add quote response schema/version validation and reject unknown shapes | PASS — PR #100 merged; run 52048156574 |
-| 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
-| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
+| 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL — frozen quote-only snapshot includes exact mints, amounts, selected slippage, wallet/destination/fee payer and 30-second expiry; execution-intent binding still pending. |
+| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL — review invalidation on account change/disconnect covered by browser tests; dedicated Phantom/Solflare compatibility tests and explicit disconnect stale-review clearing added in this PR, pending CI. |
 | 11 | Add request cancellation and out-of-order response tests | PASS — PR #100 merged; CI run 52048156574 |
 | 12 | Add explicit quote expiry countdown and refresh behavior | PASS — PR #101 merged; CI run 52050617938 |
 | 13 | Validate price-impact bounds and malformed numeric fields | PASS — PR #101 merged; CI run 52050617938 |
@@ -29,16 +29,16 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 18 | Add SOL balance and estimated network-fee preview without signing | PARTIAL IN PR — read-only confirmed SOL balance preview added; exact network fee intentionally unavailable until a real transaction message exists |
 | 19 | Add destination wallet and fee-payer identity checks | PARTIAL IN PR — review binds intended destination and fee payer to connected wallet; actual transaction identity validation remains pending until transaction construction is reviewed |
 | 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot includes wallet, destination, fee payer, slippage ceiling, mints, amounts, and expiry; executable intent schema blocked on transaction design |
-| 21 | Design Jupiter Swap API adapter against current documented API version | BLOCKED — API design review |
+| 21 | Design Jupiter Swap API adapter against current documented API version | DESIGN COMPLETE IN PR — Build-style audit boundary documented; no transaction request or execution code added. |
 | 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
-| 23 | Keep Devnet memo signing isolated from any swap transaction code | IN PROGRESS |
-| 24 | Add transaction deserialization and instruction allowlist design | NOT STARTED |
-| 25 | Reject unexpected programs, accounts, fee transfers, and token approvals | NOT STARTED |
-| 26 | Verify transaction fee payer equals the connected customer wallet | NOT STARTED |
-| 27 | Verify transaction input/output mints and amounts against approved review | NOT STARTED |
-| 28 | Verify minimum output, slippage, and quote expiry immediately before signing | NOT STARTED |
-| 29 | Add blockhash expiry and stale-transaction rejection tests | NOT STARTED |
-| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | NOT STARTED |
+| 23 | Keep Devnet memo signing isolated from any swap transaction code | PASS — static and browser regression checks assert the quote-only swap module contains no signing/submission methods; Devnet memo harness remains separately scoped. |
+| 24 | Add transaction deserialization and instruction allowlist design | PARTIAL IN PR — fail-closed reference gate accepts only independently decoded audit records; real Solana deserialization and program-specific decoders are not implemented. |
+| 25 | Reject unexpected programs, accounts, fee transfers, and token approvals | PARTIAL IN PR — reference gate rejects unknown programs/kinds/accounts, role spoofing, writable-flag escalation, transfers, approvals, authority changes, tips, and extra fee recipients; account/program policy remains test-only and no production registry exists yet. |
+| 26 | Verify transaction fee payer equals the connected customer wallet | PARTIAL IN PR — reference gate checks fee payer and required signer against customer wallet; not yet applied to a deserialized chain transaction. |
+| 27 | Verify transaction input/output mints and amounts against approved review | PARTIAL IN PR — reference gate checks exact approved mint pair and input amount; actual token-account/instruction reconciliation remains pending. |
+| 28 | Verify minimum output, slippage, and quote expiry immediately before signing | PARTIAL IN PR — reference gate checks minimum output, slippage floor, and quote expiry; no signing path exists. |
+| 29 | Add blockhash expiry and stale-transaction rejection tests | PARTIAL IN PR — reference gate rejects an unverified/stale-blockhash flag; real blockhash lookup and expiry tests remain pending. |
+| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | IN PR — namespaced Phantom, legacy Phantom and Solflare connect/account-change/disconnect tests; no-wallet fallback and zero signing/submission assertions; CI pending. |
 | 31 | Add explicit customer-only sign action with no automatic signing | NOT STARTED |
 | 32 | Add independent signature verification for a swap transaction | NOT STARTED |
 | 33 | Add a separately approved submission adapter with no retry ambiguity | NOT STARTED |
@@ -59,6 +59,13 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 48 | Complete Chromebook, desktop browser, Android, and real-wallet QA | BLOCKED — device QA |
 | 49 | Complete release-candidate acceptance tests and Founder sign-off | BLOCKED — all prior gates |
 | 50 | Production launch only after all gates pass and separate explicit approval | BLOCKED — not authorized |
+
+## Step 5–7 implementation boundary (PR branch)
+
+- Step 5: the Jupiter Build-style adapter architecture and audit stages are documented. Provider-supported test-cluster routing is not established, and no provider transaction endpoint is called.
+- Step 6: a reference-only, fail-closed validator checks decoded audit records for wallet identity, mint/amount/slippage/expiry, required signers, program and instruction allowlists, explicit account-role/writable/signer policy, lookup-table resolution flags, and unexplained debits/fees/approvals. It is not a transaction deserializer and is not wired into the application.
+- Step 7: adversarial unit tests cover altered wallet, mint, amount, output threshold, slippage, unknown program, approval/transfer instruction, unapproved account, extra signer, unresolved lookup table, unexplained debit, extra fee recipient, stale blockhash flag, and expired quote.
+- These are design and reference-validation deliverables only. They do not certify any transaction as safe or enable signing/submission. Real program decoders, curated allowlist provenance, on-chain lookup-table resolution, chain-derived blockhash checks, and independent audit remain release blockers.
 
 ## Current safety invariants
 
