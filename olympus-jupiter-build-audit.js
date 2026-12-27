@@ -52,7 +52,7 @@ function auditJupiterBuildResponse(build) {
   } else {
     if (build.computeBudgetInstructions.length!==0) return fail('v1_compute_budget_instructions_must_be_empty');
     if (Object.keys(build.addressesByLookupTableAddress).length!==0) return fail('v1_lookup_table_map_must_be_empty');
-    if (typeof build.computeUnitPrice!=='string' || !/^\\d{1,20}$/.test(build.computeUnitPrice)) {
+    if (typeof build.computeUnitPrice!=='string' || !/^\d{1,20}$/.test(build.computeUnitPrice)) {
       return fail('v1_compute_unit_price_malformed');
     }
     computeUnitPrice=build.computeUnitPrice;
