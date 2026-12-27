@@ -9,6 +9,8 @@ const live = read('olympus-live-tokens.js');
 const edge = read('supabase/functions/olympus-jupiter-quote/index.ts');
 const limiterMigration = read('supabase/migrations/20261220180000_olympus_durable_quote_rate_limit.sql');
 const workflow = read('.github/workflows/olympus-sandbox-check.yml');
+const founderPage = read('olympus-founder.html');
+const reconstructedBaseline = read('olympus-recovery/reconstructed-development-baseline.sql');
 const profile = JSON.parse(read('sagi-token-profile.json'));
 const metadata = JSON.parse(read('sagi-metadata-draft.json'));
 
@@ -18,6 +20,14 @@ const checks = [
   ['CI runs for Edge Function changes', workflow.includes('supabase/functions/olympus-jupiter-quote/**')],
   ['CI runs for database migration changes', workflow.includes('supabase/migrations/**')],
   ['CI invokes this security regression suite', workflow.includes('node tests/olympus-security-boundaries.cjs')],
+
+  ['Founder page requests the server-authorized aggregate RPC', founderPage.includes("client.rpc('olympus_founder_dashboard_snapshot')")],
+  ['Founder page handles server-side permission denial', founderPage.includes("error?.code==='42501'")],
+  ['Founder RPC checks the authenticated subject server-side', reconstructedBaseline.includes("if auth.uid() is distinct from '6f984fc5-2d83-47e1-a739-7ae93adb5e44'::uuid then")],
+  ['Founder RPC denies non-Founder sessions with SQLSTATE 42501', reconstructedBaseline.includes("raise exception 'Founder access required' using errcode = '42501'")],
+  ['Founder RPC is not executable by anonymous users', reconstructedBaseline.includes('revoke all on function public.olympus_founder_dashboard_snapshot() from public, anon')],
+  ['Founder RPC grants authenticated role only a server-checked execution path', reconstructedBaseline.includes('grant execute on function public.olympus_founder_dashboard_snapshot() to authenticated, service_role')],
+  ['Founder aggregate omits member email addresses and user IDs', !/member_emails|user_ids/.test(reconstructedBaseline.slice(reconstructedBaseline.indexOf('create or replace function public.olympus_founder_dashboard_snapshot'), reconstructedBaseline.indexOf('revoke all on function public.olympus_consume_quote_rate_limit')))],
   ['browser app targets the isolated development project', html.includes('https://hcozvaoriwnepkymkhkx.supabase.co')],
   ['browser app does not reference the production Supabase project', !html.includes('xsmmjtbzplxswzaxufqx')],
   ['browser app has no service-role key marker', !/service_role/i.test(html)],

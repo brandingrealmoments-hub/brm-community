@@ -67,6 +67,14 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Step 7: adversarial unit tests cover altered wallet, mint, amount, output threshold, slippage, unknown program, approval/transfer instruction, unapproved account, extra signer, unresolved lookup table, unexplained debit, extra fee recipient, stale blockhash flag, and expired quote.
 - These are design and reference-validation deliverables only. They do not certify any transaction as safe or enable signing/submission. Real program decoders, curated allowlist provenance, on-chain lookup-table resolution, chain-derived blockhash checks, and independent audit remain release blockers.
 
+
+## Founder authorization and customer isolation milestone (PR branch)
+
+- Step 38: the disposable PostgreSQL replay seeds two customer subjects with distinct paper accounts, orders, positions, and ledger entries. Each authenticated subject must see only its own row in each table; an unrelated subject must see zero rows. All fixtures are inside a transaction and rolled back.
+- Step 40: the reconstructed Development baseline now includes the live Founder snapshot RPC contract. CI asserts that an ordinary authenticated customer is denied with SQLSTATE 42501, the exact Founder subject can read aggregate counts, the anonymous role cannot execute the function, and the snapshot contains no member email or user ID fields.
+- The Founder browser page continues to call the server-side RPC; its email comparison is a user-interface gate only and is not treated as the authorization boundary.
+- No live Supabase project schema, grants, policies, user records, secrets, or production data were modified. These are disposable replay tests and do not constitute an independent security audit.
+
 ## Current safety invariants
 
 - No Mainnet swap transaction is built, signed, or submitted by the current implementation.
