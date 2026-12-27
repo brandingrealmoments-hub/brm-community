@@ -122,6 +122,7 @@ jobs:
           node tests/olympus-transaction-preflight.cjs
           node tests/olympus-solana-transaction-decoder.cjs
           node tests/olympus-known-program-audit.cjs
+          node tests/olympus-jupiter-build-audit.cjs
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-wallet-adapter-compat.cjs
   reconstructed-migration-replay:
