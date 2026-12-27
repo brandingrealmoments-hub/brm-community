@@ -147,6 +147,7 @@ async function disconnectWallet() {
   latestReview = null;
   renderWallet();
   $('solanaWalletBalance').textContent = 'Wallet disconnected · no balance request active.';
+  $('solanaSwapReview').textContent = 'Wallet disconnected. The previous review was invalidated; reconnect and review a fresh quote before continuing.';
 }
 
 function clearQuoteExpiryTimer() {
