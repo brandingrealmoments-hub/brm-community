@@ -32,7 +32,7 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 21 | Design Jupiter Swap API adapter against current documented API version | DESIGN COMPLETE IN PR — Build-style audit boundary documented; no transaction request or execution code added. |
 | 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
 | 23 | Keep Devnet memo signing isolated from any swap transaction code | PASS — static and browser regression checks assert the quote-only swap module contains no signing/submission methods; Devnet memo harness remains separately scoped. |
-| 24 | Add transaction deserialization and instruction allowlist design | PARTIAL IN PR — fail-closed reference gate accepts only independently decoded audit records; real Solana deserialization and program-specific decoders are not implemented. |
+| 24 | Add transaction deserialization and instruction allowlist design | PARTIAL — SDK-backed unsigned v0 structural deserialization, account expansion, exact supplied ALT-set checks, digest, and offline fixtures; program-specific semantic decoders, trusted chain lookups, and live wiring remain blocked. |
 | 25 | Reject unexpected programs, accounts, fee transfers, and token approvals | PARTIAL IN PR — reference gate rejects unknown programs/kinds/accounts, role spoofing, writable-flag escalation, transfers, approvals, authority changes, tips, and extra fee recipients; account/program policy remains test-only and no production registry exists yet. |
 | 26 | Verify transaction fee payer equals the connected customer wallet | PARTIAL IN PR — reference gate checks fee payer and required signer against customer wallet; not yet applied to a deserialized chain transaction. |
 | 27 | Verify transaction input/output mints and amounts against approved review | PARTIAL IN PR — reference gate checks exact approved mint pair and input amount; actual token-account/instruction reconciliation remains pending. |
@@ -97,3 +97,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Adds disposable PostgreSQL catalog assertions for all three Olympus SECURITY DEFINER functions: expected function count, postgres ownership, fixed function-level search_path, and no PUBLIC EXECUTE grant.
 - Verifies RLS remains enabled on all five paper/rate-limit tables; the four customer tables retain only authenticated owner-scoped SELECT policies; the quote rate-limit table has no direct API policy.
 - These checks protect the reconstructed CI baseline from accidental privilege drift. They do not inspect or modify the live Supabase project and do not constitute an independent security review.
+
+
+## Unsigned Solana v0 structural decoder milestone (PR branch)
+
+- Adds a pinned @solana/web3.js-backed decoder for unsigned v0 transaction bytes. It expands static/lookup-table account keys, compiled instruction program IDs/data, signer/writable flags, blockhash, and message digest.
+- Requires the exact lookup-table account set referenced by the message; rejects malformed payloads, unsupported versions, signed transactions, and unresolved/mismatched lookup tables.
+- Offline synthetic Memo fixtures verify structural parsing and rejection paths. No Jupiter API, RPC, wallet, Mainnet, signing, or broadcast is used.
+- Instruction semantics intentionally remain undecoded; this output is not a safety verdict and is not connected to the app.\n
