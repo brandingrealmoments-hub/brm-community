@@ -77,7 +77,8 @@ function auditJupiterBuildResponse(build) {
   });
   const unknown=audited.filter(x=>!x.decoded);
   return {
-    ok:unknown.length===0,
+    structureValid:true,
+    allTopLevelInstructionsDecoded:unknown.length===0,
     mode:'jupiter_build_audit_only',
     executionAuthorized:false,
     transactionVersion:build.transactionVersion,
