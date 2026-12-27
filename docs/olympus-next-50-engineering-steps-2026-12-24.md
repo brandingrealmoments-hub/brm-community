@@ -1,5 +1,5 @@
 # Olympus Exchange · Next 50 Engineering Steps
-Updated: 2026-12-24
+Updated: 2026-12-27
 
 ## Release boundary
 
@@ -125,7 +125,16 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 ## Jupiter Swap API V2 Build envelope audit milestone (PR branch)
  
 - Added an offline normalizer for every documented V2 Build instruction group: compute budget, setup, swap, cleanup, other, and optional tip.
-- Validates v0 transaction-version selection, instruction program/account/data shape, lookup-table address-map shape, and blockhash metadata before any semantic inspection.
+- Validates v0 and v1 transaction-version envelopes, version-specific compute-budget/lookup-table fields, instruction program/account/data shape, and blockhash metadata before any semantic inspection.
 - Runs the existing partial known-program decoder over every top-level instruction. Any unregistered Jupiter/DEX, compute-budget, ATA, or other instruction remains unresolved and makes the audit return a blocked result rather than a pass.
 - Tests cover all instruction groups, malformed payloads, malformed lookup-table/blockhash metadata, unsupported transaction version, and unknown-program fail-closed behavior.
 - This is structural intake plus partial top-level decoding only. It does not decode Jupiter swap semantics, DEX CPI/inner instructions, Token-2022 extensions, trusted chain state, or total wallet effects. It is not wired into the app and cannot authorize signing/submission.
+
+
+## Jupiter Swap API V2 transaction-version envelope coverage (PR branch)
+
+- Extends the offline audit-only Build response validator to explicitly support documented v0 and v1 envelope shapes.
+- v0 requires the instruction-based compute-budget group and a lookup-table address map; v1 requires an empty compute-budget instruction group, an empty lookup-table map, and a decimal-string `computeUnitPrice` field.
+- Rejects mismatched version-specific fields and malformed compute-unit price values. Both versions still require the validated blockhash metadata and normalized instruction groups.
+- Adds offline fixtures for valid v1 intake and malformed v1 compute-budget, lookup-table, and compute-unit price fields; existing v0 fail-closed fixtures remain.
+- This adds structural compatibility only. It does not verify price reasonableness, compile a v1 message, resolve trusted chain state, decode Jupiter/DEX/CPI semantics, reconcile wallet effects, or authorize signing/submission.
