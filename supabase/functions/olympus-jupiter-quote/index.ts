@@ -162,15 +162,43 @@ Deno.serve(async (req: Request) => {
       return json(502, { error: "Jupiter quote minimum-output threshold is missing or inconsistent." }, headers);
     }
 
-    const routePlan = Array.isArray(quote.routePlan)
-      ? quote.routePlan.slice(0, 12).map((step: unknown) => {
-          const label = (step as { swapInfo?: { label?: unknown } })?.swapInfo?.label;
-          return { swapInfo: { label: typeof label === "string" ? label.slice(0, 80) : "" } };
-        })
-      : [];
+    if (!Array.isArray(quote.routePlan) || quote.routePlan.length > 12 || quote.routePlan.some((step: unknown) => {
+      if (!step || typeof step !== "object" || Array.isArray(step)) return true;
+      const swapInfo = (step as { swapInfo?: unknown }).swapInfo;
+      if (!swapInfo || typeof swapInfo !== "object" || Array.isArray(swapInfo)) return true;
+      const label = (swapInfo as { label?: unknown }).label;
+      return label != null && (typeof label !== "string" || label.length > 80);
+    })) {
+      return json(502, { error: "Jupiter route plan is malformed or exceeds the supported route limit." }, headers);
+    }
+    const routePlan = quote.routePlan.map((step: unknown) => {
+      const label = (step as { swapInfo: { label?: unknown } }).swapInfo.label;
+      return { swapInfo: { label: typeof label === "string" ? label : "" } };
+    });
+    const validBps = (value: unknown) => value == null ||
+      ((typeof value === "number" || (typeof value === "string" && /^\\d+$/.test(value))) &&
+       Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 10000);
+    if (!validBps(quote.feeBps)) {
+      return json(502, { error: "Jupiter fee metadata is outside supported bounds." }, headers);
+    }
+    if (quote.platformFee != null && (!quote.platformFee || typeof quote.platformFee !== "object" || Array.isArray(quote.platformFee))) {
+      return json(502, { error: "Jupiter platform fee metadata is malformed." }, headers);
+    }
     const platformFee = quote.platformFee && typeof quote.platformFee === "object"
       ? quote.platformFee as Record<string, unknown>
       : null;
+    if (platformFee && (!validBps(platformFee.feeBps) ||
+        (platformFee.amount != null && (typeof platformFee.amount !== "string" || !/^\\d+$/.test(platformFee.amount))))) {
+      return json(502, { error: "Jupiter platform fee metadata is malformed." }, headers);
+    }
+    if (quote.feeMint != null && (typeof quote.feeMint !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(quote.feeMint))) {
+      return json(502, { error: "Jupiter fee mint metadata is malformed." }, headers);
+    }
+    const impact = quote.priceImpact != null ? Number(quote.priceImpact) :
+      quote.priceImpactPct != null ? Number(quote.priceImpactPct) * 100 : null;
+    if (impact != null && (!Number.isFinite(impact) || impact < 0 || impact > 100)) {
+      return json(502, { error: "Jupiter price impact is malformed or outside supported bounds." }, headers);
+    }
     const safeQuote = {
       inputMint: quote.inputMint,
       outputMint: quote.outputMint,
