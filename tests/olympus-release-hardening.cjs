@@ -73,7 +73,7 @@ const checks = [
   ['quote expiry timer invalidates stale quotes', swap.includes('startQuoteExpiryTimer') && swap.includes('expireQuoteIfNeeded')],
   ['price impact is range-checked', swap.includes('impactRaw < 0 || impactRaw > 100')],
   ['route plan is bounded and validated', swap.includes('data.routePlan.length > 12')],
-  ['fee basis points and fee mint are validated', swap.includes('validBps(data.feeBps)') && swap.includes('feeMint metadata is malformed')],
+  ['fee basis points and fee mint are validated', swap.includes('validBps(data.feeBps)') && swap.includes('data.feeMint != null') && swap.includes('fee mint metadata is malformed')],
   ['review snapshot is immutable and time-bounded', swap.includes('Object.freeze({') && swap.includes('quoteExpiresAt: latestQuote.receivedAt + 30000')],
   ['Sagi remains unminted draft', profile.launch_status === 'draft_not_minted' && profile.mint_address === null],
   ['Sagi metadata remains unpublished draft', metadata._status === 'draft_only_not_for_on_chain_publication' && metadata.image === null]
