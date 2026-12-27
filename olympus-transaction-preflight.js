@@ -27,16 +27,19 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if (!Array.isArray(candidate.requiredSigners) ||
       candidate.requiredSigners.length !== 1 ||
       candidate.requiredSigners[0] !== candidate.walletAddress) return fail('unexpected_required_signers');
-  if (candidate.destinationAddress !== candidate.walletAddress) return fail('destination_mismatch');
+  if (candidate.destinationAddress !== candidate.walletAddress || candidate.destinationAddress !== policy.destinationAddress) return fail('destination_mismatch');
   if (candidate.inputMint !== policy.inputMint || candidate.outputMint !== policy.outputMint) return fail('mint_pair_mismatch');
   if (typeof candidate.inputAmount !== 'string' || !/^\d+$/.test(candidate.inputAmount) ||
       candidate.inputAmount !== policy.inputAmount) return fail('input_amount_mismatch');
   if (typeof candidate.outputAmount !== 'string' || !/^\d+$/.test(candidate.outputAmount) ||
       BigInt(candidate.outputAmount) <= 0n) return fail('invalid_output_amount');
+  if (candidate.outputAmount !== policy.outputAmount) return fail('output_amount_review_mismatch');
   if (typeof candidate.minimumOutput !== 'string' || !/^\d+$/.test(candidate.minimumOutput) ||
       BigInt(candidate.minimumOutput) <= 0n || BigInt(candidate.minimumOutput) > BigInt(candidate.outputAmount)) return fail('invalid_minimum_output');
+  if (candidate.minimumOutput !== policy.minimumOutput) return fail('minimum_output_review_mismatch');
   if (!Number.isInteger(candidate.maximumSlippageBps) ||
-      candidate.maximumSlippageBps < 25 || candidate.maximumSlippageBps > 300) return fail('invalid_slippage_ceiling');
+      candidate.maximumSlippageBps < 25 || candidate.maximumSlippageBps > 300 ||
+      candidate.maximumSlippageBps !== policy.maximumSlippageBps) return fail('invalid_slippage_ceiling');
   if (BigInt(candidate.minimumOutput) * 10000n <
       BigInt(candidate.outputAmount) * BigInt(10000 - candidate.maximumSlippageBps)) return fail('slippage_ceiling_exceeded');
   if (!Array.isArray(candidate.instructions) || candidate.instructions.length === 0) return fail('instructions_missing');
