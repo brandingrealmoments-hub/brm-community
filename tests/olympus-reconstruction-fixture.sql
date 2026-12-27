@@ -20,4 +20,5 @@ grant execute on function auth.uid() to authenticated, service_role;
 
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-000000000001'),
-  ('00000000-0000-4000-8000-000000000002');
+  ('00000000-0000-4000-8000-000000000002'),
+  ('6f984fc5-2d83-47e1-a739-7ae93adb5e44');
