@@ -273,11 +273,11 @@ async function getQuote() {
           (step.swapInfo.label != null && (typeof step.swapInfo.label !== 'string' || step.swapInfo.label.length > 80))))) {
       throw new Error('Jupiter quote route plan is malformed or exceeds the supported route limit.');
     }
-    const validBps = value => value == null || (Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 10000);
+    const validBps = value => value == null || ((typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) && Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) <= 10000);
     if (!validBps(data.feeBps) || (data.platformFee != null &&
         (typeof data.platformFee !== 'object' || Array.isArray(data.platformFee) ||
          !validBps(data.platformFee.feeBps) ||
-         (data.platformFee.amount != null && (typeof data.platformFee.amount !== 'string' || !/^\\d+$/.test(data.platformFee.amount)))))) {
+         (data.platformFee.amount != null && (typeof data.platformFee.amount !== 'string' || !/^\d+$/.test(data.platformFee.amount)))))) {
       throw new Error('Jupiter quote fee metadata is malformed or outside supported bounds.');
     }
     if (data.feeMint != null && (typeof data.feeMint !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.feeMint))) {
