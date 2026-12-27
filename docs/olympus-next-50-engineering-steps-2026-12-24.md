@@ -17,8 +17,8 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 6 | Confirm all checks pass on this milestone branch | PASS — run 52048156574 |
 | 7 | Review quote Edge Function response contract and server-side validation | PASS — PR #100 merged; run 52048156574 |
 | 8 | Add quote response schema/version validation and reject unknown shapes | PASS — PR #100 merged; run 52048156574 |
-| 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
-| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
+| 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL — frozen quote-only snapshot includes exact mints, amounts, selected slippage, wallet/destination/fee payer and 30-second expiry; execution-intent binding still pending. |
+| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL — review invalidation on account change/disconnect covered by browser tests; dedicated provider compatibility tests added in this PR, pending CI. |
 | 11 | Add request cancellation and out-of-order response tests | PASS — PR #100 merged; CI run 52048156574 |
 | 12 | Add explicit quote expiry countdown and refresh behavior | PASS — PR #101 merged; CI run 52050617938 |
 | 13 | Validate price-impact bounds and malformed numeric fields | PASS — PR #101 merged; CI run 52050617938 |
@@ -31,14 +31,14 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot includes wallet, destination, fee payer, slippage ceiling, mints, amounts, and expiry; executable intent schema blocked on transaction design |
 | 21 | Design Jupiter Swap API adapter against current documented API version | DESIGN COMPLETE IN PR — Build-style audit boundary documented; no transaction request or execution code added. |
 | 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
-| 23 | Keep Devnet memo signing isolated from any swap transaction code | IN PROGRESS |
+| 23 | Keep Devnet memo signing isolated from any swap transaction code | PASS — static and browser regression checks assert the quote-only swap module contains no signing/submission methods; Devnet memo harness remains separately scoped. |
 | 24 | Add transaction deserialization and instruction allowlist design | PARTIAL IN PR — fail-closed reference gate accepts only independently decoded audit records; real Solana deserialization and program-specific decoders are not implemented. |
 | 25 | Reject unexpected programs, accounts, fee transfers, and token approvals | PARTIAL IN PR — reference gate rejects unknown programs/kinds/accounts, transfers, approvals, authority changes, tips, and extra fee recipients; no production program registry exists yet. |
 | 26 | Verify transaction fee payer equals the connected customer wallet | PARTIAL IN PR — reference gate checks fee payer and required signer against customer wallet; not yet applied to a deserialized chain transaction. |
 | 27 | Verify transaction input/output mints and amounts against approved review | PARTIAL IN PR — reference gate checks exact approved mint pair and input amount; actual token-account/instruction reconciliation remains pending. |
 | 28 | Verify minimum output, slippage, and quote expiry immediately before signing | PARTIAL IN PR — reference gate checks minimum output, slippage floor, and quote expiry; no signing path exists. |
 | 29 | Add blockhash expiry and stale-transaction rejection tests | PARTIAL IN PR — reference gate rejects an unverified/stale-blockhash flag; real blockhash lookup and expiry tests remain pending. |
-| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | NOT STARTED |
+| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | IN PR — namespaced Phantom, legacy Phantom and Solflare connect/account-change/disconnect tests; no-wallet fallback and zero signing/submission assertions; CI pending. |
 | 31 | Add explicit customer-only sign action with no automatic signing | NOT STARTED |
 | 32 | Add independent signature verification for a swap transaction | NOT STARTED |
 | 33 | Add a separately approved submission adapter with no retry ambiguity | NOT STARTED |
