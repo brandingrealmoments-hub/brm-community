@@ -1,0 +1,97 @@
+/* Olympus Exchange · Jupiter Swap API V2 Build envelope audit
+ * Structural, offline, audit-only. Normalizes every documented instruction
+ * group and runs only the repository's partial known-program decoder.
+ * It is NOT a complete Jupiter/DEX/CPI semantic decoder and never authorizes
+ * signing, submission, or execution.
+ */
+'use strict';
+const { PublicKey } = require('@solana/web3.js');
+const { decodeKnownProgramInstruction } = require('./olympus-known-program-audit');
+
+function fail(reason, details={}) {
+  return { ok:false, mode:'jupiter_build_audit_only', executionAuthorized:false, reason, ...details };
+}
+function validAddress(value) {
+  if (typeof value !== 'string') return false;
+  try { return new PublicKey(value).toBase58() === value; } catch { return false; }
+}
+function normalizeInstruction(raw, group, index) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
+      !validAddress(raw.programId) || typeof raw.data !== 'string' ||
+      !Array.isArray(raw.accounts) || raw.accounts.length > 256) return null;
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(raw.data)) return null;
+  const bytes=Buffer.from(raw.data,'base64');
+  if (bytes.toString('base64')!==raw.data || bytes.length>4096) return null;
+  const accounts=[];
+  for (const a of raw.accounts) {
+    if (!a || !validAddress(a.pubkey) || typeof a.isSigner!=='boolean' || typeof a.isWritable!=='boolean') return null;
+    accounts.push({address:a.pubkey,isSigner:a.isSigner,isWritable:a.isWritable});
+  }
+  return {group,index,programId:raw.programId,dataBase64:raw.data,accounts};
+}
+function auditJupiterBuildResponse(build) {
+  if (!build || typeof build!=='object' || Array.isArray(build)) return fail('build_response_missing');
+  if (build.transactionVersion!=='0') return fail('unsupported_or_missing_transaction_version');
+  if (!build.swapInstruction || !Array.isArray(build.setupInstructions) ||
+      !Array.isArray(build.computeBudgetInstructions) || !Array.isArray(build.otherInstructions) ||
+      !(build.cleanupInstruction===null || (build.cleanupInstruction && typeof build.cleanupInstruction==='object')) ||
+      !(build.tipInstruction===undefined || build.tipInstruction===null || typeof build.tipInstruction==='object')) {
+    return fail('build_instruction_groups_incomplete');
+  }
+  if (!build.addressesByLookupTableAddress || typeof build.addressesByLookupTableAddress!=='object' ||
+      Array.isArray(build.addressesByLookupTableAddress)) return fail('lookup_table_map_missing');
+  for (const [key,addresses] of Object.entries(build.addressesByLookupTableAddress)) {
+    if (!validAddress(key) || !Array.isArray(addresses) || addresses.some(a=>!validAddress(a))) {
+      return fail('lookup_table_map_malformed');
+    }
+  }
+  if (!build.blockhashWithMetadata || !Array.isArray(build.blockhashWithMetadata.blockhash) ||
+      build.blockhashWithMetadata.blockhash.length!==32 ||
+      build.blockhashWithMetadata.blockhash.some(n=>!Number.isInteger(n)||n<0||n>255) ||
+      !Number.isSafeInteger(build.blockhashWithMetadata.lastValidBlockHeight) ||
+      build.blockhashWithMetadata.lastValidBlockHeight<=0) return fail('blockhash_metadata_malformed');
+
+  const groups=[
+    ['computeBudgetInstructions',build.computeBudgetInstructions],
+    ['setupInstructions',build.setupInstructions],
+    ['swapInstruction',[build.swapInstruction]],
+    ['cleanupInstruction',build.cleanupInstruction?[build.cleanupInstruction]:[]],
+    ['otherInstructions',build.otherInstructions],
+    ['tipInstruction',build.tipInstruction?[build.tipInstruction]:[]]
+  ];
+  const normalized=[];
+  for (const [name,items] of groups) {
+    if (!Array.isArray(items)) return fail('instruction_group_malformed',{group:name});
+    for (let i=0;i<items.length;i++) {
+      const item=normalizeInstruction(items[i],name,i);
+      if (!item) return fail('instruction_payload_malformed',{group:name,index:i});
+      normalized.push(item);
+    }
+  }
+  if (!normalized.length) return fail('no_instructions');
+  const audited=normalized.map(ix=>{
+    const decoded=decodeKnownProgramInstruction(ix);
+    return {group:ix.group,index:ix.index,programId:ix.programId,
+      decoded:decoded.ok,kind:decoded.kind||null,reason:decoded.reason||null,
+      amountBaseUnits:decoded.amountBaseUnits||decoded.amountLamports||null};
+  });
+  const unknown=audited.filter(x=>!x.decoded);
+  return {
+    ok:unknown.length===0,
+    mode:'jupiter_build_audit_only',
+    executionAuthorized:false,
+    transactionVersion:build.transactionVersion,
+    instructionCount:normalized.length,
+    instructionAudit:audited,
+    unresolvedInstructionCount:unknown.length,
+    unresolvedInstructions:unknown.map(x=>({group:x.group,index:x.index,programId:x.programId,reason:x.reason})),
+    lookupTableAddresses:Object.keys(build.addressesByLookupTableAddress).sort(),
+    blockhashLastValidBlockHeight:build.blockhashWithMetadata.lastValidBlockHeight,
+    completeSemanticCoverage:false,
+    innerCpiEffectsVerified:false,
+    tokenAccountMintOwnershipVerified:false,
+    totalWalletEffectsReconciled:false,
+    warning:'A structural pass is not a swap safety verdict. Jupiter/DEX programs, CPI effects, token-account ownership, Token-2022 extensions, and full wallet effects require independent decoders and trusted chain-state verification. Never sign or submit from this report.'
+  };
+}
+module.exports={auditJupiterBuildResponse};
