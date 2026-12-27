@@ -25,9 +25,9 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 14 | Validate route-plan structure without rendering untrusted HTML | PASS — PR #101 merged; CI run 52050617938 |
 | 15 | Validate fee basis points, amount strings, and fee-mint address shape | PASS — PR #101 merged; CI run 52050617938; authoritative mint-decimal lookup remains pending |
 | 16 | Add supported-token allowlist and mint metadata provenance | PARTIAL — exact SOL/USDC pair is allowlisted; broader verified-token metadata registry pending |
-| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | IMPLEMENTED IN PR — 1% default, selectable 0.25–3% ceiling; CI pending |
+| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | IMPLEMENTED IN PR — 1% default, selectable 0.25–3% quote-review ceiling; transaction-level enforcement remains pending |
 | 18 | Add SOL balance and estimated network-fee preview without signing | PARTIAL IN PR — read-only confirmed SOL balance preview added; exact network fee intentionally unavailable until a real transaction message exists |
-| 19 | Add destination wallet and fee-payer identity checks | IMPLEMENTED IN PR — review snapshot binds destination and fee payer to connected wallet; confirmation rechecks identity |
+| 19 | Add destination wallet and fee-payer identity checks | PARTIAL IN PR — review binds intended destination and fee payer to connected wallet; actual transaction identity validation remains pending until transaction construction is reviewed |
 | 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot includes wallet, destination, fee payer, slippage ceiling, mints, amounts, and expiry; executable intent schema blocked on transaction design |
 | 21 | Design Jupiter Swap API adapter against current documented API version | BLOCKED — API design review |
 | 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
