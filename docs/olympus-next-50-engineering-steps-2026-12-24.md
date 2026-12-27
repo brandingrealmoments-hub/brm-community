@@ -9,26 +9,26 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 
 | # | Work item | Status |
 |---:|---|---|
-| 1 | Confirm PR #96 Devnet memo-signing harness CI | PASS — run 203 |
-| 2 | Require exact SOL input mint and USDC output mint in quote response | IMPLEMENTED — awaiting CI |
-| 3 | Require exact requested input amount in quote response | IMPLEMENTED — awaiting CI |
-| 4 | Require a positive minimum-output threshold not greater than quoted output | IMPLEMENTED — awaiting CI |
-| 5 | Add browser regressions for wrong mint pair and inconsistent minimum output | IMPLEMENTED — awaiting CI |
-| 6 | Confirm all checks pass on this milestone branch | PENDING |
-| 7 | Review quote Edge Function response contract and server-side validation | IMPLEMENTED — server validates provider mint pair, exact input, output amount, and minimum-output threshold; CI pending |
-| 8 | Add quote response schema/version validation and reject unknown shapes | IMPLEMENTED — schemaVersion 1 and quote_only mode required; CI pending |
+| 1 | Confirm Devnet memo-signing harness CI | PASS — PR #98 merged; run 203 |
+| 2 | Require exact SOL input mint and USDC output mint in quote response | PASS — PR #100 merged; run 52048156574 |
+| 3 | Require exact requested input amount in quote response | PASS — PR #100 merged; run 52048156574 |
+| 4 | Require a positive minimum-output threshold not greater than quoted output | PASS — PR #100 merged; run 52048156574 |
+| 5 | Add browser regressions for wrong mint pair and inconsistent minimum output | PASS — PR #100 merged; run 52048156574 |
+| 6 | Confirm all checks pass on this milestone branch | PASS — run 52048156574 |
+| 7 | Review quote Edge Function response contract and server-side validation | PASS — PR #100 merged; run 52048156574 |
+| 8 | Add quote response schema/version validation and reject unknown shapes | PASS — PR #100 merged; run 52048156574 |
 | 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
 | 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
 | 11 | Add request cancellation and out-of-order response tests | IMPLEMENTED — superseded requests are aborted and late responses ignored; CI pending |
-| 12 | Add explicit quote expiry countdown and refresh behavior | NOT STARTED |
-| 13 | Validate price-impact bounds and malformed numeric fields | NOT STARTED |
-| 14 | Validate route-plan structure without rendering untrusted HTML | PARTIAL |
-| 15 | Verify fee fields and fee mint metadata against authoritative mint decimals | NOT STARTED |
-| 16 | Add supported-token allowlist and mint metadata provenance | NOT STARTED |
+| 12 | Add explicit quote expiry countdown and refresh behavior | IMPLEMENTED — local 30-second countdown; expired quotes invalidate review; CI pending |
+| 13 | Validate price-impact bounds and malformed numeric fields | IMPLEMENTED — reject non-finite/out-of-range price impact and malformed fee numbers; CI pending |
+| 14 | Validate route-plan structure without rendering untrusted HTML | IMPLEMENTED — server and browser bound route steps/labels; CI pending |
+| 15 | Validate fee basis points, amount strings, and fee-mint address shape | IMPLEMENTED — metadata shape/bounds only; authoritative mint-decimal lookup remains pending |
+| 16 | Add supported-token allowlist and mint metadata provenance | PARTIAL — exact SOL/USDC pair is allowlisted; broader verified-token metadata registry pending |
 | 17 | Add user-configurable slippage ceiling with safe default and hard maximum | NOT STARTED |
 | 18 | Add SOL balance and estimated network-fee preview without signing | NOT STARTED |
 | 19 | Add destination wallet and fee-payer identity checks | NOT STARTED |
-| 20 | Define immutable swap-review snapshot schema | NOT STARTED |
+| 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot with wallet, mints, amounts, and expiry; executable intent schema blocked on transaction design |
 | 21 | Design Jupiter Swap API adapter against current documented API version | BLOCKED — API design review |
 | 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
 | 23 | Keep Devnet memo signing isolated from any swap transaction code | IN PROGRESS |
@@ -63,6 +63,7 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 ## Current safety invariants
 
 - No Mainnet swap transaction is built, signed, or submitted by the current implementation.
+- Live quote review snapshots are immutable and expire locally after 30 seconds; they are not executable order intents.
 - The Devnet test harness signs only a Memo-program test transaction after a separate user click; it never broadcasts it.
 - No private keys, seed phrases, or wallet custody are requested.
 - No Olympus platform fee collection, token mint, liquidity commitment, or paid service is enabled.
