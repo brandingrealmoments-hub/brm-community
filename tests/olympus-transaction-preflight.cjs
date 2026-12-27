@@ -9,7 +9,7 @@ const inputMint = 'So11111111111111111111111111111111111111112';
 const outputMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const attacker = 'AttackerWallet111111111111111111111111111';
 const policy = {
-  inputMint, outputMint,
+  cluster:'mainnet-beta',inputMint, outputMint,
   programs: [{programId:swapProgram,allowedKinds:['swap']}],
   accounts: [wallet,source,destination,attacker]
 };
@@ -33,6 +33,7 @@ function validCandidate() {
 
 assert.equal(validateDecodedSwapCandidate(validCandidate(),policy).ok,true);
 for (const [name,mutate,expected] of [
+  ['wrong cluster',x=>x.cluster='devnet', 'unsupported_cluster'],
   ['wrong fee payer',x=>x.feePayer='AttackerWallet', 'fee_payer_mismatch'],
   ['extra signer',x=>x.requiredSigners.push('AttackerWallet'), 'unexpected_required_signers'],
   ['wrong destination',x=>x.destinationAddress='AttackerWallet', 'destination_mismatch'],
@@ -46,6 +47,8 @@ for (const [name,mutate,expected] of [
   ['token approval',x=>x.instructions[0].kind='approveChecked', 'unapproved_instruction_kind'],
   ['arbitrary token transfer',x=>x.instructions[0].kind='transferChecked', 'unapproved_instruction_kind'],
   ['unapproved account',x=>x.instructions[0].accounts[1].address='AttackerAccount', 'unapproved_account'],
+  ['unknown account role',x=>x.instructions[0].accounts[1].role='unknown', 'unknown_account_role_or_flags'],
+  ['missing expiry',x=>x.quoteExpiresAt=undefined, 'quote_expired'],
   ['unexpected signer in instruction',x=>x.instructions[0].accounts.push({address:attacker,role:'extra_signer',isSigner:true,isWritable:false}), 'unexpected_instruction_signer'],
   ['unresolved lookup table',x=>x.lookupTables=[{address:'LookupTable',resolved:false}], 'unresolved_lookup_table'],
   ['unexplained lamport debit',x=>x.unexplainedLamportDebit=true, 'unexplained_debit'],
