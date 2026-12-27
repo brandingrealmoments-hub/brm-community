@@ -19,7 +19,7 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return fail('candidate_missing');
   if (!policy || typeof policy !== 'object' || Array.isArray(policy)) return fail('policy_missing');
   if (candidate.schemaVersion !== 1 || candidate.mode !== 'audit_only') return fail('unsupported_audit_schema');
-  if (candidate.cluster !== 'mainnet-beta' && candidate.cluster !== 'devnet') return fail('unsupported_cluster');
+  if ((candidate.cluster !== 'mainnet-beta' && candidate.cluster !== 'devnet') || candidate.cluster !== policy.cluster) return fail('unsupported_cluster');
   if (candidate.signatureStatus !== 'unsigned') return fail('candidate_must_be_unsigned');
   if (typeof candidate.walletAddress !== 'string' || !candidate.walletAddress) return fail('wallet_missing');
   if (candidate.feePayer !== candidate.walletAddress) return fail('fee_payer_mismatch');
@@ -39,10 +39,16 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if (BigInt(candidate.minimumOutput) * 10000n <
       BigInt(candidate.outputAmount) * BigInt(10000 - candidate.maximumSlippageBps)) return fail('slippage_ceiling_exceeded');
   if (!Array.isArray(candidate.instructions) || candidate.instructions.length === 0) return fail('instructions_missing');
+  if (!Number.isFinite(candidate.auditTimestamp) || !Number.isFinite(candidate.quoteExpiresAt) || candidate.quoteExpiresAt <= candidate.auditTimestamp) return fail('quote_expired');
   if (!Array.isArray(candidate.lookupTables) || candidate.lookupTables.some(x => !x || x.resolved !== true)) return fail('unresolved_lookup_table');
-  if (!Array.isArray(policy.programs) || !Array.isArray(policy.accounts)) return fail('allowlist_incomplete');
+  if (!Array.isArray(policy.programs) || !Array.isArray(policy.accounts) || !policy.cluster) return fail('allowlist_incomplete');
 
-  const allowedPrograms = new Map(policy.programs.map(item => [item.programId, new Set(item.allowedKinds || [])]));
+  const allowedPrograms = new Map();
+  for (const item of policy.programs) {
+    if (!item || typeof item.programId !== 'string' || !item.programId || allowedPrograms.has(item.programId) ||
+        !Array.isArray(item.allowedKinds) || item.allowedKinds.length === 0) return fail('allowlist_incomplete');
+    allowedPrograms.set(item.programId, new Set(item.allowedKinds));
+  }
   const allowedAccounts = new Set(policy.accounts);
   const seenKinds = [];
   for (const instruction of candidate.instructions) {
@@ -55,8 +61,10 @@ function validateDecodedSwapCandidate(candidate, policy) {
     if (!Array.isArray(instruction.accounts) || instruction.accounts.length === 0) return fail('instruction_accounts_missing');
     for (const account of instruction.accounts) {
       if (!account || typeof account.address !== 'string' || !allowedAccounts.has(account.address)) return fail('unapproved_account');
+      if (typeof account.isSigner !== 'boolean' || typeof account.isWritable !== 'boolean' ||
+          typeof account.role !== 'string' || !account.role || account.role === 'unknown') return fail('unknown_account_role_or_flags');
       if (account.isSigner && account.address !== candidate.walletAddress) return fail('unexpected_instruction_signer');
-      if (account.isWritable && account.role === 'unknown') return fail('unknown_writable_account_role');
+      if (account.role === 'fee_payer' && (account.address !== candidate.walletAddress || !account.isSigner || !account.isWritable)) return fail('fee_payer_instruction_mismatch');
     }
     if (instruction.kind.toLowerCase().includes('fee') || instruction.kind.toLowerCase().includes('tip')) {
       return fail('fee_or_tip_instruction_forbidden');
@@ -68,8 +76,6 @@ function validateDecodedSwapCandidate(candidate, policy) {
   if (candidate.hasTokenApproval === true || candidate.hasAuthorityChange === true) return fail('approval_or_authority_change');
   if (candidate.hasAdditionalFeeRecipient === true) return fail('additional_fee_recipient');
   if (candidate.blockhashValid !== true) return fail('stale_or_unverified_blockhash');
-  if (candidate.quoteExpiresAt <= candidate.auditTimestamp) return fail('quote_expired');
-
   return {
     ok: true,
     mode: 'audit_only',
