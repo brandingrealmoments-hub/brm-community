@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     await page.addScriptTag({path:path.resolve('olympus-solana-swap.js'),type:'module'});
     await page.getByRole('button',{name:/Get live SOL/}).click();
     await page.waitForFunction(()=>window.__requests.length===1);
-    await page.waitForTimeout(2300);
+    await page.waitForTimeout(3000);
     await page.evaluate(()=>{document.querySelector('#solanaGetQuote').disabled=false;});
     await page.getByRole('button',{name:/Get live SOL/}).click();
     await page.waitForFunction(()=>window.__requests.length===2);
