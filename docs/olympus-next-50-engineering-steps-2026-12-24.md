@@ -120,3 +120,12 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Recognized high-risk operations are surfaced by explicit semantic kind; malformed lengths, unknown variants, and unregistered programs fail closed.
 - Added offline fixtures for native transfer, token transfer, checked transfer, malformed payloads, and unregistered programs; included in CI.
 - This is intentionally not a Jupiter/DEX swap decoder. Program-specific swap semantics, account ownership/mint checks, token extensions, CPI behavior, complete instruction schemas, and full transaction effect reconciliation remain blocked. The partial decoder cannot authorize signing or submission.
+
+ 
+## Jupiter Swap API V2 Build envelope audit milestone (PR branch)
+ 
+- Added an offline normalizer for every documented V2 Build instruction group: compute budget, setup, swap, cleanup, other, and optional tip.
+- Validates v0 transaction-version selection, instruction program/account/data shape, lookup-table address-map shape, and blockhash metadata before any semantic inspection.
+- Runs the existing partial known-program decoder over every top-level instruction. Any unregistered Jupiter/DEX, compute-budget, ATA, or other instruction remains unresolved and makes the audit return a blocked result rather than a pass.
+- Tests cover all instruction groups, malformed payloads, malformed lookup-table/blockhash metadata, unsupported transaction version, and unknown-program fail-closed behavior.
+- This is structural intake plus partial top-level decoding only. It does not decode Jupiter swap semantics, DEX CPI/inner instructions, Token-2022 extensions, trusted chain state, or total wallet effects. It is not wired into the app and cannot authorize signing/submission.
