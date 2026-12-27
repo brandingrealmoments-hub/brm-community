@@ -7,10 +7,11 @@ const destination = 'CustomerDestinationAta111111111111111111111111';
 const swapProgram = 'AuditedSwapProgram1111111111111111111111111';
 const inputMint = 'So11111111111111111111111111111111111111112';
 const outputMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const attacker = 'AttackerWallet111111111111111111111111111';
 const policy = {
   inputMint, outputMint,
   programs: [{programId:swapProgram,allowedKinds:['swap']}],
-  accounts: [wallet,source,destination]
+  accounts: [wallet,source,destination,attacker]
 };
 
 function validCandidate() {
@@ -45,7 +46,7 @@ for (const [name,mutate,expected] of [
   ['token approval',x=>x.instructions[0].kind='approveChecked', 'unapproved_instruction_kind'],
   ['arbitrary token transfer',x=>x.instructions[0].kind='transferChecked', 'unapproved_instruction_kind'],
   ['unapproved account',x=>x.instructions[0].accounts[1].address='AttackerAccount', 'unapproved_account'],
-  ['unexpected signer in instruction',x=>x.instructions[0].accounts[0].isSigner=false, 'fee_payer_mismatch'],
+  ['unexpected signer in instruction',x=>x.instructions[0].accounts.push({address:attacker,role:'extra_signer',isSigner:true,isWritable:false}), 'unexpected_instruction_signer'],
   ['unresolved lookup table',x=>x.lookupTables=[{address:'LookupTable',resolved:false}], 'unresolved_lookup_table'],
   ['unexplained lamport debit',x=>x.unexplainedLamportDebit=true, 'unexplained_debit'],
   ['authority change',x=>x.hasAuthorityChange=true, 'approval_or_authority_change'],
