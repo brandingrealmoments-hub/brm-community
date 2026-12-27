@@ -9,7 +9,7 @@ const inputMint = 'So11111111111111111111111111111111111111112';
 const outputMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const attacker = 'AttackerWallet111111111111111111111111111';
 const policy = {
-  cluster:'mainnet-beta',inputMint, outputMint,
+  cluster:'mainnet-beta',inputMint, outputMint,inputAmount:'100000000',
   programs: [{programId:swapProgram,allowedKinds:['swap']}],
   accounts: [wallet,source,destination,attacker]
 };
@@ -53,6 +53,8 @@ for (const [name,mutate,expected] of [
   ['unresolved lookup table',x=>x.lookupTables=[{address:'LookupTable',resolved:false}], 'unresolved_lookup_table'],
   ['unexplained lamport debit',x=>x.unexplainedLamportDebit=true, 'unexplained_debit'],
   ['authority change',x=>x.hasAuthorityChange=true, 'approval_or_authority_change'],
+  ['missing debit audit',x=>delete x.unexplainedTokenDebit, 'unexplained_debit'],
+  ['fee instruction',x=>x.instructions[0].kind='platformFee', 'unapproved_instruction_kind'],
   ['extra fee recipient',x=>x.hasAdditionalFeeRecipient=true, 'additional_fee_recipient'],
   ['stale blockhash',x=>x.blockhashValid=false, 'stale_or_unverified_blockhash'],
   ['expired quote',x=>x.quoteExpiresAt=1000, 'quote_expired']
