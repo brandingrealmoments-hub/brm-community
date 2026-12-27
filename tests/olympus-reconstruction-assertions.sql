@@ -6,13 +6,31 @@ insert into public.olympus_paper_accounts(user_id) values
   ('00000000-0000-4000-8000-000000000001'),
   ('00000000-0000-4000-8000-000000000002');
 
+insert into public.olympus_paper_orders
+  (id,user_id,market_symbol,side,quantity,execution_price,notional_cents,order_status,execution_mode,idempotency_key)
+values
+  ('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','ALPHA','buy',1,1,100,'simulated','paper','isolation-user-one'),
+  ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','BRAVO','buy',2,2,400,'simulated','paper','isolation-user-two');
+
+insert into public.olympus_paper_positions(user_id,market_symbol,quantity) values
+  ('00000000-0000-4000-8000-000000000001','ALPHA',1),
+  ('00000000-0000-4000-8000-000000000002','BRAVO',2);
+
+insert into public.olympus_paper_ledger(user_id,order_id,entry_type,amount_cents,note) values
+  ('00000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','paper_buy',-100,'isolation fixture'),
+  ('00000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','paper_buy',-400,'isolation fixture');
+
 -- Owner sees only their own records.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 do $assert$
 begin
-  if (select count(*) from public.olympus_paper_accounts) <> 1 then
-    raise exception 'RLS owner isolation failed for first user';
+  if (select count(*) from public.olympus_paper_accounts) <> 1
+     or (select count(*) from public.olympus_paper_orders) <> 1
+     or (select count(*) from public.olympus_paper_positions) <> 1
+     or (select count(*) from public.olympus_paper_ledger) <> 1
+     or exists (select 1 from public.olympus_paper_orders where market_symbol <> 'ALPHA') then
+    raise exception 'RLS owner isolation failed for first user across account, order, position, and ledger';
   end if;
 end;
 $assert$;
@@ -23,8 +41,12 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002'
 set local role authenticated;
 do $assert$
 begin
-  if (select count(*) from public.olympus_paper_accounts) <> 1 then
-    raise exception 'RLS owner isolation failed for second user';
+  if (select count(*) from public.olympus_paper_accounts) <> 1
+     or (select count(*) from public.olympus_paper_orders) <> 1
+     or (select count(*) from public.olympus_paper_positions) <> 1
+     or (select count(*) from public.olympus_paper_ledger) <> 1
+     or exists (select 1 from public.olympus_paper_orders where market_symbol <> 'BRAVO') then
+    raise exception 'RLS owner isolation failed for second user across account, order, position, and ledger';
   end if;
 end;
 $assert$;
@@ -52,6 +74,7 @@ begin
      or has_table_privilege('anon','public.olympus_paper_orders','SELECT')
      or has_function_privilege('anon','public.olympus_execute_paper_order(text,text,numeric,numeric,text)','EXECUTE')
      or has_function_privilege('anon','public.olympus_consume_quote_rate_limit()','EXECUTE')
+     or has_function_privilege('anon','public.olympus_founder_dashboard_snapshot()','EXECUTE')
      or has_table_privilege('anon','public.olympus_quote_rate_limits','SELECT')
      or has_table_privilege('authenticated','public.olympus_quote_rate_limits','SELECT')
      or has_table_privilege('authenticated','public.olympus_quote_rate_limits','INSERT')
@@ -66,7 +89,8 @@ begin
     raise exception 'Direct authenticated table write unexpectedly granted';
   end if;
   if not has_function_privilege('authenticated','public.olympus_execute_paper_order(text,text,numeric,numeric,text)','EXECUTE')
-     or not has_function_privilege('authenticated','public.olympus_consume_quote_rate_limit()','EXECUTE') then
+     or not has_function_privilege('authenticated','public.olympus_consume_quote_rate_limit()','EXECUTE')
+     or not has_function_privilege('authenticated','public.olympus_founder_dashboard_snapshot()','EXECUTE') then
     raise exception 'Expected authenticated RPC grant missing';
   end if;
   if not exists (select 1 from pg_roles where rolname='service_role' and rolbypassrls) then
@@ -124,6 +148,47 @@ begin
   end if;
 end;
 $assert$;
+
+
+-- Founder dashboard RPC is callable only by the exact Founder subject, not by email/UI claims.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+do $founder_denied$
+declare
+  v_denied boolean := false;
+begin
+  begin
+    perform public.olympus_founder_dashboard_snapshot();
+  exception when sqlstate '42501' then
+    v_denied := true;
+  end;
+  if not v_denied then
+    raise exception 'Non-Founder authenticated user accessed Founder dashboard snapshot';
+  end if;
+end;
+$founder_denied$;
+reset role;
+
+-- The Founder subject receives the aggregate snapshot, with no member email or account identifiers.
+select set_config('request.jwt.claim.sub','6f984fc5-2d83-47e1-a739-7ae93adb5e44',true);
+set local role authenticated;
+do $founder_allowed$
+declare
+  v_snapshot jsonb;
+begin
+  v_snapshot := public.olympus_founder_dashboard_snapshot();
+  if v_snapshot->>'paper_accounts' <> '2'
+     or v_snapshot->>'paper_orders' <> '2'
+     or v_snapshot->>'paper_positions' <> '2'
+     or v_snapshot->>'ledger_entries' <> '2'
+     or jsonb_array_length(v_snapshot->'recent_orders') <> 2
+     or v_snapshot ? 'member_emails'
+     or v_snapshot ? 'user_ids' then
+    raise exception 'Founder snapshot aggregate or privacy contract failed';
+  end if;
+end;
+$founder_allowed$;
+reset role;
 
 -- Authenticated RPCs must reject a signed-in role with no authenticated subject.
 select set_config('request.jwt.claim.sub','',true);
