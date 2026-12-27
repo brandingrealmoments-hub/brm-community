@@ -23,10 +23,10 @@ const checks = [
 
   ['Founder page requests the server-authorized aggregate RPC', founderPage.includes("client.rpc('olympus_founder_dashboard_snapshot')")],
   ['Founder page handles server-side permission denial', founderPage.includes("error?.code==='42501'")],
-  ['Founder RPC checks the authenticated subject server-side', /if auth\\.uid\\(\\) is distinct from '6f984fc5-2d83-47e1-a739-7ae93adb5e44'::uuid then/.test(reconstructedBaseline)],
+  ['Founder RPC checks the authenticated subject server-side', reconstructedBaseline.includes("if auth.uid() is distinct from '6f984fc5-2d83-47e1-a739-7ae93adb5e44'::uuid then")],
   ['Founder RPC denies non-Founder sessions with SQLSTATE 42501', reconstructedBaseline.includes("raise exception 'Founder access required' using errcode = '42501'")],
-  ['Founder RPC is not executable by anonymous users', /revoke all on function public\\.olympus_founder_dashboard_snapshot\\(\\) from public, anon/i.test(reconstructedBaseline)],
-  ['Founder RPC grants authenticated role only a server-checked execution path', /grant execute on function public\\.olympus_founder_dashboard_snapshot\\(\\) to authenticated, service_role/i.test(reconstructedBaseline)],
+  ['Founder RPC is not executable by anonymous users', reconstructedBaseline.includes('revoke all on function public.olympus_founder_dashboard_snapshot() from public, anon')],
+  ['Founder RPC grants authenticated role only a server-checked execution path', reconstructedBaseline.includes('grant execute on function public.olympus_founder_dashboard_snapshot() to authenticated, service_role')],
   ['Founder aggregate omits member email addresses and user IDs', !/member_emails|user_ids/.test(reconstructedBaseline.slice(reconstructedBaseline.indexOf('create or replace function public.olympus_founder_dashboard_snapshot'), reconstructedBaseline.indexOf('revoke all on function public.olympus_consume_quote_rate_limit')))],
   ['browser app targets the isolated development project', html.includes('https://hcozvaoriwnepkymkhkx.supabase.co')],
   ['browser app does not reference the production Supabase project', !html.includes('xsmmjtbzplxswzaxufqx')],
