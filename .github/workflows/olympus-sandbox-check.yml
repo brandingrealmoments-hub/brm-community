@@ -121,6 +121,7 @@ jobs:
           node tests/olympus-development-readonly-verification.cjs
           node tests/olympus-transaction-preflight.cjs
           node tests/olympus-solana-transaction-decoder.cjs
+          node tests/olympus-known-program-audit.cjs
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-wallet-adapter-compat.cjs
   reconstructed-migration-replay:

@@ -112,3 +112,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Added offline mocked-RPC tests for valid/invalid blockhash observations, unavailable lookup tables, malformed message versions, and RPC failures.
 - Added the test to the Olympus sandbox CI workflow.
 - This is an observation layer only. It does not declare a transaction safe, verify semantic instruction behavior, or authorize signing/submission. RPC results are time-sensitive and require independent review.
+
+
+## Known-program instruction audit milestone (PR branch)
+
+- Added partial strict decoders for System Program native transfers and selected SPL Token / Token-2022 transfer, approval, authority, mint, burn, close, freeze, and thaw variants.
+- Recognized high-risk operations are surfaced by explicit semantic kind; malformed lengths, unknown variants, and unregistered programs fail closed.
+- Added offline fixtures for native transfer, token transfer, checked transfer, malformed payloads, and unregistered programs; included in CI.
+- This is intentionally not a Jupiter/DEX swap decoder. Program-specific swap semantics, account ownership/mint checks, token extensions, CPI behavior, complete instruction schemas, and full transaction effect reconciliation remain blocked. The partial decoder cannot authorize signing or submission.
