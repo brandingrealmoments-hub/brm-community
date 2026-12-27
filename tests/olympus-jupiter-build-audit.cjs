@@ -18,13 +18,13 @@ const base={
  blockhashWithMetadata:{blockhash:Array(32).fill(7),lastValidBlockHeight:12345}
 };
 let r=auditJupiterBuildResponse(base);
-assert.equal(r.ok,true);
+assert.equal(r.structureValid,true);
 assert.equal(r.executionAuthorized,false);
 assert.equal(r.completeSemanticCoverage,false);
 assert.equal(r.instructionAudit[0].kind,'systemTransfer');
 
 r=auditJupiterBuildResponse({...base,setupInstructions:[ix('ComputeBudget111111111111111111111111111111')]});
-assert.equal(r.ok,false);
+assert.equal(r.allTopLevelInstructionsDecoded,false);
 assert.equal(r.reason,undefined);
 assert.equal(r.unresolvedInstructionCount,1);
 assert.equal(r.unresolvedInstructions[0].group,'setupInstructions');
@@ -42,6 +42,6 @@ assert.equal(r.reason,'lookup_table_map_malformed');
 r=auditJupiterBuildResponse({...base,blockhashWithMetadata:{blockhash:[1],lastValidBlockHeight:1}});
 assert.equal(r.reason,'blockhash_metadata_malformed');
 r=auditJupiterBuildResponse({...base,otherInstructions:[ix('BPFLoaderUpgradeab1e11111111111111111111111')]});
-assert.equal(r.ok,false);
+assert.equal(r.allTopLevelInstructionsDecoded,false);
 assert.equal(r.unresolvedInstructionCount,1);
 console.log('Jupiter Build envelope audit fixtures passed; unresolved semantics fail closed.');
