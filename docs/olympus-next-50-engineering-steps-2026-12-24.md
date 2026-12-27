@@ -18,14 +18,14 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 7 | Review quote Edge Function response contract and server-side validation | PASS — PR #100 merged; run 52048156574 |
 | 8 | Add quote response schema/version validation and reject unknown shapes | PASS — PR #100 merged; run 52048156574 |
 | 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL — frozen quote-only snapshot includes exact mints, amounts, selected slippage, wallet/destination/fee payer and 30-second expiry; execution-intent binding still pending. |
-| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL — review invalidation on account change/disconnect covered by browser tests; dedicated Phantom/Solflare compatibility tests and explicit disconnect stale-review clearing added in this PR, pending CI. |
+| 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL — PR #103 merged; compatibility and stale-review invalidation tests pass, but a complete transaction-bound race test remains pending. |
 | 11 | Add request cancellation and out-of-order response tests | PASS — PR #100 merged; CI run 52048156574 |
 | 12 | Add explicit quote expiry countdown and refresh behavior | PASS — PR #101 merged; CI run 52050617938 |
 | 13 | Validate price-impact bounds and malformed numeric fields | PASS — PR #101 merged; CI run 52050617938 |
 | 14 | Validate route-plan structure without rendering untrusted HTML | PASS — PR #101 merged; CI run 52050617938 |
 | 15 | Validate fee basis points, amount strings, and fee-mint address shape | PASS — PR #101 merged; CI run 52050617938; authoritative mint-decimal lookup remains pending |
 | 16 | Add supported-token allowlist and mint metadata provenance | PARTIAL — exact SOL/USDC pair is allowlisted; broader verified-token metadata registry pending |
-| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | IMPLEMENTED IN PR — 1% default, selectable 0.25–3% quote-review ceiling; transaction-level enforcement remains pending |
+| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | PARTIAL — PR #102 merged; 1% default and selectable 0.25–3% quote-review ceiling; transaction-level enforcement remains pending. |
 | 18 | Add SOL balance and estimated network-fee preview without signing | PARTIAL IN PR — read-only confirmed SOL balance preview added; exact network fee intentionally unavailable until a real transaction message exists |
 | 19 | Add destination wallet and fee-payer identity checks | PARTIAL IN PR — review binds intended destination and fee payer to connected wallet; actual transaction identity validation remains pending until transaction construction is reviewed |
 | 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot includes wallet, destination, fee payer, slippage ceiling, mints, amounts, and expiry; executable intent schema blocked on transaction design |
@@ -38,7 +38,7 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 27 | Verify transaction input/output mints and amounts against approved review | PARTIAL IN PR — reference gate checks exact approved mint pair and input amount; actual token-account/instruction reconciliation remains pending. |
 | 28 | Verify minimum output, slippage, and quote expiry immediately before signing | PARTIAL IN PR — reference gate checks minimum output, slippage floor, and quote expiry; no signing path exists. |
 | 29 | Add blockhash expiry and stale-transaction rejection tests | PARTIAL IN PR — reference gate rejects an unverified/stale-blockhash flag; real blockhash lookup and expiry tests remain pending. |
-| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | IN PR — namespaced Phantom, legacy Phantom and Solflare connect/account-change/disconnect tests; no-wallet fallback and zero signing/submission assertions; CI pending. |
+| 30 | Add wallet adapter compatibility tests for Phantom and Solflare | PASS — PR #103 merged; namespaced/legacy Phantom, Solflare, no-wallet fallback, and no-signing/submission assertions pass. |
 | 31 | Add explicit customer-only sign action with no automatic signing | NOT STARTED |
 | 32 | Add independent signature verification for a swap transaction | NOT STARTED |
 | 33 | Add a separately approved submission adapter with no retry ambiguity | NOT STARTED |
@@ -46,9 +46,9 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 35 | Add idempotent order intent and duplicate-submit prevention | NOT STARTED |
 | 36 | Add failed, expired, dropped, and partially observed transaction recovery | NOT STARTED |
 | 37 | Add reconciliation between wallet signature, chain result, and UI state | NOT STARTED |
-| 38 | Add two-account and adversarial authorization tests | NOT STARTED |
-| 39 | Independently review SECURITY DEFINER functions and RLS policies | BLOCKED — independent reviewer |
-| 40 | Verify Founder-only authorization server-side, not by UI visibility | NOT STARTED |
+| 38 | Add two-account and adversarial authorization tests | PASS — PR #104 merged; CI replay verifies owner isolation across accounts, orders, positions, and ledger plus stranger denial. |
+| 39 | Independently review SECURITY DEFINER functions and RLS policies | BLOCKED — independent qualified reviewer; automated regression guard is being added in PR #105 but does not replace independent review. |
+| 40 | Verify Founder-only authorization server-side, not by UI visibility | PASS — PR #104 merged; reconstructed replay verifies exact Founder subject, non-Founder 42501 denial, and anon execute denial. Independent review remains pending. |
 | 41 | Create separate production Supabase project and least-privilege roles | BLOCKED — explicit production approval |
 | 42 | Configure production secrets, origins, rate limits, and key rotation | BLOCKED — production environment |
 | 43 | Add monitoring, alerting, audit logs, and incident response runbook | NOT STARTED |
@@ -90,3 +90,10 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - PR #96 Devnet signature harness: https://github.com/brandingrealmoments-hub/brm-community/pull/96
 - Prior passing run 203: https://github.com/brandingrealmoments-hub/brm-community/actions/runs/51681972968
 - Quote integrity milestone branch: feat/olympus-quote-integrity-and-launch-50-steps-2026-12-24
+
+
+## SECURITY DEFINER and RLS regression guard (PR #105)
+
+- Adds disposable PostgreSQL catalog assertions for all three Olympus SECURITY DEFINER functions: expected function count, postgres ownership, fixed function-level search_path, and no PUBLIC EXECUTE grant.
+- Verifies RLS remains enabled on all five paper/rate-limit tables; the four customer tables retain only authenticated owner-scoped SELECT policies; the quote rate-limit table has no direct API policy.
+- These checks protect the reconstructed CI baseline from accidental privilege drift. They do not inspect or modify the live Supabase project and do not constitute an independent security review.
