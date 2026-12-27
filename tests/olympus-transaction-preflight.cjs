@@ -41,7 +41,7 @@ for (const [name,mutate,expected] of [
   ['wrong input mint',x=>x.inputMint='BadMint', 'mint_pair_mismatch'],
   ['wrong output mint',x=>x.outputMint='BadMint', 'mint_pair_mismatch'],
   ['altered input amount',x=>x.inputAmount='100000001', 'input_amount_mismatch'],
-  ['zero output',x=>x.outputAmount='0', 'output_amount_review_mismatch'],
+  ['zero output',x=>x.outputAmount='0', 'invalid_output_amount'],
   ['altered quoted output',x=>x.outputAmount='2000001', 'output_amount_review_mismatch'],
   ['minimum output above output',x=>x.minimumOutput='2000001', 'minimum_output_review_mismatch'],
   ['altered review minimum',x=>x.minimumOutput='1980000', 'minimum_output_review_mismatch'],
