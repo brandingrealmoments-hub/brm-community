@@ -7,6 +7,10 @@ const { chromium } = require('playwright');
   assert.match(source, /Review swap intent/, 'review action must be visible');
   assert.match(source, /Confirm review · test only/, 'confirmation must be explicitly test-only');
   assert.match(source, /quoteReceivedAt/, 'review must be tied to quote timestamp');
+  assert.match(source, /maximumSlippageBps/, 'review must bind the selected slippage ceiling');
+  assert.match(source, /destinationAddress: walletAddress/, 'destination must be bound to the connected wallet');
+  assert.match(source, /feePayerAddress: walletAddress/, 'fee payer must be bound to the connected wallet');
+  assert.match(source, /quoteWithinSlippageCeiling/, 'quotes above the user-selected slippage ceiling must fail closed');
   assert.match(source, /Date\.now\(\) - latestQuote\.receivedAt > 30000/, 'review must reject stale quotes');
   assert.doesNotMatch(source, /signTransaction|sendTransaction|VersionedTransaction|swap\/v2\/execute/, 'preflight must not contain transaction execution capabilities');
 
@@ -28,6 +32,7 @@ const { chromium } = require('playwright');
         signTransaction: async () => { window.__signCalls++; throw new Error('must never be called'); },
         sendTransaction: async () => { window.__sendCalls++; throw new Error('must never be called'); }
       };
+      window.fetch = async () => ({ok:true,json:async()=>({jsonrpc:'2.0',id:1,result:{context:{slot:123},value:2500000000}})});
       window.olympusSession = {access_token:'test-token',user:{id:'test-user'}};
       window.__quoteData = {
         inputMint:'So11111111111111111111111111111111111111112',
@@ -45,12 +50,25 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(), true, 'wallet is required before review');
     await page.getByRole('button',{name:'Connect wallet'}).click();
     await page.waitForFunction(()=>!document.querySelector('#solanaReviewSwap')?.disabled);
+    await page.waitForFunction(()=>document.querySelector('#solanaWalletBalance')?.textContent.includes('2.500000000 SOL'));
+    assert.match(await page.locator('#solanaWalletBalance').innerText(),/Read-only wallet balance/);
+    assert.match(await page.locator('body').innerText(),/Network fee estimate unavailable in quote-only mode/);
+    await page.locator('#solanaSlippageCeiling').selectOption('25');
+    await page.waitForTimeout(2300);
+    await page.getByRole('button',{name:/Get live SOL/}).click();
+    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('slippage ceiling'));
+    assert.equal(await page.locator('#solanaReviewSwap').isDisabled(),true,'quote above the selected 0.25% ceiling cannot be reviewed');
+    await page.locator('#solanaSlippageCeiling').selectOption('100');
+    await page.waitForTimeout(2300);
+    await page.getByRole('button',{name:/Get live SOL/}).click();
+    await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('Live quote · expires in'));
     await page.getByRole('button',{name:'Review swap intent'}).click();
     const review=await page.locator('#solanaSwapReview').innerText();
     assert.match(review,/Spend 0\.100000000 SOL/);
     assert.match(review,/Indicative receive 5\.912136 USDC/);
     assert.match(review,/Minimum threshold 5\.890000 USDC/);
     assert.match(review,/REVIEW ONLY/);
+    assert.equal(await page.locator('#solanaSlippageCeiling').inputValue(),'100','default slippage ceiling is 1%');
     await page.evaluate(() => window.solana.emit('accountChanged',{toBase58:()=> 'AbCdEfgh12345678'}));
     assert.equal(await page.locator('#solanaConfirmReview').isDisabled(),true,'account change invalidates prior confirmation');
     assert.match(await page.locator('#solanaSwapReview').innerText(),/account changed/);
@@ -81,7 +99,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(()=>document.querySelector('#solanaQuoteStatus')?.textContent.includes('minimum-output threshold'));
     assert.equal(await page.locator('#solanaReviewSwap').isDisabled(),true,'inconsistent minimum output cannot be reviewed');
 
-    console.log('PASS: quote-bound review, wallet-required preflight, exact mint/amount checks, consistent minimum output, explicit local confirmation, and zero signing/submission calls.');
+    console.log('PASS: quote-bound review, 1% default / 3% maximum slippage ceiling, connected-wallet destination and fee-payer binding, exact mint/amount checks, explicit local confirmation, and zero signing/submission calls.');
   } finally {
     await browser.close();
   }

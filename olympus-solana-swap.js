@@ -14,7 +14,10 @@ section.innerHTML = `
     <div id="solanaWalletStatus" class="muted" style="font-size:12px;overflow-wrap:anywhere;flex:1">Wallet not connected · no wallet permission requested</div>
     <div class="controls"><button id="solanaWalletConnect">Connect wallet</button><button id="solanaWalletDisconnect" class="ghost" disabled>Disconnect</button></div>
   </div>
+  <div id="solanaWalletBalance" class="notice">SOL balance · not yet checked. Wallet connection is read-only.</div>
+  <div class="notice">Network fee estimate unavailable in quote-only mode. An accurate estimate requires a real transaction message; no transaction is created here.</div>
   <div class="field"><label for="solanaQuoteAmount">QUOTE AMOUNT · SOL</label><input id="solanaQuoteAmount" type="number" min="0.001" max="100" step="0.001" value="0.1"></div>
+  <div class="field"><label for="solanaSlippageCeiling">MAXIMUM SLIPPAGE · REVIEW LIMIT</label><select id="solanaSlippageCeiling"><option value="25">0.25%</option><option value="50">0.50%</option><option value="100" selected>1.00% · default</option><option value="200">2.00%</option><option value="300">3.00% · hard maximum</option></select></div>
   <div class="controls"><button id="solanaGetQuote">Get live SOL → USDC quote</button><span id="solanaQuoteStatus" class="muted" aria-live="polite" style="align-self:center;font-size:11px">No quote requested.</span></div>
   <div id="solanaQuoteResult" class="notice" aria-live="polite">Jupiter Swap API v2 · quote-only request · no wallet or transaction required.</div>
   <div class="controls"><button id="solanaReviewSwap" disabled>Review swap intent</button></div>
@@ -59,13 +62,45 @@ function handleWalletAccountChanged(key) {
   walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
   latestReview = null;
   renderWallet();
+  $('solanaWalletBalance').textContent = 'Wallet changed · refreshing read-only balance…';
+  void refreshWalletBalance();
   $('solanaSwapReview').textContent = 'Wallet account changed. The previous review was invalidated; review the swap again before confirming.';
+}
+async function refreshWalletBalance() {
+  const address = walletAddress;
+  if (!address) return;
+  const status = $('solanaWalletBalance');
+  status.textContent = 'Checking public SOL balance…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch('https://api.mainnet-beta.solana.com', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[address,{commitment:'confirmed'}]}),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error('Solana RPC returned HTTP ' + response.status);
+    const payload = await response.json();
+    if (walletAddress !== address) return;
+    if (payload?.error || !Number.isSafeInteger(payload?.result?.value) || payload.result.value < 0) {
+      throw new Error('RPC did not return a valid balance.');
+    }
+    const sol = (payload.result.value / 1e9).toFixed(9);
+    status.textContent = 'Read-only wallet balance · ' + sol + ' SOL · confirmed RPC snapshot. This is not a spendable-balance guarantee.';
+  } catch (error) {
+    if (walletAddress === address) status.textContent =
+      'SOL balance unavailable · ' + (error?.name === 'AbortError' ? 'RPC request timed out.' : (error?.message || 'RPC request failed.'));
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 function handleWalletDisconnect() {
   walletProvider = null;
   walletAddress = null;
   latestReview = null;
   renderWallet();
+  $('solanaWalletBalance').textContent = 'Wallet disconnected · no balance request active.';
   $('solanaSwapReview').textContent = 'Wallet disconnected. The previous review was invalidated.';
 }
 async function connectWallet() {
@@ -86,6 +121,7 @@ async function connectWallet() {
       provider.on('disconnect', handleWalletDisconnect);
     }
     renderWallet();
+    void refreshWalletBalance();
     $('solanaWalletStatus').textContent = 'Connected · ' + walletAddress + ' · public address only';
     latestReview = null;
     updateReviewControls();
@@ -110,6 +146,7 @@ async function disconnectWallet() {
   walletAddress = null;
   latestReview = null;
   renderWallet();
+  $('solanaWalletBalance').textContent = 'Wallet disconnected · no balance request active.';
 }
 
 function clearQuoteExpiryTimer() {
@@ -142,6 +179,18 @@ function updateReviewControls() {
   $('solanaReviewSwap').disabled = !walletAddress || !fresh;
   $('solanaConfirmReview').disabled = !latestReview || latestReview.walletAddress !== walletAddress;
 }
+function selectedSlippageCeilingBps() {
+  const value = Number($('solanaSlippageCeiling')?.value);
+  return Number.isInteger(value) && value >= 25 && value <= 300 ? value : 100;
+}
+function quoteWithinSlippageCeiling(data) {
+  if (!data || typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) ||
+      typeof data.otherAmountThreshold !== 'string' || !/^\d+$/.test(data.otherAmountThreshold)) return false;
+  const output = BigInt(data.outAmount);
+  const minimum = BigInt(data.otherAmountThreshold);
+  const ceiling = BigInt(selectedSlippageCeilingBps());
+  return output > 0n && minimum > 0n && minimum * 10000n >= output * (10000n - ceiling);
+}
 function beginSwapReview() {
   if (!walletAddress) {
     $('solanaSwapReview').textContent = 'Connect your wallet first. No transaction has been prepared.';
@@ -155,6 +204,12 @@ function beginSwapReview() {
     return;
   }
   const q = latestQuote.data;
+  if (!quoteWithinSlippageCeiling(q)) {
+    latestReview = null;
+    updateReviewControls();
+    $('solanaSwapReview').textContent = 'Quote exceeds the selected slippage ceiling. Choose a wider limit or request a new quote. No transaction has been prepared.';
+    return;
+  }
   if (!q || q.transaction != null || !/^\d+$/.test(String(q.outAmount)) ||
       !/^\d+$/.test(String(q.otherAmountThreshold || ''))) {
     $('solanaSwapReview').textContent = 'Quote is missing required safe-review fields. No transaction has been prepared.';
@@ -164,6 +219,9 @@ function beginSwapReview() {
     schemaVersion: 1,
     mode: 'quote_review_only',
     walletAddress,
+    destinationAddress: walletAddress,
+    feePayerAddress: walletAddress,
+    maximumSlippageBps: selectedSlippageCeilingBps(),
     inputMint: SOL_MINT,
     outputMint: USDC_MINT,
     inputLamports: latestQuote.amount,
@@ -186,6 +244,8 @@ function beginSwapReview() {
 }
 function confirmSwapReview() {
   if (!latestReview || latestReview.walletAddress !== walletAddress ||
+      latestReview.destinationAddress !== walletAddress || latestReview.feePayerAddress !== walletAddress ||
+      latestReview.maximumSlippageBps !== selectedSlippageCeilingBps() ||
       Date.now() - latestReview.quoteReceivedAt > 30000) {
     latestReview = null;
     updateReviewControls();
@@ -282,6 +342,9 @@ async function getQuote() {
     }
     if (data.feeMint != null && (typeof data.feeMint !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.feeMint))) {
       throw new Error('Jupiter quote fee mint metadata is malformed.');
+    }
+    if (!quoteWithinSlippageCeiling(data)) {
+      throw new Error('Jupiter quote minimum output exceeds the selected slippage ceiling. Increase the limit only if you accept the additional price risk, or request a new quote.');
     }
     const outputUnits = BigInt(data.outAmount);
     const outputWhole = outputUnits / 1000000n;

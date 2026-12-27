@@ -19,16 +19,16 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 | 8 | Add quote response schema/version validation and reject unknown shapes | PASS — PR #100 merged; run 52048156574 |
 | 9 | Bind each review snapshot to exact quote fields and quote age | PARTIAL |
 | 10 | Add wallet account-change, disconnect, and quote invalidation race tests | PARTIAL |
-| 11 | Add request cancellation and out-of-order response tests | IMPLEMENTED — superseded requests are aborted and late responses ignored; CI pending |
-| 12 | Add explicit quote expiry countdown and refresh behavior | IMPLEMENTED — local 30-second countdown; expired quotes invalidate review; CI pending |
-| 13 | Validate price-impact bounds and malformed numeric fields | IMPLEMENTED — reject non-finite/out-of-range price impact and malformed fee numbers; CI pending |
-| 14 | Validate route-plan structure without rendering untrusted HTML | IMPLEMENTED — server and browser bound route steps/labels; CI pending |
-| 15 | Validate fee basis points, amount strings, and fee-mint address shape | IMPLEMENTED — metadata shape/bounds only; authoritative mint-decimal lookup remains pending |
+| 11 | Add request cancellation and out-of-order response tests | PASS — PR #100 merged; CI run 52048156574 |
+| 12 | Add explicit quote expiry countdown and refresh behavior | PASS — PR #101 merged; CI run 52050617938 |
+| 13 | Validate price-impact bounds and malformed numeric fields | PASS — PR #101 merged; CI run 52050617938 |
+| 14 | Validate route-plan structure without rendering untrusted HTML | PASS — PR #101 merged; CI run 52050617938 |
+| 15 | Validate fee basis points, amount strings, and fee-mint address shape | PASS — PR #101 merged; CI run 52050617938; authoritative mint-decimal lookup remains pending |
 | 16 | Add supported-token allowlist and mint metadata provenance | PARTIAL — exact SOL/USDC pair is allowlisted; broader verified-token metadata registry pending |
-| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | NOT STARTED |
-| 18 | Add SOL balance and estimated network-fee preview without signing | NOT STARTED |
-| 19 | Add destination wallet and fee-payer identity checks | NOT STARTED |
-| 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot with wallet, mints, amounts, and expiry; executable intent schema blocked on transaction design |
+| 17 | Add user-configurable slippage ceiling with safe default and hard maximum | IMPLEMENTED IN PR — 1% default, selectable 0.25–3% quote-review ceiling; transaction-level enforcement remains pending |
+| 18 | Add SOL balance and estimated network-fee preview without signing | PARTIAL IN PR — read-only confirmed SOL balance preview added; exact network fee intentionally unavailable until a real transaction message exists |
+| 19 | Add destination wallet and fee-payer identity checks | PARTIAL IN PR — review binds intended destination and fee payer to connected wallet; actual transaction identity validation remains pending until transaction construction is reviewed |
+| 20 | Define immutable swap-review snapshot schema | PARTIAL — frozen quote-only review snapshot includes wallet, destination, fee payer, slippage ceiling, mints, amounts, and expiry; executable intent schema blocked on transaction design |
 | 21 | Design Jupiter Swap API adapter against current documented API version | BLOCKED — API design review |
 | 22 | Verify whether the selected provider supports a safe test-cluster route | BLOCKED — provider capability confirmation |
 | 23 | Keep Devnet memo signing isolated from any swap transaction code | IN PROGRESS |
@@ -64,6 +64,7 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 
 - No Mainnet swap transaction is built, signed, or submitted by the current implementation.
 - Live quote review snapshots are immutable and expire locally after 30 seconds; they are not executable order intents.
+- The browser enforces a 1% default slippage ceiling and a 3% hard UI maximum against the quote's minimum-output threshold; this is a quote-review guard, not transaction enforcement.
 - The Devnet test harness signs only a Memo-program test transaction after a separate user click; it never broadcasts it.
 - No private keys, seed phrases, or wallet custody are requested.
 - No Olympus platform fee collection, token mint, liquidity commitment, or paid service is enabled.
