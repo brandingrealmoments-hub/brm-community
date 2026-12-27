@@ -148,8 +148,8 @@ function selectedSlippageCeilingBps() {
   return Number.isInteger(value) && value >= 25 && value <= 300 ? value : 100;
 }
 function quoteWithinSlippageCeiling(data) {
-  if (!data || typeof data.outAmount !== 'string' || !/^\\d+$/.test(data.outAmount) ||
-      typeof data.otherAmountThreshold !== 'string' || !/^\\d+$/.test(data.otherAmountThreshold)) return false;
+  if (!data || typeof data.outAmount !== 'string' || !/^\d+$/.test(data.outAmount) ||
+      typeof data.otherAmountThreshold !== 'string' || !/^\d+$/.test(data.otherAmountThreshold)) return false;
   const output = BigInt(data.outAmount);
   const minimum = BigInt(data.otherAmountThreshold);
   const ceiling = BigInt(selectedSlippageCeilingBps());
