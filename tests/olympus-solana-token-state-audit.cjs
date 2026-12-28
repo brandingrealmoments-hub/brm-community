@@ -1,0 +1,105 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { PublicKey } = require('@solana/web3.js');
+const {
+  auditReadOnlyTokenState,
+  SPL_TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID
+} = require('../olympus-solana-token-state-audit');
+
+const mintKey = new PublicKey('So11111111111111111111111111111111111111112');
+const authorityKey = new PublicKey('11111111111111111111111111111111');
+const tokenAccountKey = new PublicKey('Vote111111111111111111111111111111111111111');
+const otherKey = new PublicKey('SysvarRent111111111111111111111111111111111');
+
+function makeTokenAccount({ mint=mintKey, authority=authorityKey, state=1, length=165 }={}) {
+  const data = Buffer.alloc(length);
+  mint.toBuffer().copy(data, 0);
+  authority.toBuffer().copy(data, 32);
+  data.writeBigUInt64LE(123456789n, 64);
+  data.writeUInt32LE(0, 72);
+  data[108] = state;
+  data.writeUInt32LE(0, 109);
+  data.writeBigUInt64LE(0n, 121);
+  data.writeUInt32LE(0, 129);
+  return data;
+}
+function makeMint({ initialized=1, decimals=9, length=82 }={}) {
+  const data = Buffer.alloc(length);
+  data.writeUInt32LE(0, 0);
+  data.writeBigUInt64LE(987654321n, 36);
+  data[44] = decimals;
+  data[45] = initialized;
+  data.writeUInt32LE(0, 46);
+  return data;
+}
+function makeConnection({ account, mint, slot=500, owner=SPL_TOKEN_PROGRAM_ID, mintOwner=owner, error=false }={}) {
+  return {
+    getMultipleAccountsInfoAndContext: async (keys, config) => {
+      assert.equal(keys.length, 2);
+      assert.equal(config.commitment, 'confirmed');
+      return error ? Promise.reject(new Error('offline')) : ({
+        context: { slot },
+        value: [
+          { owner: new PublicKey(owner), data: account || makeTokenAccount() },
+          { owner: new PublicKey(mintOwner), data: mint || makeMint() }
+        ]
+      });
+    }
+  };
+}
+const args = {
+  tokenAccountAddress: tokenAccountKey.toBase58(),
+  mintAddress: mintKey.toBase58(),
+  expectedAuthority: authorityKey.toBase58()
+};
+
+(async () => {
+  const valid = await auditReadOnlyTokenState({ ...args, connection: makeConnection() });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.amountBaseUnits, '123456789');
+  assert.equal(valid.mintSupplyBaseUnits, '987654321');
+  assert.equal(valid.decimals, 9);
+  assert.equal(valid.observedSlot, 500);
+  assert.equal(valid.mode, 'readonly_token_state_audit');
+  assert.match(valid.warning, /not a swap safety verdict/);
+
+  const wrongMint = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({mint:otherKey})}) });
+  assert.equal(wrongMint.reason, 'token_account_mint_mismatch');
+  const wrongAuthority = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({authority:otherKey})}) });
+  assert.equal(wrongAuthority.reason, 'token_account_authority_mismatch');
+  const frozen = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({state:2})}) });
+  assert.equal(frozen.reason, 'token_account_frozen');
+  const uninitialized = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({state:0})}) });
+  assert.equal(uninitialized.reason, 'token_account_uninitialized');
+  const unknownState = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({state:9})}) });
+  assert.equal(unknownState.reason, 'unknown_token_account_state');
+  const malformedAccount = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({length:164})}) });
+  assert.equal(malformedAccount.reason, 'malformed_spl_token_account_length');
+  const malformedMint = await auditReadOnlyTokenState({ ...args, connection: makeConnection({mint:makeMint({length:81})}) });
+  assert.equal(malformedMint.reason, 'malformed_spl_mint_length');
+  const mintNotInitialized = await auditReadOnlyTokenState({ ...args, connection: makeConnection({mint:makeMint({initialized:0})}) });
+  assert.equal(mintNotInitialized.reason, 'mint_uninitialized');
+  const wrongProgram = await auditReadOnlyTokenState({ ...args, connection: makeConnection({owner:otherKey.toBase58()}) });
+  assert.equal(wrongProgram.reason, 'unsupported_token_program');
+  const programMismatch = await auditReadOnlyTokenState({ ...args, connection: makeConnection({mintOwner:otherKey.toBase58()}) });
+  assert.equal(programMismatch.reason, 'token_program_owner_mismatch');
+  const token2022Extended = await auditReadOnlyTokenState({ ...args, connection: makeConnection({owner:TOKEN_2022_PROGRAM_ID, mint:makeMint({length:90})}) });
+  assert.equal(token2022Extended.reason, 'unsupported_token_2022_mint_extension_or_layout');
+  const token2022AccountExtended = await auditReadOnlyTokenState({ ...args, connection: makeConnection({owner:TOKEN_2022_PROGRAM_ID, account:makeTokenAccount({length:200})}) });
+  assert.equal(token2022AccountExtended.reason, 'unsupported_token_2022_account_extension_or_layout');
+  const missing = await auditReadOnlyTokenState({ ...args, connection: {getMultipleAccountsInfoAndContext: async () => ({context:{slot:500},value:[null,{}]})} });
+  assert.equal(missing.reason, 'token_account_or_mint_not_found');
+  const badContext = await auditReadOnlyTokenState({ ...args, connection: makeConnection({slot:499}) , minContextSlot:500});
+  assert.equal(badContext.reason, 'invalid_or_stale_rpc_context');
+  const rpcFailure = await auditReadOnlyTokenState({ ...args, connection: makeConnection({error:true}) });
+  assert.equal(rpcFailure.reason, 'readonly_rpc_lookup_failed');
+  const badKey = await auditReadOnlyTokenState({ ...args, mintAddress:'not-a-key', connection:makeConnection() });
+  assert.equal(badKey.reason, 'invalid_public_key');
+  const badOption = makeMint();
+  badOption.writeUInt32LE(2, 0);
+  const badMintOption = await auditReadOnlyTokenState({ ...args, connection:makeConnection({mint:badOption}) });
+  assert.equal(badMintOption.reason, 'malformed_mint_authority_option_tag');
+
+  console.log('Olympus read-only token-state adversarial fixtures passed; no RPC write, signing, or broadcast performed.');
+})().catch(error => { console.error(error); process.exitCode = 1; });
