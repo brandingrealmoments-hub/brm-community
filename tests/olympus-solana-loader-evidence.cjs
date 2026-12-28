@@ -1,6 +1,7 @@
 'use strict';
 // Keep this test in the required CI path for every loader-evidence change.
 const assert = require('node:assert/strict');
+const { PublicKey } = require('@solana/web3.js');
 const {
   UPGRADEABLE_LOADER,
   verifyProgramAccountEvidence
@@ -30,7 +31,7 @@ programDataState.fill(1, 45);
 const programDataSnapshot = snapshot(programDataAddress, UPGRADEABLE_LOADER, false, programDataState, 101);
 const result = verifyProgramAccountEvidence(programSnapshot, programDataSnapshot);
 assert.equal(result.ok, true);
-assert.equal(result.programDataAddress, zeroKey);
+assert.equal(result.programDataAddress, programDataAddress);
 assert.equal(result.deploymentSlot, 90);
 assert.equal(result.immutable, true);
 assert.equal(result.executableRegionOffset, 45);
