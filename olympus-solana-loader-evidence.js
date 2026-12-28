@@ -6,8 +6,8 @@
 
 const UPGRADEABLE_LOADER = 'BPFLoaderUpgradeab1e11111111111111111111111';
 const LEGACY_LOADERS = new Set([
-  'BPFLoader1111111111111111111111111111111',
-  'BPFLoader2111111111111111111111111111111'
+  'BPFLoader1111111111111111111111111111111111',
+  'BPFLoader2111111111111111111111111111111111'
 ]);
 const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
@@ -64,23 +64,22 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
 
   const data = readSnapshot(programDataSnapshot, 'programdata');
   if (!data.ok) return data;
-  if (data.contextSlot < program.contextSlot) return fail('programdata_snapshot_older_than_program_snapshot');
+  if (data.snapshot.contextSlot < program.snapshot.contextSlot) return fail('programdata_snapshot_older_than_program_snapshot');
   if (data.account.pubkey !== expectedProgramData) return fail('programdata_address_mismatch');
   if (data.account.owner !== UPGRADEABLE_LOADER) return fail('programdata_wrong_loader_owner');
   if (data.account.executable !== false) return fail('programdata_must_not_be_executable');
-  if (data.bytes.length < 13 || data.bytes.readUInt32LE(0) !== 3) return fail('invalid_programdata_state');
+  if (data.bytes.length < 46 || data.bytes.readUInt32LE(0) !== 3) return fail('invalid_programdata_state');
 
   const deploymentSlotRaw = data.bytes.readBigUInt64LE(4);
   if (deploymentSlotRaw > BigInt(Number.MAX_SAFE_INTEGER)) return fail('deployment_slot_out_of_safe_range');
   const deploymentSlot = Number(deploymentSlotRaw);
-  if (deploymentSlot > data.contextSlot) return fail('deployment_slot_after_snapshot');
+  if (deploymentSlot > data.snapshot.contextSlot) return fail('deployment_slot_after_snapshot');
   const authorityOption = data.bytes[12];
   let upgradeAuthority = null;
-  let executableDataOffset = 13;
+  let executableDataOffset = 45;
   if (authorityOption === 1) {
     if (data.bytes.length < 45) return fail('truncated_programdata_authority');
     upgradeAuthority = base58Encode(data.bytes.subarray(13, 45));
-    executableDataOffset = 45;
   } else if (authorityOption !== 0) {
     return fail('invalid_programdata_authority_option');
   }
@@ -91,8 +90,8 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
     loader: 'bpf-upgradeable-loader-v3',
     programId: program.account.pubkey,
     programDataAddress: expectedProgramData,
-    programContextSlot: program.contextSlot,
-    programDataContextSlot: data.contextSlot,
+    programContextSlot: program.snapshot.contextSlot,
+    programDataContextSlot: data.snapshot.contextSlot,
     deploymentSlot,
     upgradeAuthority,
     immutable: upgradeAuthority === null,
