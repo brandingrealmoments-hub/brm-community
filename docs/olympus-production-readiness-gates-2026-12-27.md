@@ -154,3 +154,15 @@ These changes are engineering evidence only. They do not complete Gates 1–8 an
 ## Required decision
 
 **Current decision: NO-GO.** Keep Mainnet transaction signing/submission, customer-fund movement, custody, Olympus fee collection, and Sagi minting disabled until all applicable gates have evidence and the Founder separately approves the exact release scope.
+
+
+## Evidence update — 2026-12-28 (PRs #112–#113)
+
+The following merged changes are verified on `main` and are engineering foundations only:
+
+- **PR #112** — read-only SPL Token / Token-2022 base-layout state audit. It reads the mint and token account at one RPC context and checks program owner, mint, authority, initialized/frozen state, decimals, and raw balances. It deliberately rejects extended/padded Token-2022 layouts. It does not derive/verify the associated token account address, decode Token-2022 extensions, or establish a controlled mint registry. Merge commit: `024204600e7cfb6baa814f0ba14c887d7c3c595d`.
+- **PR #113** — pure wallet-effect reconciliation primitive. It compares pre/post lamport and token balance snapshots to expected effects, using integer-safe arithmetic and fail-closed validation. Its `snapshotComplete`, `innerInstructionsComplete`, `semanticCoverageComplete`, and `unknownCpiCount` inputs are caller-supplied assertions; the helper does not fetch or independently prove transaction metadata completeness and does not decode CPI. Merge commit: `f56aab8adf8bb04e890c8bebccfaab425088e9eb`.
+
+Gate 2 remains **NOT COMPLETE**: Token-2022 extension support, associated-token-account derivation, trusted mint registry, and the remaining adversarial cases are outstanding. Gate 3 remains **NOT COMPLETE**: actual inner-instruction/CPI decoders and independently established metadata completeness are outstanding. PR #113 must not be treated as proof that all wallet effects are known.
+
+The current decision remains **NO-GO**. No customer swap signing, broadcast, settlement, Mainnet fund movement, custody, platform-fee collection, or Sagi minting is enabled by these changes.
