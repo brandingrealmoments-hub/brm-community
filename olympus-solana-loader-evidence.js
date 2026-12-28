@@ -120,7 +120,7 @@ function verifyLegacyProgram(programSnapshot) {
   if (program.bytes.length === 0) return fail('empty_legacy_program_data');
   return {
     ok: true,
-    loader: program.account.owner === 'BPFLoader1111111111111111111111111111111' ? 'bpf-loader-v1' : 'bpf-loader-v2',
+    loader: program.account.owner === 'BPFLoader11111111111111111111111111111111' ? 'bpf-loader-v1' : 'bpf-loader-v2',
     programId: program.account.pubkey,
     programContextSlot: program.snapshot.contextSlot,
     executableRegionAllocatedBytes: program.bytes.length,
