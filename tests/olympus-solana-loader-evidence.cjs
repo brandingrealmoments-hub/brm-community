@@ -30,6 +30,7 @@ assert.equal(result.ok, true);
 assert.equal(result.programDataAddress, zeroKey);
 assert.equal(result.deploymentSlot, 90);
 assert.equal(result.immutable, true);
+assert.equal(result.executableRegionOffset, 45);
 assert.equal(result.registryApproval, 'not_approved');
 assert.match(result.binaryHashStatus, /not_computed/);
 
@@ -55,6 +56,7 @@ authorityState.fill(3, 45);
 const withAuthority = verifyProgramAccountEvidence(programSnapshot, snapshot(zeroKey, UPGRADEABLE_LOADER, false, authorityState, 102));
 assert.equal(withAuthority.ok, true);
 assert.equal(withAuthority.immutable, false);
+assert.equal(withAuthority.executableRegionOffset, 45);
 assert.equal(typeof withAuthority.upgradeAuthority, 'string');
 
 const invalidOption = Buffer.from(programDataState);
