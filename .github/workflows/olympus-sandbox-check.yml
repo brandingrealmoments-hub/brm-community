@@ -5,7 +5,8 @@ on:
     paths:
       - "olympus-exchange.html"
       - "olympus-live-tokens.js"
-      - "olympus-solana-swap.js"\n      - "olympus-solana-program-registry.js"
+      - "olympus-solana-swap.js"
+      - "olympus-solana-program-registry.js"
       - "sagi-*.json"
       - "sagi-*.md"
       - "olympus-*.md"
@@ -122,7 +123,8 @@ jobs:
           node tests/olympus-development-readonly-verification.cjs
           node tests/olympus-transaction-preflight.cjs
           node tests/olympus-solana-transaction-decoder.cjs
-          node tests/olympus-known-program-audit.cjs\n          node tests/olympus-solana-program-registry.cjs
+          node tests/olympus-known-program-audit.cjs
+          node tests/olympus-solana-program-registry.cjs
           node tests/olympus-jupiter-build-audit.cjs
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-solana-token-state-audit.cjs
