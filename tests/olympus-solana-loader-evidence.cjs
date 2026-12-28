@@ -1,4 +1,5 @@
 'use strict';
+// Keep this test in the required CI path for every loader-evidence change.
 const assert = require('node:assert/strict');
 const {
   UPGRADEABLE_LOADER,
