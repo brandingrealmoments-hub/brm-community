@@ -38,6 +38,9 @@ assert.equal(verifyProgramAccountEvidence(programSnapshot, { ...programDataSnaps
 const futureDeployment = Buffer.from(programDataState);
 futureDeployment.writeBigUInt64LE(102n, 4);
 assert.equal(verifyProgramAccountEvidence(programSnapshot, snapshot(zeroKey, UPGRADEABLE_LOADER, false, futureDeployment, 101)).reason, 'deployment_slot_after_snapshot');
+const unsafeSlot = Buffer.from(programDataState);
+unsafeSlot.writeBigUInt64LE(BigInt(Number.MAX_SAFE_INTEGER) + 1n, 4);
+assert.equal(verifyProgramAccountEvidence(programSnapshot, snapshot(zeroKey, UPGRADEABLE_LOADER, false, unsafeSlot, Number.MAX_SAFE_INTEGER)).reason, 'deployment_slot_out_of_safe_range');
 assert.equal(verifyProgramAccountEvidence(programSnapshot, { ...programDataSnapshot, account: { ...programDataSnapshot.account, pubkey: '11111111111111111111111111111112' } }).reason, 'programdata_address_mismatch');
 assert.equal(verifyProgramAccountEvidence(programSnapshot, { ...programDataSnapshot, account: { ...programDataSnapshot.account, owner: '11111111111111111111111111111111' } }).reason, 'programdata_wrong_loader_owner');
 assert.equal(verifyProgramAccountEvidence({ ...programSnapshot, account: { ...programSnapshot.account, executable: false } }, programDataSnapshot).reason, 'program_not_executable');
