@@ -125,6 +125,7 @@ jobs:
           node tests/olympus-solana-transaction-decoder.cjs
           node tests/olympus-known-program-audit.cjs
           node tests/olympus-solana-program-registry.cjs
+          node tests/olympus-solana-loader-evidence.cjs
           node tests/olympus-jupiter-build-audit.cjs
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-solana-token-state-audit.cjs
