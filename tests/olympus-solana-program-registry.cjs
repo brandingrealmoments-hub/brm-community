@@ -41,4 +41,12 @@ const malformedApproved = {
   entries: [{ ...structurallyCompleteButUnreviewed.entries[0], status: 'independently-reviewed-approved', binarySha256: 'not-a-hash' }]
 };
 assert.equal(validateProgramRegistry(malformedApproved).reason, 'invalid_binary_hash');
+
+const approvedFixture = {
+  ...structurallyCompleteButUnreviewed.entries[0],
+  status: 'independently-reviewed-approved'
+};
+const duplicate = { schemaVersion: 1, entries: [approvedFixture, { ...approvedFixture }] };
+assert.equal(validateProgramRegistry(duplicate).reason, 'duplicate_program_registration');
+
 console.log('Olympus program registry gate tests passed; no Solana programs are approved.');
