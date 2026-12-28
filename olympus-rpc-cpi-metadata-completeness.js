@@ -28,7 +28,7 @@ function validateBalanceRows(rows, accountCount, label) {
     if (typeof row.mint !== 'string' || !row.mint || typeof row.uiTokenAmount !== 'object' || !row.uiTokenAmount) {
       return label + '_malformed_token_balance';
     }
-    if (typeof row.uiTokenAmount.amount !== 'string' || !/^\\d+$/.test(row.uiTokenAmount.amount) ||
+    if (typeof row.uiTokenAmount.amount !== 'string' || !/^\d+$/.test(row.uiTokenAmount.amount) ||
         !validInteger(row.uiTokenAmount.decimals)) {
       return label + '_malformed_token_amount';
     }
@@ -77,7 +77,7 @@ function verifyTransactionMetadataCompleteness(transaction, meta) {
     return fail('lamport_balance_account_count_mismatch');
   }
   for (const value of [...meta.preBalances, ...meta.postBalances]) {
-    if (!(typeof value === 'number' && validInteger(value)) && !(typeof value === 'string' && /^\\d+$/.test(value))) {
+    if (!(typeof value === 'number' && validInteger(value)) && !(typeof value === 'string' && /^\d+$/.test(value))) {
       return fail('malformed_lamport_balance');
     }
   }
