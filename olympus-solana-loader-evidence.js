@@ -71,6 +71,7 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
   if (data.bytes.length < 13 || data.bytes.readUInt32LE(0) !== 3) return fail('invalid_programdata_state');
 
   const deploymentSlot = Number(data.bytes.readBigUInt64LE(4));
+  if (deploymentSlot > data.contextSlot) return fail('deployment_slot_after_snapshot');
   const authorityOption = data.bytes[12];
   let upgradeAuthority = null;
   let executableDataOffset = 13;
