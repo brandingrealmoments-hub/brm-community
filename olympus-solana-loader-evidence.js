@@ -3,6 +3,7 @@
  * verify an ELF build, approve a program, or enable transaction execution.
  */
 'use strict';
+const { PublicKey } = require('@solana/web3.js');
 
 const UPGRADEABLE_LOADER = 'BPFLoaderUpgradeab1e11111111111111111111111';
 const LEGACY_LOADERS = new Set([
@@ -60,7 +61,15 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
   if (program.account.owner !== UPGRADEABLE_LOADER) return fail('unsupported_or_unrecognized_program_loader');
   if (program.account.executable !== true) return fail('program_not_executable');
   if (program.bytes.length !== 36 || program.bytes.readUInt32LE(0) !== 2) return fail('invalid_upgradeable_program_state');
-  const expectedProgramData = base58Encode(program.bytes.subarray(4, 36));
+  const pointerProgramData = base58Encode(program.bytes.subarray(4, 36));
+  let expectedProgramData;
+  try {
+    expectedProgramData = PublicKey.findProgramAddressSync(
+      [new PublicKey(program.account.pubkey).toBuffer()],
+      new PublicKey(UPGRADEABLE_LOADER)
+    )[0].toBase58();
+  } catch { return fail('invalid_program_or_loader_public_key'); }
+  if (pointerProgramData !== expectedProgramData) return fail('programdata_pointer_not_expected_pda');
 
   const data = readSnapshot(programDataSnapshot, 'programdata');
   if (!data.ok) return data;
