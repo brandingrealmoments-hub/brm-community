@@ -23,7 +23,7 @@ const programDataState = Buffer.alloc(64);
 programDataState.writeUInt32LE(3, 0);
 programDataState.writeBigUInt64LE(90n, 4);
 programDataState[12] = 0;
-programDataState.fill(1, 13);
+programDataState.fill(1, 45);
 const programDataSnapshot = snapshot(zeroKey, UPGRADEABLE_LOADER, false, programDataState, 101);
 const result = verifyProgramAccountEvidence(programSnapshot, programDataSnapshot);
 assert.equal(result.ok, true);
