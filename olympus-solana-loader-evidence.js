@@ -70,7 +70,9 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
   if (data.account.executable !== false) return fail('programdata_must_not_be_executable');
   if (data.bytes.length < 13 || data.bytes.readUInt32LE(0) !== 3) return fail('invalid_programdata_state');
 
-  const deploymentSlot = Number(data.bytes.readBigUInt64LE(4));
+  const deploymentSlotRaw = data.bytes.readBigUInt64LE(4);
+  if (deploymentSlotRaw > BigInt(Number.MAX_SAFE_INTEGER)) return fail('deployment_slot_out_of_safe_range');
+  const deploymentSlot = Number(deploymentSlotRaw);
   if (deploymentSlot > data.contextSlot) return fail('deployment_slot_after_snapshot');
   const authorityOption = data.bytes[12];
   let upgradeAuthority = null;
