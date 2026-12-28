@@ -113,7 +113,7 @@ function verifyLegacyProgram(programSnapshot) {
     ok: true,
     loader: program.account.owner === 'BPFLoader1111111111111111111111111111111' ? 'bpf-loader-v1' : 'bpf-loader-v2',
     programId: program.account.pubkey,
-    programContextSlot: program.contextSlot,
+    programContextSlot: program.snapshot.contextSlot,
     executableRegionAllocatedBytes: program.bytes.length,
     binaryHashStatus: 'not_computed_elf_extent_requires_independent_loader_aware_extraction',
     sourceVerificationStatus: 'not_checked',
