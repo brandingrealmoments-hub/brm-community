@@ -26,6 +26,7 @@ const meta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:
 const resolved=resolveTransactionInstructionAccounts(tx,meta);
 assert.equal(resolved.ok,true);
 let r=auditResolvedTransactionSemantics(resolved,{cpiMetadataComplete:true});
+if(!r.ok) console.error('CPI AUDIT DEBUG',JSON.stringify(r,null,2));
 assert.equal(r.ok,true);
 assert.equal(r.observedInstructionCount,2);
 assert.equal(r.instructionAudit[0].kind,'systemTransfer');
