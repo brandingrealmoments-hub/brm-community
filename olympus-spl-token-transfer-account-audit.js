@@ -33,6 +33,7 @@ function auditSplTokenTransferAccounts(instruction) {
     ? [source, mintOrDestination, destinationOrAuthority, authority]
     : [source, mintOrDestination, destinationOrAuthority];
   if (roles.some(a => !a || typeof a.address !== 'string' ||
+      !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a.address) ||
       typeof a.isSigner !== 'boolean' || typeof a.isWritable !== 'boolean')) {
     return fail('malformed_instruction_accounts');
   }
