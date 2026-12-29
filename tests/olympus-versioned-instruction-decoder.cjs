@@ -18,7 +18,7 @@ const fixtureEntry={
  sourceUrl:'https://example.invalid/system-fixture',verifiedAt:'2026-12-28T00:00:00Z',
  reviewer:'offline test fixture',decoderId:'olympus.system-program.transfer',decoderVersion:'1.0.0',
  accountRoleSchemaVersion:1,supportedInstructionKinds:['systemTransfer'],
- supportedMessageVersions:['0','legacy'],executable:true,upgradeAuthority:null,
+ supportedMessageVersions:['0'],executable:true,upgradeAuthority:null,
  status:'independently-reviewed-approved'
 };
 const registry={schemaVersion:1,entries:[fixtureEntry]};
