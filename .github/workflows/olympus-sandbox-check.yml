@@ -137,6 +137,7 @@ jobs:
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-solana-token-state-audit.cjs
           node tests/olympus-mint-authority-risk-audit.cjs
+          node tests/olympus-trusted-rpc-transaction-observation.cjs
           node tests/olympus-wallet-effect-reconciliation.cjs
           node tests/olympus-wallet-adapter-compat.cjs
   reconstructed-migration-replay:
