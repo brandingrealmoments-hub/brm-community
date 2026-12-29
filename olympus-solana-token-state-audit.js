@@ -11,6 +11,7 @@ const { PublicKey } = require('@solana/web3.js');
 
 const SPL_TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+const NATIVE_MINT = 'So11111111111111111111111111111111111111112';
 const TOKEN_ACCOUNT_BASE_LENGTH = 165;
 const MINT_BASE_LENGTH = 82;
 
@@ -143,6 +144,10 @@ async function auditReadOnlyTokenState({
     parsedAuthority = new PublicKey(accountData.subarray(32, 64)).toBase58();
   } catch { return fail('malformed_token_account_public_key'); }
   if (parsedMint !== mintKey.toBase58()) return fail('token_account_mint_mismatch');
+  if (nativeReserve !== null &&
+      (tokenProgram !== SPL_TOKEN_PROGRAM_ID || parsedMint !== NATIVE_MINT)) {
+    return fail('native_reserve_mint_or_program_mismatch');
+  }
   if (parsedAuthority !== authorityKey.toBase58()) return fail('token_account_authority_mismatch');
   if (closeAuthority !== null && closeAuthority !== authorityKey.toBase58()) {
     return fail('token_account_close_authority_mismatch');
@@ -188,6 +193,7 @@ module.exports = {
   auditReadOnlyTokenState,
   SPL_TOKEN_PROGRAM_ID,
   TOKEN_2022_PROGRAM_ID,
+  NATIVE_MINT,
   TOKEN_ACCOUNT_BASE_LENGTH,
   MINT_BASE_LENGTH
 };
