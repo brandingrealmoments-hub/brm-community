@@ -4,7 +4,8 @@ const { PublicKey } = require('@solana/web3.js');
 const {
   auditReadOnlyTokenState,
   SPL_TOKEN_PROGRAM_ID,
-  TOKEN_2022_PROGRAM_ID
+  TOKEN_2022_PROGRAM_ID,
+  NATIVE_MINT
 } = require('../olympus-solana-token-state-audit');
 
 const mintKey = new PublicKey('So11111111111111111111111111111111111111112');
@@ -92,6 +93,11 @@ const args = {
   assert.equal(nativeWrappedSol.ok, true);
   assert.equal(nativeWrappedSol.isNative, true);
   assert.equal(nativeWrappedSol.nativeReserveLamports, '2039280');
+  const nonNativeReserve = await auditReadOnlyTokenState({ ...args, mintAddress:otherKey.toBase58(), connection:makeConnection({account:makeTokenAccount({mint:otherKey,nativeReserve:2039280n})}) });
+  assert.equal(nonNativeReserve.reason, 'native_reserve_mint_or_program_mismatch');
+  const token2022NativeReserve = await auditReadOnlyTokenState({ ...args, connection:makeConnection({owner:TOKEN_2022_PROGRAM_ID,account:makeTokenAccount({nativeReserve:2039280n})}) });
+  assert.equal(token2022NativeReserve.reason, 'native_reserve_mint_or_program_mismatch');
+  assert.equal(NATIVE_MINT, mintKey.toBase58());
   const malformedNoneNativeReserve = makeTokenAccount();
   malformedNoneNativeReserve.writeBigUInt64LE(1n, 113);
   const nonCanonicalNativeReserve = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:malformedNoneNativeReserve}) });
