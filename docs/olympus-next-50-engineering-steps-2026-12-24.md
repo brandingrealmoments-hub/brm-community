@@ -182,3 +182,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - The read-only token-state audit now accepts a populated native-reserve COption only when the token account's mint is the canonical wrapped-SOL mint and the owning program is the legacy SPL Token program.
 - Added adversarial fixtures for a non-native mint carrying a native reserve and a Token-2022 account carrying native-reserve metadata; both fail closed.
 - This consistency check does not establish RPC provenance, parse Token-2022 extensions, decode swap instructions, reconcile complete transaction effects, or authorize signing/submission.
+
+
+## Wrapped-SOL lamport reconciliation milestone (December 29, 2026)
+
+- For a canonical legacy SPL wrapped-SOL account, compare the RPC account's lamport balance with the token amount plus the encoded native rent reserve.
+- Reject missing/unsafe numeric lamport values and any mismatch; expose the observed lamport balance in the read-only result.
+- Add fixtures for exact balance, one-lamport discrepancy, and unsafe numeric input.
+- This is a single-account consistency check over one RPC response, not RPC-provider authentication or complete transaction-effect reconciliation. It does not enable swap signing/submission.

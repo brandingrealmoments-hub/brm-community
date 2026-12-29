@@ -39,7 +39,12 @@ function makeMint({ initialized=1, decimals=9, length=82, mintAuthority=null, fr
   else data.writeUInt32LE(0, 46);
   return data;
 }
-function makeConnection({ account, mint, slot=500, owner=SPL_TOKEN_PROGRAM_ID, mintOwner=owner, error=false }={}) {
+function makeConnection({ account, mint, slot=500, owner=SPL_TOKEN_PROGRAM_ID, mintOwner=owner, lamports, error=false }={}) {
+  const accountData = account || makeTokenAccount();
+  const nativeTag = accountData.readUInt32LE(109);
+  const derivedLamports = nativeTag === 1
+    ? Number(accountData.readBigUInt64LE(109 + 4) + accountData.readBigUInt64LE(64))
+    : 0;
   return {
     getMultipleAccountsInfoAndContext: async (keys, config) => {
       assert.equal(keys.length, 2);
@@ -47,7 +52,7 @@ function makeConnection({ account, mint, slot=500, owner=SPL_TOKEN_PROGRAM_ID, m
       return error ? Promise.reject(new Error('offline')) : ({
         context: { slot },
         value: [
-          { owner: new PublicKey(owner), data: account || makeTokenAccount() },
+          { owner: new PublicKey(owner), data: accountData, lamports: lamports === undefined ? derivedLamports : lamports },
           { owner: new PublicKey(mintOwner), data: mint || makeMint() }
         ]
       });
@@ -93,6 +98,11 @@ const args = {
   assert.equal(nativeWrappedSol.ok, true);
   assert.equal(nativeWrappedSol.isNative, true);
   assert.equal(nativeWrappedSol.nativeReserveLamports, '2039280');
+  assert.equal(nativeWrappedSol.nativeAccountLamports, 125496069);
+  const mismatchedNativeLamports = await auditReadOnlyTokenState({ ...args, connection:makeConnection({account:makeTokenAccount({nativeReserve:2039280n}),lamports:125496068}) });
+  assert.equal(mismatchedNativeLamports.reason, 'native_account_lamport_balance_mismatch');
+  const unsafeNativeLamports = await auditReadOnlyTokenState({ ...args, connection:makeConnection({account:makeTokenAccount({nativeReserve:2039280n}),lamports:Number.MAX_SAFE_INTEGER+1}) });
+  assert.equal(unsafeNativeLamports.reason, 'invalid_native_account_lamports');
   const nonNativeReserve = await auditReadOnlyTokenState({ ...args, mintAddress:otherKey.toBase58(), connection:makeConnection({account:makeTokenAccount({mint:otherKey,nativeReserve:2039280n})}) });
   assert.equal(nonNativeReserve.reason, 'native_reserve_mint_or_program_mismatch');
   const token2022NativeReserve = await auditReadOnlyTokenState({ ...args, connection:makeConnection({owner:TOKEN_2022_PROGRAM_ID,account:makeTokenAccount({nativeReserve:2039280n})}) });
