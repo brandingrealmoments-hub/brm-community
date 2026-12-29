@@ -175,3 +175,10 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Decode the native-reserve COption and expose wrapped-native-account status and reserve lamports in the read-only audit output.
 - Add adversarial cases for noncanonical None payloads and a valid wrapped-native token-account fixture.
 - This remains an audit parser only. It does not decode Token-2022 TLV extensions, authenticate RPC provenance, interpret Jupiter/DEX swap instructions, or authorize signing/submission.
+
+
+## Native-reserve mint/program consistency milestone (December 29, 2026)
+
+- The read-only token-state audit now accepts a populated native-reserve COption only when the token account's mint is the canonical wrapped-SOL mint and the owning program is the legacy SPL Token program.
+- Added adversarial fixtures for a non-native mint carrying a native reserve and a Token-2022 account carrying native-reserve metadata; both fail closed.
+- This consistency check does not establish RPC provenance, parse Token-2022 extensions, decode swap instructions, reconcile complete transaction effects, or authorize signing/submission.
