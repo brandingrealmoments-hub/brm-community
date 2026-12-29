@@ -6,11 +6,12 @@ const key=()=>PublicKey.unique().toBase58();
 const acct=()=>({pubkey:key(),isSigner:false,isWritable:true});
 const ix=(programId=SystemProgram.programId.toBase58(),data=Buffer.alloc(12))=>({programId,accounts:[acct(),acct()],data:data.toString('base64')});
 const transfer=Buffer.alloc(12);transfer.writeUInt32LE(2,0);transfer.writeBigUInt64LE(50n,4);
+const nativeSwap=ix(SystemProgram.programId.toBase58(),transfer); nativeSwap.accounts[0].isSigner=true;
 const base={
  transactionVersion:'0',
  computeBudgetInstructions:[],
  setupInstructions:[],
- swapInstruction:ix(SystemProgram.programId.toBase58(),transfer),
+ swapInstruction:nativeSwap,
  cleanupInstruction:null,
  otherInstructions:[],
  tipInstruction:null,
