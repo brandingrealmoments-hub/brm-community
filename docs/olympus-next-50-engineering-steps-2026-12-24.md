@@ -158,3 +158,12 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Added adversarial fixtures for wallet mismatch, mint mismatch, invalid keys, unsupported token programs, and both supported token-program derivation domains.
 - This is address identity only. It does not fetch or verify on-chain account data, token-account owner/mint/state, Token-2022 TLV extensions, RPC authenticity, transaction semantics, or total wallet effects. Successful identity matching is explicitly policy-disallowed and never authorizes signing or submission.
 - The new module is not connected to the application swap path. Jupiter/DEX decoders, trusted chain-state integration, effect reconciliation, customer transaction signing, submission, settlement, independent security review, and legal/operational clearance remain outstanding.
+
+
+## Token-account authority-state hardening milestone (December 29, 2026)
+
+- The read-only token-state audit now decodes the optional delegate, close-authority, mint-authority, and freeze-authority public keys from the exact legacy/base token layouts.
+- Any active token-account delegate is rejected, as is a nonzero delegated amount without a delegate. A close authority is accepted only when it matches the expected wallet authority.
+- Mint and freeze authorities are surfaced explicitly in the audit result so downstream review cannot mistake their presence for an authority-free mint.
+- Added adversarial fixtures for delegated balances, foreign close authority, owner close authority, and present mint/freeze authorities.
+- Token-2022 extension-bearing layouts remain rejected. This is still a read-only parser over caller-supplied RPC connection output; it does not authenticate the RPC provider, decode Jupiter/DEX semantics, reconcile total swap effects, authorize a transaction, or enable signing/submission.
