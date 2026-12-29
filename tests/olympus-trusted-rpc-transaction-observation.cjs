@@ -64,7 +64,8 @@ function connection(response) { return {getTransaction:async(sig,config)=>{
   const cpi=fixture({meta:{...fixture().meta,innerInstructions:[{index:0,instructions:[{programId:'unknown-cpi',accounts:[0],data:''}]}]}});
   r=await observeFinalizedTransaction(connection(cpi),signature,{providerId:'test-rpc'});
   assert.equal(r.ok,true);assert.equal(r.semanticAudit.ok,false);
-  assert.equal(r.semanticAudit.unresolvedInstructionCount,2);\n  assert.ok(r.semanticAudit.unresolvedInstructions.some(ix=>ix.programId==='unknown-cpi'));
+  assert.equal(r.semanticAudit.unresolvedInstructionCount,2);
+  assert.ok(r.semanticAudit.unresolvedInstructions.some(ix=>ix.programId==='unknown-cpi'));
   assert.equal(r.executionAuthorized,false);
   console.log('Trusted RPC transaction observation adversarial tests passed; provider metadata remains explicitly untrusted.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
