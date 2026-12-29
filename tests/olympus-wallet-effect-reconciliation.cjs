@@ -19,6 +19,8 @@ assert.equal(reconcileWalletEffects({...base,semanticCoverageComplete:false}).re
 assert.equal(reconcileWalletEffects({...base,unknownCpiCount:1}).reason,'unknown_cpi_effects_present');
 assert.equal(reconcileWalletEffects({...base,postBalances:base.postBalances.map((x,i)=>i===1?{...x,lamports:'601'}:x)}).reason,'wallet_effect_delta_mismatch');
 assert.equal(reconcileWalletEffects({...base,postTokenBalances:[{...base.postTokenBalances[0],amount:'876'}]}).reason,'wallet_effect_delta_mismatch');
+assert.equal(reconcileWalletEffects({...base,preBalances:base.preBalances.slice(0,2),postBalances:base.postBalances.slice(0,2)}).reason,'lamport_snapshot_account_coverage_incomplete');
+assert.equal(reconcileWalletEffects({...base,preBalances:[base.preBalances[0],base.preBalances[2],{accountIndex:3,lamports:'0'}],postBalances:[base.postBalances[0],base.postBalances[2],{accountIndex:3,lamports:'0'}]}).reason,'lamport_account_index_out_of_range');
 assert.equal(reconcileWalletEffects({...base,preTokenBalances:[]}).reason,'token_snapshot_account_set_mismatch');
 assert.equal(reconcileWalletEffects({...base,postBalances:[...base.postBalances,{accountIndex:3,lamports:'0'}]}).reason,'lamport_account_index_out_of_range');
 assert.equal(reconcileWalletEffects({...base,preBalances:[...base.preBalances,{accountIndex:0,lamports:'1000'}]}).reason,'malformed_or_duplicate_balance_snapshot');
