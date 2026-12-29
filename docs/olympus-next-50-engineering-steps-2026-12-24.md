@@ -214,3 +214,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Rejects snapshots that omit an account index even when the caller sets the snapshot-complete flag, and retains duplicate, out-of-range, set-mismatch, and unexplained-delta checks.
 - Added an adversarial fixture for incomplete pre/post lamport coverage.
 - This is a structural consistency check. It cannot independently prove that an RPC provider returned authentic or complete metadata, and caller-supplied CPI/semantic coverage flags remain untrusted. It does not authorize signing or submission.
+
+
+## Versioned Solana program decoder registry contract (December 29, 2026)
+
+- Hardened each independently approved program registration to identify an exact decoder ID and semantic version, account-role schema version, supported instruction-kind list, and supported transaction message versions.
+- Registry validation rejects missing or malformed decoder metadata, empty/duplicate instruction-kind lists, unsupported message versions, and invalid schema versions. The default registry remains empty; no Jupiter or DEX program is approved by this change.
+- Added adversarial registry fixtures for malformed decoder IDs/versions, empty instruction-kind declarations, invalid account-role schema versions, and unsupported message versions.
+- This is governance/schema validation only. It does not implement a Jupiter/DEX decoder, verify deployment binaries or on-chain program state, or authorize signing/submission.
