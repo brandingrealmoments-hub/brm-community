@@ -133,6 +133,7 @@ jobs:
           node tests/olympus-solana-cpi-account-index-resolver.cjs
           node tests/olympus-solana-cpi-semantic-audit.cjs
           node tests/olympus-jupiter-build-audit.cjs
+          node tests/olympus-versioned-instruction-decoder.cjs
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-solana-token-state-audit.cjs
           node tests/olympus-mint-authority-risk-audit.cjs

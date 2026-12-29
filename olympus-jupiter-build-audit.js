@@ -1,12 +1,11 @@
 /* Olympus Exchange · Jupiter Swap API V2 Build envelope audit
- * Structural, offline, audit-only. Normalizes every documented instruction
- * group and runs only the repository's partial known-program decoder.
- * It is NOT a complete Jupiter/DEX/CPI semantic decoder and never authorizes
- * signing, submission, or execution.
+ * Structural, offline, audit-only. Every instruction is routed through the
+ * versioned program/decoder registry. The default registry is empty, so no
+ * program receives semantic approval by default. No signing or submission.
  */
 'use strict';
 const { PublicKey } = require('@solana/web3.js');
-const { decodeKnownProgramInstruction } = require('./olympus-known-program-audit');
+const { decodeRegisteredInstruction } = require('./olympus-versioned-instruction-decoder');
 
 function fail(reason, details={}) {
   return { ok:false, mode:'jupiter_build_audit_only', executionAuthorized:false, reason, ...details };
@@ -29,7 +28,7 @@ function normalizeInstruction(raw, group, index) {
   }
   return {group,index,programId:raw.programId,dataBase64:raw.data,accounts};
 }
-function auditJupiterBuildResponse(build) {
+function auditJupiterBuildResponse(build, options={}) {
   if (!build || typeof build!=='object' || Array.isArray(build)) return fail('build_response_missing');
   const version=build.transactionVersion;
   if (version!=='0' && version!=='1') return fail('unsupported_or_missing_transaction_version');
@@ -81,10 +80,12 @@ function auditJupiterBuildResponse(build) {
     }
   }
   if (!normalized.length) return fail('no_instructions');
+  const decoderOptions={cluster:options.cluster,messageVersion:version==='0'?'0':'legacy',registry:options.registry};
   const audited=normalized.map(ix=>{
-    const decoded=decodeKnownProgramInstruction(ix);
+    const decoded=decodeRegisteredInstruction(ix,decoderOptions);
     return {group:ix.group,index:ix.index,programId:ix.programId,
       decoded:decoded.ok,kind:decoded.kind||null,reason:decoded.reason||null,
+      decoderId:decoded.decoderId||null,decoderVersion:decoded.decoderVersion||null,
       amountBaseUnits:decoded.amountBaseUnits||decoded.amountLamports||null};
   });
   const unknown=audited.filter(x=>!x.decoded);
@@ -101,11 +102,12 @@ function auditJupiterBuildResponse(build) {
     unresolvedInstructions:unknown.map(x=>({group:x.group,index:x.index,programId:x.programId,reason:x.reason})),
     lookupTableAddresses:Object.keys(build.addressesByLookupTableAddress).sort(),
     blockhashLastValidBlockHeight:build.blockhashWithMetadata.lastValidBlockHeight,
+    registryEntryCount:Array.isArray(options.registry?.entries)?options.registry.entries.length:0,
     completeSemanticCoverage:false,
     innerCpiEffectsVerified:false,
     tokenAccountMintOwnershipVerified:false,
     totalWalletEffectsReconciled:false,
-    warning:'A structural pass is not a swap safety verdict. Jupiter/DEX programs, CPI effects, token-account ownership, Token-2022 extensions, and full wallet effects require independent decoders and trusted chain-state verification. Never sign or submit from this report.'
+    warning:'Registry-gated partial classification only. An empty registry blocks every program by default. The built-in decoders cover native SOL and legacy SPL transfers, not Jupiter/DEX swaps, CPI effects, Token-2022 extensions, trusted chain state, or full wallet effects. Never sign or submit from this report.'
   };
 }
 module.exports={auditJupiterBuildResponse};
