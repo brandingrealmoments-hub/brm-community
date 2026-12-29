@@ -56,6 +56,7 @@ const approvedFixture = {
   ...structurallyCompleteButUnreviewed.entries[0],
   status: 'independently-reviewed-approved'
 };
+
 const duplicate = { schemaVersion: 1, entries: [approvedFixture, { ...approvedFixture }] };
 assert.equal(validateProgramRegistry(duplicate).reason, 'duplicate_program_registration');
 
