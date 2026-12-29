@@ -190,3 +190,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Reject missing/unsafe numeric lamport values and any mismatch; expose the observed lamport balance in the read-only result.
 - Add fixtures for exact balance, one-lamport discrepancy, and unsafe numeric input.
 - This is a single-account consistency check over one RPC response, not RPC-provider authentication or complete transaction-effect reconciliation. It does not enable swap signing/submission.
+
+
+## Mint-authority risk policy milestone (December 29, 2026)
+
+- Added a separate conservative policy audit that consumes only a successful read-only token-state snapshot and, by default, blocks mints with an active mint authority or freeze authority.
+- The policy can explicitly relax either requirement for future reviewed asset classes, but the result always states that execution is not authorized.
+- Added tests for clean immutable mint state, active mint authority, active freeze authority, explicit disclosure-only override, failed upstream audit, and malformed policy flags.
+- This is a risk classification gate only. It does not authenticate RPC provenance, prove liquidity or token legitimacy, inspect Token-2022 extensions, decode swap semantics, reconcile total wallet effects, or enable signing/submission.
