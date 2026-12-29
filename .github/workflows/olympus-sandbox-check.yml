@@ -7,6 +7,7 @@ on:
       - "olympus-live-tokens.js"
       - "olympus-solana-swap.js"
       - "olympus-solana-program-registry.js"
+      - "olympus-spl-token-transfer-account-audit.js"
       - "sagi-*.json"
       - "sagi-*.md"
       - "olympus-*.md"
@@ -125,6 +126,7 @@ jobs:
           node tests/olympus-solana-transaction-decoder.cjs
           node tests/olympus-known-program-audit.cjs
           node tests/olympus-solana-program-registry.cjs
+          node tests/olympus-spl-token-transfer-account-audit.cjs
           node tests/olympus-solana-loader-evidence.cjs
           node tests/olympus-rpc-cpi-metadata-completeness.cjs
           node tests/olympus-solana-cpi-account-index-resolver.cjs
