@@ -36,6 +36,11 @@ const structurallyCompleteButUnreviewed = {
   }]
 };
 assert.equal(validateProgramRegistry(structurallyCompleteButUnreviewed).reason, 'program_not_independently_approved');
+
+const approvedFixture = {
+  ...structurallyCompleteButUnreviewed.entries[0],
+  status: 'independently-reviewed-approved'
+};
 assert.equal(
   validateProgramRegistry({ schemaVersion: 1, entries: [structurallyCompleteButUnreviewed.entries[0], structurallyCompleteButUnreviewed.entries[0]] }).reason,
   'program_not_independently_approved'
@@ -52,10 +57,6 @@ assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approved
 assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, supportedInstructionKinds: [] }] }).reason, 'invalid_supported_instruction_kinds');
 assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, supportedMessageVersions: ['1'] }] }).reason, 'invalid_supported_message_versions');
 
-const approvedFixture = {
-  ...structurallyCompleteButUnreviewed.entries[0],
-  status: 'independently-reviewed-approved'
-};
 const duplicate = { schemaVersion: 1, entries: [approvedFixture, { ...approvedFixture }] };
 assert.equal(validateProgramRegistry(duplicate).reason, 'duplicate_program_registration');
 
