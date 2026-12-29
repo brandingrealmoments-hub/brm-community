@@ -198,3 +198,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - The policy can explicitly relax either requirement for future reviewed asset classes, but the result always states that execution is not authorized.
 - Added tests for clean immutable mint state, active mint authority, active freeze authority, explicit disclosure-only override, failed upstream audit, and malformed policy flags.
 - This is a risk classification gate only. It does not authenticate RPC provenance, prove liquidity or token legitimacy, inspect Token-2022 extensions, decode swap semantics, reconcile total wallet effects, or enable signing/submission.
+
+
+## Bound canonical ATA and token-state snapshot milestone (December 29, 2026)
+
+- Added a composite read-only audit that first validates token-account and mint data in one RPC context, then derives the canonical ATA from the expected wallet, mint, and observed token program and requires the supplied account address to match.
+- The composite result binds the account address, wallet authority, mint, token program, token amount, decimals, mint/freeze authority state, and observed context slot into one report.
+- Added fixtures for a valid canonical ATA snapshot, a non-ATA address, unsupported account owner program, and missing wallet identity.
+- The composite audit remains non-authorizing. It does not authenticate the RPC provider or prove account data completeness, parse Token-2022 extensions, decode Jupiter/DEX instructions, reconcile all transaction effects, or enable signing/submission. Token-2022 extended layouts continue to fail closed in the underlying state parser.
