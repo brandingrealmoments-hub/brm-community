@@ -15,7 +15,7 @@ function fail(reason, details = {}) {
 
 function validateProgramEntry(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return fail('malformed_registry_entry');
-  const requiredStrings = ['programId', 'label', 'cluster', 'deploymentVersion', 'binarySha256', 'sourceUrl', 'verifiedAt', 'reviewer'];
+  const requiredStrings = ['programId', 'label', 'cluster', 'deploymentVersion', 'binarySha256', 'sourceUrl', 'verifiedAt', 'reviewer', 'decoderId', 'decoderVersion'];
   for (const key of requiredStrings) {
     if (typeof entry[key] !== 'string' || entry[key].trim() === '') return fail('missing_registry_evidence', { field: key });
   }
@@ -28,6 +28,15 @@ function validateProgramEntry(entry) {
   if (!(entry.upgradeAuthority === null || (typeof entry.upgradeAuthority === 'string' && BASE58.test(entry.upgradeAuthority)))) {
     return fail('invalid_upgrade_authority');
   }
+  if (!/^[a-z0-9][a-z0-9._-]{2,79}$/.test(entry.decoderId)) return fail('invalid_decoder_id');
+  if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(entry.decoderVersion)) return fail('invalid_decoder_version');
+  if (!Number.isInteger(entry.accountRoleSchemaVersion) || entry.accountRoleSchemaVersion < 1) return fail('invalid_account_role_schema_version');
+  if (!Array.isArray(entry.supportedInstructionKinds) || entry.supportedInstructionKinds.length === 0 ||
+      entry.supportedInstructionKinds.some(kind => typeof kind !== 'string' || !/^[A-Za-z][A-Za-z0-9]{1,63}$/.test(kind)) ||
+      new Set(entry.supportedInstructionKinds).size !== entry.supportedInstructionKinds.length) return fail('invalid_supported_instruction_kinds');
+  if (!Array.isArray(entry.supportedMessageVersions) || entry.supportedMessageVersions.length === 0 ||
+      entry.supportedMessageVersions.some(version => !['legacy', '0'].includes(version)) ||
+      new Set(entry.supportedMessageVersions).size !== entry.supportedMessageVersions.length) return fail('invalid_supported_message_versions');
   if (entry.status !== 'independently-reviewed-approved') return fail('program_not_independently_approved');
   return { ok: true };
 }
