@@ -1,0 +1,71 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {observeFinalizedTransaction}=require('../olympus-trusted-rpc-transaction-observation');
+const signature='1'.repeat(88);
+function fixture(overrides={}) {
+  const response={
+    slot:123456,
+    blockTime:1798500000,
+    version:0,
+    transaction:{
+      signatures:[signature],
+      message:{
+        accountKeys:['wallet','system-program'],
+        header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:1},
+        instructions:[{programId:'system-program',accounts:[0,1],data:''}]
+      }
+    },
+    meta:{
+      err:null,
+      loadedAddresses:{writable:[],readonly:[]},
+      innerInstructions:[],
+      preBalances:[1000,500],
+      postBalances:[900,600],
+      preTokenBalances:[],
+      postTokenBalances:[]
+    }
+  };
+  return {...response,...overrides,transaction:overrides.transaction||response.transaction,
+    meta:overrides.meta||response.meta};
+}
+function connection(response) { return {getTransaction:async(sig,config)=>{
+  assert.equal(sig,signature);assert.equal(config.commitment,'finalized');
+  assert.equal(config.maxSupportedTransactionVersion,0);return response;
+}};}
+(async()=>{
+  let r=await observeFinalizedTransaction(connection(fixture()),signature,{providerId:'test-rpc'});
+  assert.equal(r.ok,true);assert.equal(r.slot,123456);
+  assert.equal(r.provider.commitment,'finalized');
+  assert.equal(r.evidenceLimitations.cryptographicProviderAuthentication,false);
+  assert.equal(r.evidenceLimitations.completenessCryptographicallyProven,false);
+  assert.equal(r.executionAuthorized,false);assert.equal(r.submissionAuthorized,false);
+  assert.equal(r.resolvedInstructions.innerInstructionsPresent,true);
+
+  r=await observeFinalizedTransaction(connection(fixture({transaction:{signatures:['2'.repeat(88)],message:fixture().transaction.message}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_transaction_signature_mismatch');
+  r=await observeFinalizedTransaction(connection(null),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_transaction_not_found');
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,innerInstructions:null}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_inner_instruction_metadata_missing_or_truncated');
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preBalances:[1000]}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_lamport_account_coverage_mismatch');
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:null}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_token_balance_snapshot_missing');
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,loadedAddresses:{writable:'bad',readonly:[]}}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_loaded_addresses_missing');
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,err:{InstructionError:[0,'Custom']}}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_transaction_failed_or_error_status_missing');
+  r=await observeFinalizedTransaction(connection(fixture()),signature,{providerId:'test-rpc',commitment:'confirmed'});
+  assert.equal(r.reason,'finalized_commitment_required');
+  r=await observeFinalizedTransaction({getTransaction:async()=>{throw new Error('offline');}},signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_transaction_fetch_failed');
+  r=await observeFinalizedTransaction(connection(fixture()),signature,{});
+  assert.equal(r.reason,'rpc_provider_identity_required');
+  const cpi=fixture({meta:{...fixture().meta,innerInstructions:[{index:0,instructions:[{programId:'unknown-cpi',accounts:[0],data:''}]}]}});
+  r=await observeFinalizedTransaction(connection(cpi),signature,{providerId:'test-rpc'});
+  assert.equal(r.ok,true);assert.equal(r.semanticAudit.ok,false);
+  assert.equal(r.semanticAudit.unresolvedInstructionCount,2);
+  assert.ok(r.semanticAudit.unresolvedInstructions.some(ix=>ix.programId==='unknown-cpi'));
+  assert.equal(r.executionAuthorized,false);
+  console.log('Trusted RPC transaction observation adversarial tests passed; provider metadata remains explicitly untrusted.');
+})().catch(error=>{console.error(error);process.exitCode=1;});
