@@ -23,6 +23,13 @@ function validCOption(data, offset) {
   const tag = data.readUInt32LE(offset);
   return tag === 0 || tag === 1;
 }
+function readCOptionPublicKey(data, offset) {
+  const tag = data.readUInt32LE(offset);
+  if (tag === 0) return null;
+  if (tag !== 1 || offset + 36 > data.length) return undefined;
+  try { return new PublicKey(data.subarray(offset + 4, offset + 36)).toBase58(); }
+  catch { return undefined; }
+}
 function isAccountInfo(value) {
   return value && value.owner && Buffer.isBuffer(value.data);
 }
@@ -104,6 +111,18 @@ async function auditReadOnlyTokenState({
     return fail('malformed_mint_authority_option_tag');
   }
 
+  const delegate = readCOptionPublicKey(accountData, 72);
+  const closeAuthority = readCOptionPublicKey(accountData, 129);
+  const mintAuthority = readCOptionPublicKey(mintData, 0);
+  const freezeAuthority = readCOptionPublicKey(mintData, 46);
+  if ([delegate, closeAuthority, mintAuthority, freezeAuthority].includes(undefined)) {
+    return fail('malformed_token_authority_option');
+  }
+  if (delegate !== null) return fail('token_account_has_active_delegate');
+  if (accountData.readBigUInt64LE(121) !== 0n) {
+    return fail('delegated_amount_without_delegate');
+  }
+
   let parsedMint;
   let parsedAuthority;
   try {
@@ -112,6 +131,9 @@ async function auditReadOnlyTokenState({
   } catch { return fail('malformed_token_account_public_key'); }
   if (parsedMint !== mintKey.toBase58()) return fail('token_account_mint_mismatch');
   if (parsedAuthority !== authorityKey.toBase58()) return fail('token_account_authority_mismatch');
+  if (closeAuthority !== null && closeAuthority !== authorityKey.toBase58()) {
+    return fail('token_account_close_authority_mismatch');
+  }
 
   const state = accountData[108];
   if (state === 0) return fail('token_account_uninitialized');
@@ -132,6 +154,10 @@ async function auditReadOnlyTokenState({
     tokenAccount: tokenAccountKey.toBase58(),
     mint: mintKey.toBase58(),
     authority: parsedAuthority,
+    closeAuthority,
+    mintAuthority,
+    freezeAuthority,
+    hasFreezeAuthority: freezeAuthority !== null,
     amountBaseUnits: accountData.readBigUInt64LE(64).toString(),
     mintSupplyBaseUnits: mintData.readBigUInt64LE(36).toString(),
     decimals,
