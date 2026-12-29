@@ -222,3 +222,13 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Registry validation rejects missing or malformed decoder metadata, empty/duplicate instruction-kind lists, unsupported message versions, and invalid schema versions. The default registry remains empty; no Jupiter or DEX program is approved by this change.
 - Added adversarial registry fixtures for malformed decoder IDs/versions, empty instruction-kind declarations, invalid account-role schema versions, and unsupported message versions.
 - This is governance/schema validation only. It does not implement a Jupiter/DEX decoder, verify deployment binaries or on-chain program state, or authorize signing/submission.
+
+
+## Versioned registry-gated semantic dispatch milestone (December 29, 2026)
+
+- Added a runtime dispatch gate that resolves each instruction's exact program ID and cluster against the approved program registry before invoking a decoder implementation.
+- Decoder dispatch requires an exact decoder ID, semantic version, account-role schema version, supported message version, and supported instruction kind. Program/decoder mismatches and unknown implementations fail closed.
+- Jupiter Build audit now uses this gate for every top-level instruction. The default production registry is empty, so all instructions remain unresolved until independent program deployment evidence and review are recorded.
+- The only built-in decoder implementations classify native SOL transfers and legacy SPL Token Transfer/TransferChecked. They remain policy-disallowed. No Jupiter/DEX swap decoder has been added.
+- Added offline fixtures proving successful test-only dispatch and rejection of unapproved program/cluster, unsupported message version, decoder version mismatch, and unsupported decoded kind. The fixtures do not add a real program to the production registry.
+- This milestone connects the versioned registry contract to the audit path; it does not establish deployment facts, decode Jupiter/DEX swaps or CPI effects, verify token state, reconcile all wallet effects, construct/sign/submit transactions, or authorize launch.
