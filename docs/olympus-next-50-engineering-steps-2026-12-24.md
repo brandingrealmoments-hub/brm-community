@@ -138,3 +138,14 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Rejects mismatched version-specific fields and malformed compute-unit price values. Both versions still require the validated blockhash metadata and normalized instruction groups.
 - Adds offline fixtures for valid v1 intake and malformed v1 compute-budget, lookup-table, and compute-unit price fields; existing v0 fail-closed fixtures remain.
 - This adds structural compatibility only. It does not verify price reasonableness, compile a v1 message, resolve trusted chain state, decode Jupiter/DEX/CPI semantics, reconcile wallet effects, or authorize signing/submission.
+
+
+## Strict transfer and CPI semantic audit milestones (December 29, 2026)
+
+- PR #123 narrows known-program semantic decoding to exact System Program native SOL transfers and legacy SPL Token Transfer / TransferChecked. Native transfers require a signing source and writable source/destination; legacy SPL transfer roles are validated by the dedicated account-role audit.
+- Token-2022, approvals, authority changes, mint/burn/close/freeze/thaw operations, unsupported System instructions, and unknown programs fail closed in this swap-audit decoder.
+- A successfully decoded transfer is explicitly marked `policyAllowed: false`; decoding is classification only and cannot authorize signing or submission.
+- The CPI semantic audit milestone adds account signer/writable derivation from the message header (or parsed account metadata), converts observed base58 instruction data, and applies the same strict decoder to outer and inner instructions.
+- Missing inner-instruction metadata, incomplete account privileges, malformed data, Token-2022, or any unknown/unsupported CPI blocks the semantic audit.
+- The `cpiMetadataComplete` option is a caller assertion, not proof of RPC-provider authenticity or metadata completeness. The module remains offline/audit-only and is not wired into the app's swap path.
+- These milestones do not decode Jupiter/DEX swap instructions, validate token-account mint/ownership/extension state, reconcile complete wallet effects, construct transactions, sign, submit, settle, or authorize a launch. Steps 24–29 remain partial until those broader capabilities are independently implemented and reviewed.
