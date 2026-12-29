@@ -25,6 +25,11 @@ const structurallyCompleteButUnreviewed = {
     sourceUrl: 'https://example.invalid/fixture',
     verifiedAt: '2026-12-28T00:00:00Z',
     reviewer: 'test fixture only',
+    decoderId: 'fixture.swap-decoder',
+    decoderVersion: '1.0.0',
+    accountRoleSchemaVersion: 1,
+    supportedInstructionKinds: ['swap'],
+    supportedMessageVersions: ['legacy', '0'],
     executable: true,
     upgradeAuthority: null,
     status: 'pending-review'
@@ -41,6 +46,11 @@ const malformedApproved = {
   entries: [{ ...structurallyCompleteButUnreviewed.entries[0], status: 'independently-reviewed-approved', binarySha256: 'not-a-hash' }]
 };
 assert.equal(validateProgramRegistry(malformedApproved).reason, 'invalid_binary_hash');
+assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, decoderId: 'Bad ID' }] }).reason, 'invalid_decoder_id');
+assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, decoderVersion: 'latest' }] }).reason, 'invalid_decoder_version');
+assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, accountRoleSchemaVersion: 0 }] }).reason, 'invalid_account_role_schema_version');
+assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, supportedInstructionKinds: [] }] }).reason, 'invalid_supported_instruction_kinds');
+assert.equal(validateProgramRegistry({ schemaVersion: 1, entries: [{ ...approvedFixture, supportedMessageVersions: ['1'] }] }).reason, 'invalid_supported_message_versions');
 
 const approvedFixture = {
   ...structurallyCompleteButUnreviewed.entries[0],
