@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKXFXCWuBvf9Ss623VQ5DA';
+const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 
 function fail(reason) { return { ok: false, reason, mode: 'audit_only_transfer_account_roles' }; }
