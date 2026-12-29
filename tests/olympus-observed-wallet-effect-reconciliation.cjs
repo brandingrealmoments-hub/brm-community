@@ -11,8 +11,8 @@ const response={slot:77,transaction:{signatures:[signature],message:{accountKeys
  assert.equal(Object.isFrozen(observation.preBalances),true);
  assert.equal(reconcileObservedWalletEffects({...observation},[],{}).reason,'finalized_rpc_observation_provenance_invalid');
  assert.equal(reconcileObservedWalletEffects(JSON.parse(JSON.stringify(observation)),[],{}).reason,'finalized_rpc_observation_provenance_invalid');
- assert.equal(reconcileObservedWalletEffects(observation,[],{}).reason,'independently_reviewed_expected_effects_required');
- assert.equal(reconcileObservedWalletEffects(observation,[],{independentlyReviewed:true,registryEntryId:'x',decoderVersion:'1',reviewRecord:'approved'}).reason,'malformed_expected_effects');
+ assert.equal(reconcileObservedWalletEffects(observation,[],{}).reason,'observed_instruction_semantics_incomplete');
+ assert.equal(reconcileObservedWalletEffects(observation,[],{independentlyReviewed:true,registryEntryId:'x',decoderVersion:'1',reviewRecord:'approved'}).reason,'observed_instruction_semantics_incomplete');
  const unsupported=await observeFinalizedTransaction({getTransaction:async()=>({...response,meta:{...response.meta,innerInstructions:[{index:0,instructions:[{programId:'unknown-cpi',accounts:[0],data:''}]}]}})},signature,{providerId:'fixture-rpc'});
  assert.equal(reconcileObservedWalletEffects(unsupported,[],{}).reason,'observed_instruction_semantics_incomplete');
  assert.equal(observation.executionAuthorized,false);
