@@ -206,3 +206,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - The composite result binds the account address, wallet authority, mint, token program, token amount, decimals, mint/freeze authority state, and observed context slot into one report.
 - Added fixtures for a valid canonical ATA snapshot, a non-ATA address, unsupported account owner program, and missing wallet identity.
 - The composite audit remains non-authorizing. It does not authenticate the RPC provider or prove account data completeness, parse Token-2022 extensions, decode Jupiter/DEX instructions, reconcile all transaction effects, or enable signing/submission. Token-2022 extended layouts continue to fail closed in the underlying state parser.
+
+
+## Complete lamport account-index coverage gate (December 29, 2026)
+
+- Hardened wallet-effect reconciliation to require pre- and post-transaction lamport snapshots to contain exactly one entry for every account index in the message account-key range.
+- Rejects snapshots that omit an account index even when the caller sets the snapshot-complete flag, and retains duplicate, out-of-range, set-mismatch, and unexplained-delta checks.
+- Added an adversarial fixture for incomplete pre/post lamport coverage.
+- This is a structural consistency check. It cannot independently prove that an RPC provider returned authentic or complete metadata, and caller-supplied CPI/semantic coverage flags remain untrusted. It does not authorize signing or submission.
