@@ -232,3 +232,13 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - The only built-in decoder implementations classify native SOL transfers and legacy SPL Token Transfer/TransferChecked. They remain policy-disallowed. No Jupiter/DEX swap decoder has been added.
 - Added offline fixtures proving successful test-only dispatch and rejection of unapproved program/cluster, unsupported message version, decoder version mismatch, and unsupported decoded kind. The fixtures do not add a real program to the production registry.
 - This milestone connects the versioned registry contract to the audit path; it does not establish deployment facts, decode Jupiter/DEX swaps or CPI effects, verify token state, reconcile all wallet effects, construct/sign/submit transactions, or authorize launch.
+
+
+## Finalized RPC transaction observation adapter milestone (December 29, 2026)
+
+- Added an injected-connection, read-only adapter that requests transactions at finalized commitment with an explicit supported transaction-version ceiling.
+- The adapter checks the requested signature against the returned transaction, requires successful transaction metadata, loaded-address arrays, inner-instruction metadata, pre/post lamport and token balance arrays, and exact lamport account-index coverage before resolving outer/CPI account indexes.
+- Observed outer and inner instructions are passed to the existing strict semantic audit. Unknown and unsupported programs remain unresolved; a structurally valid observation does not imply semantic approval.
+- Added mocked-RPC adversarial tests for missing transaction/metadata, signature mismatch, transaction error, missing/truncated inner metadata, malformed loaded addresses, balance coverage mismatch, missing token snapshots, provider failure, non-finalized commitment, and unknown CPI.
+- RPC evidence is explicitly provider-attested, not cryptographically authenticated. A provider can omit or truncate metadata; the adapter cannot prove completeness. It does not yet feed a provenance-bound evidence type into wallet-effect reconciliation, authenticate independent providers, or authorize signing/submission.
+- No RPC endpoint, credentials, wallet, live transaction, or customer funds are used by the tests.
