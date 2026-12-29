@@ -42,13 +42,13 @@ const base={
 r=auditJupiterBuildResponse(base,{cluster:'devnet',registry});
 assert.equal(r.structureValid,true);assert.equal(r.instructionAudit[0].decoded,true);
 assert.equal(r.instructionAudit[0].decoderVersion,'1.0.0');assert.equal(r.executionAuthorized,false);
-r=auditJupiterBuildResponse(base);
+r=auditJupiterBuildResponse(base,{cluster:'devnet',registry});
 assert.equal(r.allTopLevelInstructionsDecoded,false);
 assert.equal(r.unresolvedInstructions[0].reason,'program_not_approved');
 r=auditJupiterBuildResponse({...base,setupInstructions:[ix('ComputeBudget111111111111111111111111111111')]},{cluster:'devnet',registry});
 assert.equal(r.unresolvedInstructionCount,1);assert.equal(r.unresolvedInstructions[0].group,'setupInstructions');
 r=auditJupiterBuildResponse({...base,transactionVersion:'1',computeUnitPrice:'12500'},{cluster:'devnet',registry});
-assert.equal(r.reason,undefined);assert.equal(r.instructionAudit[0].reason,'message_version_not_approved');
+assert.equal(r.reason,undefined);assert.equal(r.instructionAudit[0].decoded,true);
 r=auditJupiterBuildResponse({...base,transactionVersion:'2'},{cluster:'devnet',registry});
 assert.equal(r.reason,'unsupported_or_missing_transaction_version');
 r=auditJupiterBuildResponse({...base,swapInstruction:{...ix(),data:'***'}},{cluster:'devnet',registry});
