@@ -1,7 +1,8 @@
 /* Olympus Exchange · audit-only SPL token transfer account-role validator.
  * Validates exact single-authority Transfer / TransferChecked account layouts.
- * Multisig, Token-2022 extension hooks, mint/account state, and swap semantics
- * remain unsupported. This module never authorizes signing or submission.
+ * Multisig, Token-2022 (including extension-bearing transfers), mint/account
+ * state, and swap semantics remain unsupported. This module never authorizes
+ * signing or submission.
  */
 'use strict';
 
@@ -15,7 +16,10 @@ function auditSplTokenTransferAccounts(instruction) {
       typeof instruction.dataBase64 !== 'string' || !Array.isArray(instruction.accounts)) {
     return fail('malformed_instruction');
   }
-  if (![TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].includes(instruction.programId)) {
+  if (instruction.programId === TOKEN_2022_PROGRAM_ID) {
+    return fail('token_2022_extension_semantics_not_supported');
+  }
+  if (instruction.programId !== TOKEN_PROGRAM_ID) {
     return fail('unsupported_token_program');
   }
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(instruction.dataBase64)) {
@@ -48,16 +52,14 @@ function auditSplTokenTransferAccounts(instruction) {
   return {
     ok: true,
     mode: 'audit_only_transfer_account_roles',
-    program: instruction.programId === TOKEN_PROGRAM_ID ? 'spl-token' : 'token-2022',
+    program: 'spl-token',
     kind: checked ? 'transferChecked' : 'transfer',
     amountBaseUnits: amount.toString(),
     decimals: checked ? data[9] : null,
     accounts: checked
       ? [{...src, role:'source'},{...mintOrDestination,role:'mint'},{...dst,role:'destination'},{...auth,role:'authority'}]
       : [{...src,role:'source'},{...dst,role:'destination'},{...auth,role:'authority'}],
-    semanticLimit: instruction.programId === TOKEN_2022_PROGRAM_ID
-      ? 'Token-2022 transfer hooks and extensions are not decoded'
-      : 'Mint identity, token-account state, and swap intent are not verified',
+    semanticLimit: 'Mint identity, token-account state, and swap intent are not verified',
     signingAuthorized: false,
     submissionAuthorized: false
   };
