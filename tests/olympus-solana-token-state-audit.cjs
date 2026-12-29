@@ -12,7 +12,7 @@ const authorityKey = new PublicKey('11111111111111111111111111111111');
 const tokenAccountKey = new PublicKey('Vote111111111111111111111111111111111111111');
 const otherKey = new PublicKey('SysvarRent111111111111111111111111111111111');
 
-function makeTokenAccount({ mint=mintKey, authority=authorityKey, state=1, length=165, delegate=null, closeAuthority=null, delegatedAmount=0n }={}) {
+function makeTokenAccount({ mint=mintKey, authority=authorityKey, state=1, length=165, delegate=null, closeAuthority=null, delegatedAmount=0n, nativeReserve=null }={}) {
   const data = Buffer.alloc(length);
   mint.toBuffer().copy(data, 0);
   authority.toBuffer().copy(data, 32);
@@ -20,7 +20,8 @@ function makeTokenAccount({ mint=mintKey, authority=authorityKey, state=1, lengt
   if (delegate) { data.writeUInt32LE(1, 72); delegate.toBuffer().copy(data, 76); }
   else data.writeUInt32LE(0, 72);
   data[108] = state;
-  data.writeUInt32LE(0, 109);
+  if (nativeReserve !== null) { data.writeUInt32LE(1, 109); data.writeBigUInt64LE(nativeReserve, 113); }
+  else { data.writeUInt32LE(0, 109); data.writeBigUInt64LE(0n, 113); }
   data.writeBigUInt64LE(delegatedAmount, 121);
   if (closeAuthority) { data.writeUInt32LE(1, 129); closeAuthority.toBuffer().copy(data, 133); }
   else data.writeUInt32LE(0, 129);
@@ -66,6 +67,8 @@ const args = {
   assert.equal(valid.decimals, 9);
   assert.equal(valid.observedSlot, 500);
   assert.equal(valid.closeAuthority, null);
+  assert.equal(valid.isNative, false);
+  assert.equal(valid.nativeReserveLamports, null);
   assert.equal(valid.mintAuthority, null);
   assert.equal(valid.hasFreezeAuthority, false);
   assert.equal(valid.mode, 'readonly_token_state_audit');
@@ -84,6 +87,19 @@ const args = {
   assert.equal(authorityMetadata.mintAuthority, otherKey.toBase58());
   assert.equal(authorityMetadata.freezeAuthority, otherKey.toBase58());
   assert.equal(authorityMetadata.hasFreezeAuthority, true);
+
+  const nativeWrappedSol = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({nativeReserve:2039280n})}) });
+  assert.equal(nativeWrappedSol.ok, true);
+  assert.equal(nativeWrappedSol.isNative, true);
+  assert.equal(nativeWrappedSol.nativeReserveLamports, '2039280');
+  const malformedNoneNativeReserve = makeTokenAccount();
+  malformedNoneNativeReserve.writeBigUInt64LE(1n, 113);
+  const nonCanonicalNativeReserve = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:malformedNoneNativeReserve}) });
+  assert.equal(nonCanonicalNativeReserve.reason, 'malformed_token_authority_option');
+  const malformedNoneDelegate = makeTokenAccount();
+  malformedNoneDelegate[76] = 1;
+  const nonCanonicalDelegate = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:malformedNoneDelegate}) });
+  assert.equal(nonCanonicalDelegate.reason, 'malformed_token_authority_option');
 
   const wrongMint = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({mint:otherKey})}) });
   assert.equal(wrongMint.reason, 'token_account_mint_mismatch');
