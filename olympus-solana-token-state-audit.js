@@ -148,6 +148,18 @@ async function auditReadOnlyTokenState({
       (tokenProgram !== SPL_TOKEN_PROGRAM_ID || parsedMint !== NATIVE_MINT)) {
     return fail('native_reserve_mint_or_program_mismatch');
   }
+  let nativeAccountLamports = null;
+  if (nativeReserve !== null) {
+    if (!Number.isSafeInteger(tokenAccount.lamports) || tokenAccount.lamports < 0) {
+      return fail('invalid_native_account_lamports');
+    }
+    const tokenAmount = accountData.readBigUInt64LE(64);
+    const expectedLamports = nativeReserve + tokenAmount;
+    if (BigInt(tokenAccount.lamports) !== expectedLamports) {
+      return fail('native_account_lamport_balance_mismatch');
+    }
+    nativeAccountLamports = tokenAccount.lamports;
+  }
   if (parsedAuthority !== authorityKey.toBase58()) return fail('token_account_authority_mismatch');
   if (closeAuthority !== null && closeAuthority !== authorityKey.toBase58()) {
     return fail('token_account_close_authority_mismatch');
@@ -175,6 +187,7 @@ async function auditReadOnlyTokenState({
     closeAuthority,
     isNative: nativeReserve !== null,
     nativeReserveLamports: nativeReserve === null ? null : nativeReserve.toString(),
+    nativeAccountLamports,
     mintAuthority,
     freezeAuthority,
     hasFreezeAuthority: freezeAuthority !== null,
