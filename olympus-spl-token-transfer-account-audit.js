@@ -31,7 +31,7 @@ function auditSplTokenTransferAccounts(instruction) {
   const [source, mintOrDestination, destinationOrAuthority, authority] = instruction.accounts;
   const roles = checked
     ? [source, mintOrDestination, destinationOrAuthority, authority]
-    : [source, mintOrDestination, authority];
+    : [source, mintOrDestination, destinationOrAuthority];
   if (roles.some(a => !a || typeof a.address !== 'string' ||
       typeof a.isSigner !== 'boolean' || typeof a.isWritable !== 'boolean')) {
     return fail('malformed_instruction_accounts');
