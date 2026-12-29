@@ -19,5 +19,6 @@ assert.equal(auditSplTokenTransferAccounts({programId:TOKEN_PROGRAM_ID,dataBase6
 const zero = Buffer.alloc(9); zero[0]=3;
 assert.equal(auditSplTokenTransferAccounts({programId:TOKEN_PROGRAM_ID,dataBase64:b64(zero),accounts:[a('source'),a('destination'),a('authority')]}).reason,'zero_amount_transfer');
 assert.equal(auditSplTokenTransferAccounts({programId:TOKEN_PROGRAM_ID,dataBase64:'***',accounts:[]}).reason,'invalid_instruction_data');
+assert.equal(auditSplTokenTransferAccounts({programId:TOKEN_PROGRAM_ID,dataBase64:b64(transfer),accounts:[{...a('source'),address:''},a('destination'),a('authority')]}).reason,'malformed_instruction_accounts');
 assert.equal(auditSplTokenTransferAccounts({programId:'11111111111111111111111111111111',dataBase64:b64(transfer),accounts:[]}).reason,'unsupported_token_program');
 console.log('SPL transfer account-role audit tests passed; no signing or submission is authorized.');
