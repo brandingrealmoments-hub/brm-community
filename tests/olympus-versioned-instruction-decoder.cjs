@@ -42,7 +42,7 @@ const base={
 r=auditJupiterBuildResponse(base,{cluster:'devnet',registry});
 assert.equal(r.structureValid,true);assert.equal(r.instructionAudit[0].decoded,true);
 assert.equal(r.instructionAudit[0].decoderVersion,'1.0.0');assert.equal(r.executionAuthorized,false);
-r=auditJupiterBuildResponse(base);
+r=auditJupiterBuildResponse(base,{cluster:'devnet'});
 assert.equal(r.allTopLevelInstructionsDecoded,false);
 assert.equal(r.unresolvedInstructions[0].reason,'program_not_approved');
 r=auditJupiterBuildResponse({...base,setupInstructions:[ix('ComputeBudget111111111111111111111111111111')]},{cluster:'devnet',registry});
