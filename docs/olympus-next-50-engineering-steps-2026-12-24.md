@@ -198,3 +198,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - The policy can explicitly relax either requirement for future reviewed asset classes, but the result always states that execution is not authorized.
 - Added tests for clean immutable mint state, active mint authority, active freeze authority, explicit disclosure-only override, failed upstream audit, and malformed policy flags.
 - This is a risk classification gate only. It does not authenticate RPC provenance, prove liquidity or token legitimacy, inspect Token-2022 extensions, decode swap semantics, reconcile total wallet effects, or enable signing/submission.
+
+
+## Complete lamport account-index coverage gate (December 29, 2026)
+
+- Hardened wallet-effect reconciliation to require pre- and post-transaction lamport snapshots to contain exactly one entry for every account index in the message account-key range.
+- Rejects snapshots that omit an account index even when the caller sets the snapshot-complete flag, and retains the existing duplicate, out-of-range, set-mismatch, and unexplained-delta checks.
+- Added an adversarial fixture for incomplete pre/post lamport coverage.
+- This is a structural consistency check. It cannot independently prove that an RPC provider returned authentic or complete metadata, and caller-supplied CPI/semantic coverage flags remain untrusted. It does not authorize signing or submission.
