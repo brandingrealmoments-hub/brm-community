@@ -29,7 +29,7 @@ function validateProgramEntry(entry) {
     return fail('invalid_upgrade_authority');
   }
   if (!/^[a-z0-9][a-z0-9._-]{2,79}$/.test(entry.decoderId)) return fail('invalid_decoder_id');
-  if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(entry.decoderVersion)) return fail('invalid_decoder_version');
+  if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(entry.decoderVersion)) return fail('invalid_decoder_version');
   if (!Number.isInteger(entry.accountRoleSchemaVersion) || entry.accountRoleSchemaVersion < 1) return fail('invalid_account_role_schema_version');
   if (!Array.isArray(entry.supportedInstructionKinds) || entry.supportedInstructionKinds.length === 0 ||
       entry.supportedInstructionKinds.some(kind => typeof kind !== 'string' || !/^[A-Za-z][A-Za-z0-9]{1,63}$/.test(kind)) ||
