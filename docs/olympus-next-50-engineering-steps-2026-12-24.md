@@ -149,3 +149,12 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Missing inner-instruction metadata, incomplete account privileges, malformed data, Token-2022, or any unknown/unsupported CPI blocks the semantic audit.
 - The `cpiMetadataComplete` option is a caller assertion, not proof of RPC-provider authenticity or metadata completeness. The module remains offline/audit-only and is not wired into the app's swap path.
 - These milestones do not decode Jupiter/DEX swap instructions, validate token-account mint/ownership/extension state, reconcile complete wallet effects, construct transactions, sign, submit, settle, or authorize a launch. Steps 24–29 remain partial until those broader capabilities are independently implemented and reviewed.
+
+
+## Canonical Associated Token Account identity milestone (December 29, 2026)
+
+- Added a deterministic ATA derivation audit using the wallet owner, mint, token-program ID, and Associated Token Program seeds for both legacy SPL Token and Token-2022.
+- Added an identity comparison that blocks a supplied token-account address unless it exactly matches the derived canonical ATA for the requested wallet/mint/program tuple.
+- Added adversarial fixtures for wallet mismatch, mint mismatch, invalid keys, unsupported token programs, and both supported token-program derivation domains.
+- This is address identity only. It does not fetch or verify on-chain account data, token-account owner/mint/state, Token-2022 TLV extensions, RPC authenticity, transaction semantics, or total wallet effects. Successful identity matching is explicitly policy-disallowed and never authorizes signing or submission.
+- The new module is not connected to the application swap path. Jupiter/DEX decoders, trusted chain-state integration, effect reconciliation, customer transaction signing, submission, settlement, independent security review, and legal/operational clearance remain outstanding.
