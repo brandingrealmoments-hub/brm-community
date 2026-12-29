@@ -12,25 +12,29 @@ const authorityKey = new PublicKey('11111111111111111111111111111111');
 const tokenAccountKey = new PublicKey('Vote111111111111111111111111111111111111111');
 const otherKey = new PublicKey('SysvarRent111111111111111111111111111111111');
 
-function makeTokenAccount({ mint=mintKey, authority=authorityKey, state=1, length=165 }={}) {
+function makeTokenAccount({ mint=mintKey, authority=authorityKey, state=1, length=165, delegate=null, closeAuthority=null, delegatedAmount=0n }={}) {
   const data = Buffer.alloc(length);
   mint.toBuffer().copy(data, 0);
   authority.toBuffer().copy(data, 32);
   data.writeBigUInt64LE(123456789n, 64);
-  data.writeUInt32LE(0, 72);
+  if (delegate) { data.writeUInt32LE(1, 72); delegate.toBuffer().copy(data, 76); }
+  else data.writeUInt32LE(0, 72);
   data[108] = state;
   data.writeUInt32LE(0, 109);
-  data.writeBigUInt64LE(0n, 121);
-  data.writeUInt32LE(0, 129);
+  data.writeBigUInt64LE(delegatedAmount, 121);
+  if (closeAuthority) { data.writeUInt32LE(1, 129); closeAuthority.toBuffer().copy(data, 133); }
+  else data.writeUInt32LE(0, 129);
   return data;
 }
-function makeMint({ initialized=1, decimals=9, length=82 }={}) {
+function makeMint({ initialized=1, decimals=9, length=82, mintAuthority=null, freezeAuthority=null }={}) {
   const data = Buffer.alloc(length);
-  data.writeUInt32LE(0, 0);
+  if (mintAuthority) { data.writeUInt32LE(1, 0); mintAuthority.toBuffer().copy(data, 4); }
+  else data.writeUInt32LE(0, 0);
   data.writeBigUInt64LE(987654321n, 36);
   data[44] = decimals;
   data[45] = initialized;
-  data.writeUInt32LE(0, 46);
+  if (freezeAuthority) { data.writeUInt32LE(1, 46); freezeAuthority.toBuffer().copy(data, 50); }
+  else data.writeUInt32LE(0, 46);
   return data;
 }
 function makeConnection({ account, mint, slot=500, owner=SPL_TOKEN_PROGRAM_ID, mintOwner=owner, error=false }={}) {
@@ -61,8 +65,25 @@ const args = {
   assert.equal(valid.mintSupplyBaseUnits, '987654321');
   assert.equal(valid.decimals, 9);
   assert.equal(valid.observedSlot, 500);
+  assert.equal(valid.closeAuthority, null);
+  assert.equal(valid.mintAuthority, null);
+  assert.equal(valid.hasFreezeAuthority, false);
   assert.equal(valid.mode, 'readonly_token_state_audit');
   assert.match(valid.warning, /not a swap safety verdict/);
+
+  const delegated = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({delegate:otherKey})}) });
+  assert.equal(delegated.reason, 'token_account_has_active_delegate');
+  const orphanDelegatedAmount = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({delegatedAmount:1n})}) });
+  assert.equal(orphanDelegatedAmount.reason, 'delegated_amount_without_delegate');
+  const foreignCloseAuthority = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({closeAuthority:otherKey})}) });
+  assert.equal(foreignCloseAuthority.reason, 'token_account_close_authority_mismatch');
+  const ownerCloseAuthority = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({closeAuthority:authorityKey})}) });
+  assert.equal(ownerCloseAuthority.ok, true);
+  const authorityMetadata = await auditReadOnlyTokenState({ ...args, connection: makeConnection({mint:makeMint({mintAuthority:otherKey,freezeAuthority:otherKey})}) });
+  assert.equal(authorityMetadata.ok, true);
+  assert.equal(authorityMetadata.mintAuthority, otherKey.toBase58());
+  assert.equal(authorityMetadata.freezeAuthority, otherKey.toBase58());
+  assert.equal(authorityMetadata.hasFreezeAuthority, true);
 
   const wrongMint = await auditReadOnlyTokenState({ ...args, connection: makeConnection({account:makeTokenAccount({mint:otherKey})}) });
   assert.equal(wrongMint.reason, 'token_account_mint_mismatch');
