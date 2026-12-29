@@ -29,7 +29,7 @@ assert.equal(r.signingAuthorized,false);assert.equal(r.submissionAuthorized,fals
 assert.equal(decodeRegisteredInstruction(systemInstruction,{cluster:'devnet',messageVersion:'0'}).reason,'program_not_approved');
 assert.equal(decodeRegisteredInstruction(systemInstruction,{cluster:'mainnet-beta',messageVersion:'0',registry}).reason,'program_not_approved');
 assert.equal(decodeRegisteredInstruction(systemInstruction,{cluster:'devnet',messageVersion:'1',registry}).reason,'unsupported_message_version');
-assert.equal(decodeRegisteredInstruction(systemInstruction,{cluster:'devnet',messageVersion:'legacy',registry:{schemaVersion:1,entries:[{...fixtureEntry,decoderVersion:'2.0.0',supportedMessageVersions:['1']}]}}).reason,'decoder_version_mismatch');
+assert.equal(decodeRegisteredInstruction(systemInstruction,{cluster:'devnet',messageVersion:'0',registry:{schemaVersion:1,entries:[{...fixtureEntry,decoderVersion:'2.0.0'}]}}).reason,'decoder_version_mismatch');
 assert.equal(decodeRegisteredInstruction(systemInstruction,{cluster:'devnet',messageVersion:'0',registry:{schemaVersion:1,entries:[{...fixtureEntry,supportedInstructionKinds:['swap']}]}}).reason,'decoded_instruction_kind_not_approved');
 
 const ix=(programId=SYSTEM,data=Buffer.alloc(12),accounts=[acct(key(),{isSigner:true}),acct()])=>({programId,accounts:accounts.map(a=>({pubkey:a.address,isSigner:a.isSigner,isWritable:a.isWritable})),data:b64(data)});
