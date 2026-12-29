@@ -24,6 +24,6 @@ assert.equal(r.ok,true);assert.equal(r.kind,'transferChecked');assert.equal(r.de
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_2022_PROGRAM_ID,dataBase64:b64(transfer),accounts:[acct(key()),acct(key()),acct(key(),{isSigner:true})]}).reason,'token_2022_extension_semantics_not_supported');
 const approval=Buffer.alloc(9);approval[0]=4;
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(approval),accounts:[acct(key()),acct(key()),acct(key(),{isSigner:true})]}).reason,'unsupported_token_instruction_variant');
-assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(Buffer.from([3,0])),accounts:[]}).reason,'malformed_instruction_data');
+assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(Buffer.from([3,0])),accounts:[]}).reason,'malformed_transfer_instruction_data');
 assert.equal(decodeKnownProgramInstruction({programId:'BPFLoaderUpgradeab1e11111111111111111111111',dataBase64:'',accounts:[]}).reason,'program_semantics_not_registered');
 console.log('Strict native SOL and legacy SPL transfer semantic tests passed; unsupported operations fail closed.');
