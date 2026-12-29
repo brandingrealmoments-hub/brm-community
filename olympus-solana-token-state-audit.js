@@ -25,10 +25,22 @@ function validCOption(data, offset) {
 }
 function readCOptionPublicKey(data, offset) {
   const tag = data.readUInt32LE(offset);
-  if (tag === 0) return null;
+  if (tag === 0) {
+    for (let i = offset + 4; i < offset + 36; i++) if (data[i] !== 0) return undefined;
+    return null;
+  }
   if (tag !== 1 || offset + 36 > data.length) return undefined;
   try { return new PublicKey(data.subarray(offset + 4, offset + 36)).toBase58(); }
   catch { return undefined; }
+}
+function readCOptionU64(data, offset) {
+  const tag = data.readUInt32LE(offset);
+  if (tag === 0) {
+    for (let i = offset + 4; i < offset + 12; i++) if (data[i] !== 0) return undefined;
+    return null;
+  }
+  if (tag !== 1) return undefined;
+  return data.readBigUInt64LE(offset + 4);
 }
 function isAccountInfo(value) {
   return value && value.owner && Buffer.isBuffer(value.data);
@@ -112,10 +124,11 @@ async function auditReadOnlyTokenState({
   }
 
   const delegate = readCOptionPublicKey(accountData, 72);
+  const nativeReserve = readCOptionU64(accountData, 109);
   const closeAuthority = readCOptionPublicKey(accountData, 129);
   const mintAuthority = readCOptionPublicKey(mintData, 0);
   const freezeAuthority = readCOptionPublicKey(mintData, 46);
-  if ([delegate, closeAuthority, mintAuthority, freezeAuthority].includes(undefined)) {
+  if ([delegate, nativeReserve, closeAuthority, mintAuthority, freezeAuthority].includes(undefined)) {
     return fail('malformed_token_authority_option');
   }
   if (delegate !== null) return fail('token_account_has_active_delegate');
@@ -155,6 +168,8 @@ async function auditReadOnlyTokenState({
     mint: mintKey.toBase58(),
     authority: parsedAuthority,
     closeAuthority,
+    isNative: nativeReserve !== null,
+    nativeReserveLamports: nativeReserve === null ? null : nativeReserve.toString(),
     mintAuthority,
     freezeAuthority,
     hasFreezeAuthority: freezeAuthority !== null,

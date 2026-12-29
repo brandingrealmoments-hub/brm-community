@@ -167,3 +167,11 @@ The approved first-release direction is a non-custodial Solana swap interface: u
 - Mint and freeze authorities are surfaced explicitly in the audit result so downstream review cannot mistake their presence for an authority-free mint.
 - Added adversarial fixtures for delegated balances, foreign close authority, owner close authority, and present mint/freeze authorities.
 - Token-2022 extension-bearing layouts remain rejected. This is still a read-only parser over caller-supplied RPC connection output; it does not authenticate the RPC provider, decode Jupiter/DEX semantics, reconcile total swap effects, authorize a transaction, or enable signing/submission.
+
+
+## Canonical SPL option-payload and native-account audit milestone (December 29, 2026)
+
+- Enforce canonical zero-filled payload bytes when SPL COption tags encode None for delegate, native reserve, close authority, mint authority, and freeze authority.
+- Decode the native-reserve COption and expose wrapped-native-account status and reserve lamports in the read-only audit output.
+- Add adversarial cases for noncanonical None payloads and a valid wrapped-native token-account fixture.
+- This remains an audit parser only. It does not decode Token-2022 TLV extensions, authenticate RPC provenance, interpret Jupiter/DEX swap instructions, or authorize signing/submission.
