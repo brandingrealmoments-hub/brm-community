@@ -6,6 +6,7 @@ on:
       - "olympus-exchange.html"
       - "olympus-live-tokens.js"
       - "olympus-solana-swap.js"
+      - "olympus-mint-authority-risk-audit.js"
       - "olympus-solana-program-registry.js"
       - "olympus-spl-token-transfer-account-audit.js"
       - "sagi-*.json"
@@ -134,6 +135,7 @@ jobs:
           node tests/olympus-jupiter-build-audit.cjs
           node tests/olympus-solana-chain-context.cjs
           node tests/olympus-solana-token-state-audit.cjs
+          node tests/olympus-mint-authority-risk-audit.cjs
           node tests/olympus-wallet-effect-reconciliation.cjs
           node tests/olympus-wallet-adapter-compat.cjs
   reconstructed-migration-replay:
