@@ -1,9 +1,11 @@
 'use strict';
 // Keep this test in the required CI path for every loader-evidence change.
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const { PublicKey } = require('@solana/web3.js');
 const {
   UPGRADEABLE_LOADER,
+  extractSolanaBpfElf,
   verifyProgramAccountEvidence
 } = require('../olympus-solana-loader-evidence');
 
@@ -23,11 +25,37 @@ const programState = Buffer.alloc(36);
 programState.writeUInt32LE(2, 0);
 new PublicKey(programDataAddress).toBuffer().copy(programState, 4);
 const programSnapshot = snapshot(programId, UPGRADEABLE_LOADER, true, programState);
-const programDataState = Buffer.alloc(64);
+function makeElf() {
+  const elf=Buffer.alloc(188);
+  elf.set([0x7f,0x45,0x4c,0x46,2,1,1],0);
+  elf.writeUInt16LE(3,16); // ET_DYN
+  elf.writeUInt16LE(247,18); // EM_BPF
+  elf.writeUInt32LE(1,20);
+  elf.writeUInt16LE(64,52);
+  elf.writeBigUInt64LE(64n,32);
+  elf.writeBigUInt64LE(120n,40);
+  elf.writeUInt16LE(56,54);
+  elf.writeUInt16LE(1,56);
+  elf.writeUInt16LE(64,58);
+  elf.writeUInt16LE(1,60);
+  elf.writeUInt16LE(0,62);
+  elf.writeUInt32LE(1,64); // PT_LOAD
+  elf.writeBigUInt64LE(184n,72);
+  elf.writeBigUInt64LE(4n,96);
+  elf.writeBigUInt64LE(4n,104);
+  elf.fill(0x42,184,188);
+  return elf;
+}
+const elf=makeElf();
+const elfEvidence=extractSolanaBpfElf(elf);
+assert.equal(elfEvidence.ok,true);
+assert.equal(elfEvidence.fileSize,188);
+assert.equal(elfEvidence.sha256,crypto.createHash('sha256').update(elf).digest('hex'));
+const programDataState = Buffer.alloc(45+elf.length);
 programDataState.writeUInt32LE(3, 0);
 programDataState.writeBigUInt64LE(90n, 4);
 programDataState[12] = 0;
-programDataState.fill(1, 45);
+elf.copy(programDataState,45);
 const programDataSnapshot = snapshot(programDataAddress, UPGRADEABLE_LOADER, false, programDataState, 101);
 const result = verifyProgramAccountEvidence(programSnapshot, programDataSnapshot);
 assert.equal(result.ok, true);
@@ -36,7 +64,9 @@ assert.equal(result.deploymentSlot, 90);
 assert.equal(result.immutable, true);
 assert.equal(result.executableRegionOffset, 45);
 assert.equal(result.registryApproval, 'not_approved');
-assert.match(result.binaryHashStatus, /not_computed/);
+assert.equal(result.binaryHashStatus,'computed_from_validated_elf64_bpf_payload');
+assert.equal(result.binarySha256,elfEvidence.sha256);
+assert.equal(result.executableBinaryBytes,188);
 
 assert.equal(verifyProgramAccountEvidence(programSnapshot).reason, 'programdata_snapshot_required');
 assert.equal(verifyProgramAccountEvidence({ ...programSnapshot, commitment: 'confirmed' }, programDataSnapshot).reason, 'program_snapshot_not_finalized');
@@ -70,4 +100,14 @@ assert.equal(verifyProgramAccountEvidence(programSnapshot, snapshot(programDataA
 assert.equal(verifyProgramAccountEvidence(snapshot(zeroKey, '11111111111111111111111111111111', true, Buffer.from([1]))).reason, 'unsupported_or_unrecognized_program_loader');
 assert.equal(verifyProgramAccountEvidence({ commitment: 'finalized', contextSlot: 1, account: { pubkey: zeroKey, owner: UPGRADEABLE_LOADER, executable: true, data: ['@@@', 'base64'] } }).reason, 'programdata_snapshot_required');
 
-console.log('Olympus loader evidence audit tests passed; no binary hash or registry approval is asserted.');
+
+const paddedElf=Buffer.concat([elf,Buffer.alloc(16)]);
+assert.equal(extractSolanaBpfElf(paddedElf).sha256,elfEvidence.sha256);
+const badPadding=Buffer.concat([elf,Buffer.from([1])]);
+assert.equal(extractSolanaBpfElf(badPadding).reason,'elf_nonzero_trailing_loader_padding');
+const legacyLoader='BPFLoader11111111111111111111111111111111';
+const legacy=verifyProgramAccountEvidence(snapshot(zeroKey,legacyLoader,true,elf));
+assert.equal(legacy.ok,true);
+assert.equal(legacy.binarySha256,elfEvidence.sha256);
+assert.equal(legacy.binaryHashStatus,'computed_from_validated_elf64_bpf_payload');
+console.log('Olympus loader evidence audit tests passed; binary hash is computed but source and registry approval remain unverified.');
