@@ -35,6 +35,9 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
   if (!Array.isArray(tokenTransfers) || tokenTransfers.length !== 2) {
     return fail('exactly_two_direct_token_transfer_effects_required');
   }
+  if (!['swapBaseInput', 'swapBaseOutput'].includes(swapInstruction.kind)) {
+    return fail('raydium_swap_variant_unsupported');
+  }
   const roles = swapInstruction.roles;
   const inputAmount = amount(swapInstruction.amounts?.amountIn ?? swapInstruction.amounts?.maximumAmountIn);
   const outputAmount = amount(swapInstruction.amounts?.minimumAmountOut ?? swapInstruction.amounts?.amountOut);
@@ -53,7 +56,7 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
         !['transfer', 'transferChecked'].includes(transfer.kind) ||
         typeof transfer.source !== 'string' || typeof transfer.destination !== 'string' ||
         amount(transfer.amountBaseUnits) === null ||
-        transfer.sameSlotTokenAccountSnapshotsVerified !== true ||
+        transfer.sameSlotTokenAccountSnapshotEvidenceProvided !== true ||
         transfer.sourceMint !== transfer.destinationMint) {
       return fail('direct_child_transfer_or_same_slot_mint_evidence_invalid');
     }
@@ -105,7 +108,7 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
       amountBaseUnits: output.amountBaseUnits,
       bound: swapInstruction.kind === 'swapBaseInput' ? 'at_least_minimum_amount_out' : 'exact_amount_out'
     },
-    sameSlotTokenAccountSnapshotsVerified: true,
+    mintEvidenceSource: 'caller_supplied_same_slot_snapshot_assertion_not_independently_authenticated',
     completeWalletEffectsReconciled: false,
     poolStateVerified: false,
     executionAuthorized: false,
