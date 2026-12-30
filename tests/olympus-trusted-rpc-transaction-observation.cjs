@@ -41,6 +41,27 @@ function connection(response) { return {getTransaction:async(sig,config)=>{
   assert.equal(r.executionAuthorized,false);assert.equal(r.submissionAuthorized,false);
   assert.equal(r.resolvedInstructions.innerInstructionsPresent,true);
 
+  const jupiterProgram='JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
+  const eventBytes=Buffer.concat([
+    Buffer.from('40c6cde8260871e2','hex'),
+    Buffer.alloc(32,1),Buffer.alloc(32,2),
+    Buffer.from([7,0,0,0,0,0,0,0]),
+    Buffer.alloc(32,3),Buffer.from([11,0,0,0,0,0,0,0])
+  ]);
+  const withEventLogs=fixture({meta:{...fixture().meta,logMessages:[
+    'Program '+jupiterProgram+' invoke [1]',
+    'Program data: '+eventBytes.toString('base64'),
+    'Program '+jupiterProgram+' success'
+  ]}});
+  r=await observeFinalizedTransaction(connection(withEventLogs),signature,{providerId:'test-rpc'});
+  assert.equal(r.ok,true);
+  assert.equal(r.jupiterEventObservation.events.length,1);
+  assert.equal(r.jupiterEventObservation.events[0].type,'SwapEvent');
+  assert.equal(r.jupiterEventObservation.events[0].inputAmount,7n);
+  assert.equal(r.jupiterEventObservation.events[0].outputAmount,11n);
+  assert.equal(r.jupiterEventObservation.eventCollectionComplete,false);
+  assert.equal(r.executionAuthorized,false);
+
   r=await observeFinalizedTransaction(connection(fixture({transaction:{signatures:['2'.repeat(88)],message:fixture().transaction.message}})),signature,{providerId:'test-rpc'});
   assert.equal(r.reason,'rpc_transaction_signature_mismatch');
   r=await observeFinalizedTransaction(connection(null),signature,{providerId:'test-rpc'});
