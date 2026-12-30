@@ -113,6 +113,7 @@ async function observeRaydiumTransferTokenAccounts({ connection, transactionObse
       amountBaseUnits:item.amountBaseUnits,
       slot,
       providerId,
+      transactionSignature:transactionObservation.signature,
       commitment:'finalized',
       tokenAccountState:'initialized_unfrozen',
       mintState:'initialized_legacy_spl',
