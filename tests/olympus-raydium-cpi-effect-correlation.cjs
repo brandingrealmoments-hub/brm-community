@@ -28,7 +28,7 @@ const transfer = (source, destination, mint, amountBaseUnits, overrides = {}) =>
   sourceMint: mint,
   destinationMint: mint,
   amountBaseUnits,
-  sameSlotTokenAccountSnapshotsVerified: true,
+  sameSlotTokenAccountSnapshotEvidenceProvided: true,
   ...overrides
 });
 const valid = [
@@ -77,7 +77,7 @@ assert.equal(auditRaydiumCpmmCpiEffects({ swapInstruction: outputSwap, tokenTran
   transfer('vault-out', 'user-out', 'mint-out', '901')
 ] }).reason, 'output_transfer_amount_violates_swap_bound');
 assert.equal(auditRaydiumCpmmCpiEffects({ swapInstruction: swap, tokenTransfers: [
-  valid[0], transfer('vault-out', 'user-out', 'mint-out', '925', { sameSlotTokenAccountSnapshotsVerified: false })
+  valid[0], transfer('vault-out', 'user-out', 'mint-out', '925', { sameSlotTokenAccountSnapshotEvidenceProvided: false })
 ] }).reason, 'direct_child_transfer_or_same_slot_mint_evidence_invalid');
 
 console.log('Raydium CPI effect-correlation adversarial tests passed; execution remains disabled.');
