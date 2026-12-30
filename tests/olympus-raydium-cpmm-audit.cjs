@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {decodeRaydiumCpmmSwapInstruction, RAYDIUM_CPMM_PROGRAM_ID}=require('../olympus-raydium-cpmm-audit');
 const token='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const keys=Array.from({length:13},(_,i)=>'account_'+i);
-function details(){return keys.map((address,i)=>({address,isSigner:i===0,isWritable:[3,4,5,6,7,12].includes(i)}));}
+function details(){return keys.map((address,i)=>({address:i===8||i===9?token:address,isSigner:i===0,isWritable:[3,4,5,6,7,12].includes(i)}));}
 function b58(buffer){
  const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
  let n=BigInt('0x'+buffer.toString('hex')),out='';
