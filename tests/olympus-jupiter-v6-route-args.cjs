@@ -36,7 +36,7 @@ assert.deepEqual(r.routePlan.map(x=>x.swapPayload),[true,'Bid']);
 r=decodeJupiterV6RouteArguments(instr(build([{variant:24,payload:1}])));
 assert.equal(r.ok,true);
 assert.equal(r.routePlan[0].swapPayload,'Ask');
-r=decodeJupiterV6RouteArguments(instr(build([{variant:26}])));
+r=decodeJupiterV6RouteArguments(instr(build([{variant:62}])));
 assert.equal(r.reason,'unsupported_route_swap_enum_variant');
 r=decodeJupiterV6RouteArguments(instr(build([{variant:8,payload:2}])));
 assert.equal(r.reason,'invalid_route_swap_boolean_payload');
