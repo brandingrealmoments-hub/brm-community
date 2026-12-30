@@ -129,6 +129,7 @@ jobs:
           node tests/olympus-known-program-audit.cjs
           node tests/olympus-solana-program-registry.cjs
           node tests/olympus-spl-token-transfer-account-audit.cjs
+          node tests/olympus-raydium-cpmm-audit.cjs
           node tests/olympus-solana-loader-evidence.cjs
           node tests/olympus-rpc-cpi-metadata-completeness.cjs
           node tests/olympus-solana-cpi-account-index-resolver.cjs
