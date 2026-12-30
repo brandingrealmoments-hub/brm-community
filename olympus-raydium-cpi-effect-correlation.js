@@ -5,6 +5,7 @@
  * reconciliation and never authorizes signing or submission.
  */
 'use strict';
+const { isIssuedRaydiumTokenAccountEvidence } = require('./olympus-raydium-trusted-token-snapshot-evidence');
 
 function fail(reason, details = {}) {
   return {
@@ -23,7 +24,7 @@ function amount(value) {
   try { return BigInt(value); } catch { return null; }
 }
 
-function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
+function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers, transactionSignature } = {}) {
   if (!swapInstruction || swapInstruction.ok !== true ||
       swapInstruction.mode !== 'raydium_cpmm_swap_instruction_structural_audit') {
     return fail('decoded_raydium_cpmm_swap_required');
@@ -32,7 +33,7 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
       !Number.isSafeInteger(swapInstruction.outerIndex) || swapInstruction.outerIndex < 0) {
     return fail('raydium_cpi_position_evidence_required');
   }
-  if (!Array.isArray(tokenTransfers) || tokenTransfers.length !== 2) {
+  if (typeof transactionSignature !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{80,100}$/.test(transactionSignature)) {\n    return fail('finalized_transaction_signature_required');\n  }\n  if (!Array.isArray(tokenTransfers) || tokenTransfers.length !== 2) {
     return fail('exactly_two_direct_token_transfer_effects_required');
   }
   if (!['swapBaseInput', 'swapBaseOutput'].includes(swapInstruction.kind)) {
@@ -55,9 +56,7 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
         transfer.decoded !== true ||
         !['transfer', 'transferChecked'].includes(transfer.kind) ||
         typeof transfer.source !== 'string' || typeof transfer.destination !== 'string' ||
-        amount(transfer.amountBaseUnits) === null ||
-        transfer.sameSlotTokenAccountSnapshotEvidenceProvided !== true ||
-        transfer.sourceMint !== transfer.destinationMint) {
+        amount(transfer.amountBaseUnits) === null ||\n        !isIssuedRaydiumTokenAccountEvidence(transfer.sourceEvidence) ||\n        !isIssuedRaydiumTokenAccountEvidence(transfer.destinationEvidence) ||\n        transfer.sourceEvidence.tokenAccount !== transfer.source ||\n        transfer.destinationEvidence.tokenAccount !== transfer.destination ||\n        transfer.sourceEvidence.transactionSignature !== transactionSignature ||\n        transfer.destinationEvidence.transactionSignature !== transactionSignature ||\n        transfer.sourceEvidence.slot !== transfer.destinationEvidence.slot ||\n        transfer.sourceEvidence.providerId !== transfer.destinationEvidence.providerId ||\n        transfer.sourceEvidence.tokenProgram !== transfer.destinationEvidence.tokenProgram ||\n        transfer.sourceEvidence.mint !== transfer.destinationEvidence.mint) {
       return fail('direct_child_transfer_or_same_slot_mint_evidence_invalid');
     }
     normalized.push(transfer);
@@ -70,8 +69,7 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
   if (!input || !output || input === output) {
     return fail('swap_input_output_transfer_roles_not_matched');
   }
-  if (input.sourceMint !== roles.inputTokenMint || input.destinationMint !== roles.inputTokenMint ||
-      output.sourceMint !== roles.outputTokenMint || output.destinationMint !== roles.outputTokenMint) {
+  if (input.sourceEvidence.mint !== roles.inputTokenMint || input.destinationEvidence.mint !== roles.inputTokenMint ||\n      output.sourceEvidence.mint !== roles.outputTokenMint || output.destinationEvidence.mint !== roles.outputTokenMint) {
     return fail('transfer_mints_do_not_match_raydium_swap_roles');
   }
 
@@ -97,24 +95,24 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers } = {}) {
     input: {
       source: input.source,
       destination: input.destination,
-      mint: input.sourceMint,
+      mint: input.sourceEvidence.mint,
       amountBaseUnits: input.amountBaseUnits,
       bound: swapInstruction.kind === 'swapBaseInput' ? 'exact_amount_in' : 'at_most_maximum_amount_in'
     },
     output: {
       source: output.source,
       destination: output.destination,
-      mint: output.sourceMint,
+      mint: output.sourceEvidence.mint,
       amountBaseUnits: output.amountBaseUnits,
       bound: swapInstruction.kind === 'swapBaseInput' ? 'at_least_minimum_amount_out' : 'exact_amount_out'
     },
-    mintEvidenceSource: 'caller_supplied_same_slot_snapshot_assertion_not_independently_authenticated',
+    mintEvidenceSource: 'issued_exact_slot_finalized_rpc_token_account_and_mint_snapshots_bound_to_transaction_signature',\n    tokenSnapshotSlot: input.sourceEvidence.slot,\n    tokenSnapshotProviderId: input.sourceEvidence.providerId,
     completeWalletEffectsReconciled: false,
     poolStateVerified: false,
     executionAuthorized: false,
     signingAuthorized: false,
     submissionAuthorized: false,
-    warning: 'Correlates only two supplied direct-child legacy SPL transfer observations. It does not authenticate RPC completeness, prove CPI parentage beyond stack height, verify pool/vault state, account for fees/rent/lamports/other wallet effects, or authorize execution.'
+    warning: 'Correlates two direct-child legacy SPL transfer observations with issued token-account and mint snapshots at the exact finalized transaction slot. RPC provider completeness/authenticity is not cryptographically proven; it does not prove CPI parentage beyond stack height, verify pool/vault state, account for fees/rent/lamports/other wallet effects, or authorize execution.'
   };
 }
 
