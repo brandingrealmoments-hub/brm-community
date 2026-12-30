@@ -6,7 +6,10 @@ function u64(value) { const b=Buffer.alloc(8); b.writeBigUInt64LE(BigInt(value))
 function build(steps, amounts=[123n,456n], slippage=50, fee=2) {
   const parts=[Buffer.from('e517cb977ae3ad2a','hex')];
   const count=Buffer.alloc(4); count.writeUInt32LE(steps.length); parts.push(count);
-  for (const s of steps) parts.push(Buffer.from([s.variant,...(s.payload===undefined?[]:[s.payload]),s.percent??100,s.input??0,s.output??1]));
+  for (const s of steps) {
+    const payload = s.extra || (s.payload===undefined?[]:[s.payload]);
+    parts.push(Buffer.from([s.variant,...payload,s.percent??100,s.input??0,s.output??1]));
+  }
   const slip=Buffer.alloc(2); slip.writeUInt16LE(slippage);
   parts.push(u64(amounts[0]),u64(amounts[1]),slip,Buffer.from([fee]));
   return Buffer.concat(parts).toString('base64');
@@ -49,4 +52,14 @@ r=decodeJupiterV6RouteArguments(instr(build([{variant:7}])+'AAAA'));
 assert.equal(r.reason,'malformed_instruction_data');
 r=decodeJupiterV6RouteArguments({...instr(build([{variant:7}])),programId:'11111111111111111111111111111111'});
 assert.equal(r.reason,'not_jupiter_v6_program');
+
+r=decodeJupiterV6RouteArguments(instr(build([{variant:61,payload:1}])));
+assert.equal(r.ok,true);
+assert.equal(r.routePlan[0].swapVariant,'SolFi');
+assert.equal(r.routePlan[0].swapPayload,true);
+r=decodeJupiterV6RouteArguments(instr(build([{variant:62}])));
+assert.equal(r.reason,'unsupported_route_swap_enum_variant');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:47,payload:1,extra:[1,0,3]}])));
+assert.equal(r.ok,true);
+assert.deepEqual(r.routePlan[0].swapPayload,[true,{slices:[{accountsType:'TransferHookB',length:3}]}]);
 console.log('Jupiter v6 route argument structural decoder tests passed; semantic authorization remains disabled.');
