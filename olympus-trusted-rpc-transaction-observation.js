@@ -7,6 +7,7 @@
 'use strict';
 const { resolveTransactionInstructionAccounts } = require('./olympus-solana-cpi-account-index-resolver');
 const { auditResolvedTransactionSemantics } = require('./olympus-solana-cpi-semantic-audit');
+const { decodeJupiterV6Events } = require('./olympus-jupiter-v6-events');
 const issuedObservations = new WeakSet();
 function deepFreeze(value, seen=new WeakSet()) {
   if (!value || typeof value!=='object' || seen.has(value)) return value;
@@ -83,6 +84,8 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
     transactionVersion:response.version??'legacy',
     accountKeyCount:resolved.totalAccountCount,
     innerInstructionGroupCount:meta.innerInstructions.length,
+    logMessageCount:Array.isArray(meta.logMessages)?meta.logMessages.length:0,
+    jupiterEventObservation:eventObservation,
     observedInnerInstructionCount:meta.innerInstructions.reduce((n,g)=>n+(Array.isArray(g?.instructions)?g.instructions.length:0),0),
     preBalances:meta.preBalances,
     postBalances:meta.postBalances,
