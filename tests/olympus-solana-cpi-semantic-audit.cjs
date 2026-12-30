@@ -64,7 +64,8 @@ const raydiumMeta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[
  {programId:raydiumProgram,accounts:raydiumAddresses,data:toBase58(raydiumData),stackHeight:2}
 ]}]};
 const raydiumPayer=raydiumAddresses[0];
-const raydiumKeys=[wallet,raydiumPayer,dest,...new Set(raydiumAddresses.slice(1))];
+const raydiumKeys=[wallet,raydiumPayer,
+ ...[3,4,5,6,7,12,1,2,8,10,11].map(i=>raydiumAddresses[i]),dest];
 const raydiumTx={message:{...tx.message,accountKeys:raydiumKeys,header:{
  numRequiredSignatures:2,numReadonlySignedAccounts:1,numReadonlyUnsignedAccounts:6
 }}};
