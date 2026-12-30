@@ -71,6 +71,7 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
   if (meta.preBalances.length!==resolved.totalAccountCount ||
       meta.postBalances.length!==resolved.totalAccountCount) return fail('rpc_lamport_account_coverage_mismatch');
   const semanticAudit=auditResolvedTransactionSemantics(resolved,{cpiMetadataComplete:true});
+  const eventObservation=decodeJupiterV6Events(Array.isArray(meta.logMessages)?meta.logMessages:null);
   const observation = {
     ok:true,
     mode:'trusted_rpc_transaction_observation_audit_only',
