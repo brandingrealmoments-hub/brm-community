@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {SystemProgram,PublicKey,Keypair}=require('@solana/web3.js');
+const {SystemProgram,Keypair}=require('@solana/web3.js');
 const {resolveTransactionInstructionAccounts}=require('../olympus-solana-cpi-account-index-resolver');
 const {auditResolvedTransactionSemantics}=require('../olympus-solana-cpi-semantic-audit');
 const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
@@ -52,4 +52,34 @@ assert.equal(r.ok,false);assert.equal(r.unresolvedInstructions[0].reason,'token_
 const incomplete=resolveTransactionInstructionAccounts({message:{accountKeys:[wallet],instructions:[{programId:SystemProgram.programId.toBase58(),accounts:[0],data:toBase58(native)}]}},{innerInstructions:[]});
 assert.equal(incomplete.accountPrivilegesComplete,false);
 assert.equal(auditResolvedTransactionSemantics(incomplete,{cpiMetadataComplete:true}).reason,'complete_account_privileges_required');
-console.log('Resolved outer/CPI semantic audit tests passed; unknown and unsupported instructions fail closed.');
+
+const raydiumProgram='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
+const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const raydiumAddresses=Array.from({length:13},()=>Keypair.generate().publicKey.toBase58());
+raydiumAddresses[8]=tokenProgram;raydiumAddresses[9]=tokenProgram;
+const raydiumData=Buffer.alloc(24);
+Buffer.from([143,190,90,218,196,30,51,222]).copy(raydiumData,0);
+raydiumData.writeBigUInt64LE(1000n,8);raydiumData.writeBigUInt64LE(900n,16);
+const raydiumMeta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:0,instructions:[
+ {programId:raydiumProgram,accounts:raydiumAddresses,data:toBase58(raydiumData),stackHeight:2}
+]}]};
+const raydiumPayer=raydiumAddresses[0];
+const raydiumKeys=[wallet,raydiumPayer,
+ ...[3,4,5,6,7,12,1,2,8,10,11].map(i=>raydiumAddresses[i]),dest];
+const raydiumTx={message:{...tx.message,instructions:[{...tx.message.instructions[0],accounts:[0,2]}],accountKeys:raydiumKeys,header:{
+ numRequiredSignatures:2,numReadonlySignedAccounts:1,numReadonlyUnsignedAccounts:6
+}}};
+const raydiumResolved=resolveTransactionInstructionAccounts(raydiumTx,raydiumMeta);
+assert.equal(raydiumResolved.ok,true);
+const raydiumAudit=auditResolvedTransactionSemantics(raydiumResolved,{cpiMetadataComplete:true});
+if(!raydiumAudit.ok) console.error('RAYDIUM CPI AUDIT DEBUG',JSON.stringify(raydiumAudit,null,2));
+assert.equal(raydiumAudit.ok,true);
+assert.equal(raydiumAudit.raydiumStructuralOnlyCount,1);
+assert.equal(raydiumAudit.completeSwapSemanticsVerified,false);
+assert.equal(raydiumAudit.instructionAudit[1].kind,'swapBaseInput');
+assert.equal(raydiumAudit.instructionAudit[1].classification,'structural_only');
+assert.equal(raydiumAudit.instructionAudit[1].swapAmounts.amountIn,'1000');
+assert.equal(raydiumAudit.instructionAudit[1].swapAmounts.minimumAmountOut,'900');
+assert.equal(raydiumAudit.executionAuthorized,false);
+
+console.log('Resolved outer/CPI semantic audit tests passed; pinned Raydium swaps are structural-only and execution remains disabled.');
