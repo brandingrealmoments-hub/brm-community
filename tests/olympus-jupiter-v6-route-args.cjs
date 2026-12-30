@@ -16,6 +16,18 @@ function build(steps, amounts=[123n,456n], slippage=50, fee=2) {
 }
 function instr(dataBase64) { return {programId:PROGRAM_ID,dataBase64}; }
 
+function buildLayout(discriminator, steps, {id=null,amountA=31n,amountB=47n,slippage=75,fee=3,tokenLedger=false}={}) {
+  const parts=[Buffer.from(discriminator,'hex')];
+  if(id!==null) parts.push(Buffer.from([id]));
+  const count=Buffer.alloc(4); count.writeUInt32LE(steps.length); parts.push(count);
+  for(const s of steps) parts.push(Buffer.from([s.variant,...(s.payload===undefined?[]:[s.payload]),s.percent??100,s.input??0,s.output??1]));
+  if(!tokenLedger || discriminator!=='96564774a75d0e68' && discriminator!=='e6798f50779f6aaa') parts.push(u64(amountA));
+  parts.push(u64(amountB));
+  const slip=Buffer.alloc(2); slip.writeUInt16LE(slippage);
+  parts.push(slip,Buffer.from([fee]));
+  return Buffer.concat(parts).toString('base64');
+}
+
 let r=decodeJupiterV6RouteArguments(instr(build([{variant:7}])));
 assert.equal(r.ok,true);
 assert.equal(r.structuralDecoded,true);
@@ -62,4 +74,20 @@ assert.equal(r.reason,'unsupported_route_swap_enum_variant');
 r=decodeJupiterV6RouteArguments(instr(build([{variant:47,payload:1,extra:[1,1,1,0,0,0,1,3]}])));
 assert.equal(r.ok,true);
 assert.deepEqual(r.routePlan[0].swapPayload,[true,{slices:[{accountsType:'TransferHookB',length:3}]}]);
+
+const variants=[
+  ['96564774a75d0e68','routeWithTokenLedger',{tokenLedger:true}],
+  ['d033ef977b2bed5c','exactOutRoute',{}],
+  ['c1209b3341d69c81','sharedAccountsRoute',{id:7}],
+  ['e6798f50779f6aaa','sharedAccountsRouteWithTokenLedger',{id:8,tokenLedger:true}],
+  ['b0d169a89a7d453e','sharedAccountsExactOutRoute',{id:9}]
+];
+for(const [disc,name,options] of variants) {
+  const parsed=decodeJupiterV6RouteArguments(instr(buildLayout(disc,[{variant:7}],options)));
+  assert.equal(parsed.ok,true,name);
+  assert.equal(parsed.instruction,name);
+  assert.equal(parsed.routePlan[0].swapVariant,'Raydium');
+  assert.equal(parsed.semanticDecoded,false);
+  assert.equal(parsed.executionAuthorized,false);
+}
 console.log('Jupiter v6 route argument structural decoder tests passed; semantic authorization remains disabled.');
