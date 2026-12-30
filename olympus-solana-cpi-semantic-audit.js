@@ -5,6 +5,7 @@
  */
 'use strict';
 const { decodeKnownProgramInstruction } = require('./olympus-known-program-audit');
+const { decodeRaydiumCpmmSwapInstruction, RAYDIUM_CPMM_PROGRAM_ID } = require('./olympus-raydium-cpmm-audit');
 const ALPHABET='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function fail(reason,details={}) {
   return {ok:false,mode:'resolved_cpi_semantic_audit_only',executionAuthorized:false,signingAuthorized:false,reason,...details};
@@ -52,13 +53,17 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
     }
     const dataBase64=base58ToBase64(ix.data);
     if (dataBase64===null) return fail('instruction_data_base58_malformed',{scope:item.scope,outerIndex:item.outerIndex,innerIndex:item.innerIndex});
-    const decoded=decodeKnownProgramInstruction({programId:ix.programId,dataBase64,accounts:ix.accountDetails});
+    const decoded=ix.programId===RAYDIUM_CPMM_PROGRAM_ID
+      ? decodeRaydiumCpmmSwapInstruction({programId:ix.programId,dataBase64,accountDetails:ix.accountDetails})
+      : decodeKnownProgramInstruction({programId:ix.programId,dataBase64,accounts:ix.accountDetails});
     audit.push({
       scope:item.scope,outerIndex:item.outerIndex,innerIndex:item.innerIndex??null,
       stackHeight:ix.stackHeight??null,
-      programId:ix.programId,decoded:decoded.ok,kind:decoded.kind||null,
+      programId:ix.programId,decoded:decoded.ok,kind:decoded.kind||decoded.kind===null?decoded.kind:decoded.kind,
+      classification:ix.programId===RAYDIUM_CPMM_PROGRAM_ID?'structural_only':'narrow_transfer_semantics',
       reason:decoded.reason||null,policyAllowed:decoded.policyAllowed===true,
-      amount:decoded.amountLamports||decoded.amountBaseUnits||null
+      amount:decoded.amountLamports||decoded.amountBaseUnits||null,
+      swapAmounts:decoded.amounts||null,swapRoles:decoded.roles||null
     });
   }
   const unresolved=audit.filter(item=>!item.decoded);
@@ -74,6 +79,8 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
     unresolvedInstructionCount:unresolved.length,
     allObservedInstructionsDecoded:unresolved.length===0,
     allTransfersPolicyAllowed:audit.every(item=>item.policyAllowed),
+    raydiumStructuralOnlyCount:audit.filter(item=>item.classification==='structural_only').length,
+    completeSwapSemanticsVerified:false,
     instructionAudit:audit,
     unresolvedInstructions:unresolved,
     cpiMetadataCompletenessSource:'caller_assertion_not_provider_authentication',
