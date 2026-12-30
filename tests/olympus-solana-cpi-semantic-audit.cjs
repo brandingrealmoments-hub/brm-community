@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {SystemProgram,PublicKey,Keypair}=require('@solana/web3.js');
+const {SystemProgram,Keypair}=require('@solana/web3.js');
 const {resolveTransactionInstructionAccounts}=require('../olympus-solana-cpi-account-index-resolver');
 const {auditResolvedTransactionSemantics}=require('../olympus-solana-cpi-semantic-audit');
 const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
@@ -57,19 +57,21 @@ const raydiumProgram='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
 const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const raydiumAddresses=Array.from({length:13},()=>Keypair.generate().publicKey.toBase58());
 raydiumAddresses[8]=tokenProgram;raydiumAddresses[9]=tokenProgram;
-const raydiumWritable=new Set([3,4,5,6,7,12]);
-const raydiumDetails=raydiumAddresses.map((address,i)=>({address,isSigner:i===0,isWritable:raydiumWritable.has(i)}));
 const raydiumData=Buffer.alloc(24);
 Buffer.from([143,190,90,218,196,30,51,222]).copy(raydiumData,0);
 raydiumData.writeBigUInt64LE(1000n,8);raydiumData.writeBigUInt64LE(900n,16);
 const raydiumMeta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:0,instructions:[
  {programId:raydiumProgram,accounts:raydiumAddresses,data:toBase58(raydiumData),stackHeight:2}
 ]}]};
-const raydiumKeys=[...new Set([...tx.message.accountKeys,...raydiumAddresses])];
-const raydiumTx={message:{...tx.message,accountKeys:raydiumKeys,header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:raydiumKeys.length-8}}};
+const raydiumPayer=raydiumAddresses[0];
+const raydiumKeys=[wallet,raydiumPayer,dest,...new Set(raydiumAddresses.slice(1))];
+const raydiumTx={message:{...tx.message,accountKeys:raydiumKeys,header:{
+ numRequiredSignatures:2,numReadonlySignedAccounts:1,numReadonlyUnsignedAccounts:6
+}}};
 const raydiumResolved=resolveTransactionInstructionAccounts(raydiumTx,raydiumMeta);
 assert.equal(raydiumResolved.ok,true);
 const raydiumAudit=auditResolvedTransactionSemantics(raydiumResolved,{cpiMetadataComplete:true});
+if(!raydiumAudit.ok) console.error('RAYDIUM CPI AUDIT DEBUG',JSON.stringify(raydiumAudit,null,2));
 assert.equal(raydiumAudit.ok,true);
 assert.equal(raydiumAudit.raydiumStructuralOnlyCount,1);
 assert.equal(raydiumAudit.completeSwapSemanticsVerified,false);
