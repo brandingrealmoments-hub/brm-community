@@ -105,7 +105,7 @@ const paddedElf=Buffer.concat([elf,Buffer.alloc(16)]);
 assert.equal(extractSolanaBpfElf(paddedElf).sha256,elfEvidence.sha256);
 const badPadding=Buffer.concat([elf,Buffer.from([1])]);
 assert.equal(extractSolanaBpfElf(badPadding).reason,'elf_nonzero_trailing_loader_padding');
-const legacyLoader='BPFLoader11111111111111111111111111111111';
+const legacyLoader='BPFLoader1111111111111111111111111111111111';
 const legacy=verifyProgramAccountEvidence(snapshot(zeroKey,legacyLoader,true,elf));
 assert.equal(legacy.ok,true);
 assert.equal(legacy.binarySha256,elfEvidence.sha256);
