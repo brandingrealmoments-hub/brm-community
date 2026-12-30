@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {observeFinalizedTransaction}=require('../olympus-trusted-rpc-transaction-observation');
+const {reconcileObservedWalletEffects}=require('../olympus-observed-wallet-effect-reconciliation');
+const signature='1'.repeat(88);
+const response={slot:77,transaction:{signatures:[signature],message:{accountKeys:['wallet','system-program'],header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:1},instructions:[{programId:'system-program',accounts:[0,1],data:''}]}},meta:{err:null,loadedAddresses:{writable:[],readonly:[]},innerInstructions:[],preBalances:[1000,500],postBalances:[900,600],preTokenBalances:[],postTokenBalances:[]}};
+(async()=>{
+ const observation=await observeFinalizedTransaction({getTransaction:async()=>response},signature,{providerId:'fixture-rpc'});
+ assert.equal(observation.ok,true);
+ assert.equal(Object.isFrozen(observation),true);
+ assert.equal(Object.isFrozen(observation.preBalances),true);
+ assert.equal(reconcileObservedWalletEffects({...observation},[],{}).reason,'finalized_rpc_observation_provenance_invalid');
+ assert.equal(reconcileObservedWalletEffects(JSON.parse(JSON.stringify(observation)),[],{}).reason,'finalized_rpc_observation_provenance_invalid');
+ assert.equal(reconcileObservedWalletEffects(observation,[],{}).reason,'observed_instruction_semantics_incomplete');
+ assert.equal(reconcileObservedWalletEffects(observation,[],{independentlyReviewed:true,registryEntryId:'x',decoderVersion:'1',reviewRecord:'approved'}).reason,'observed_instruction_semantics_incomplete');
+ const unsupported=await observeFinalizedTransaction({getTransaction:async()=>({...response,meta:{...response.meta,innerInstructions:[{index:0,instructions:[{programId:'unknown-cpi',accounts:[0],data:''}]}]}})},signature,{providerId:'fixture-rpc'});
+ assert.equal(reconcileObservedWalletEffects(unsupported,[],{}).reason,'observed_instruction_semantics_incomplete');
+ assert.equal(observation.executionAuthorized,false);
+ console.log('Provenance-bound reconciliation boundary tests passed; no caller-supplied completeness assertion can authorize execution.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

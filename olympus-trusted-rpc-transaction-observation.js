@@ -7,6 +7,16 @@
 'use strict';
 const { resolveTransactionInstructionAccounts } = require('./olympus-solana-cpi-account-index-resolver');
 const { auditResolvedTransactionSemantics } = require('./olympus-solana-cpi-semantic-audit');
+const issuedObservations = new WeakSet();
+function deepFreeze(value, seen=new WeakSet()) {
+  if (!value || typeof value!=='object' || seen.has(value)) return value;
+  seen.add(value);
+  for (const key of Reflect.ownKeys(value)) deepFreeze(value[key],seen);
+  return Object.freeze(value);
+}
+function isIssuedFinalizedObservation(value) {
+  return !!value && typeof value==='object' && issuedObservations.has(value) && Object.isFrozen(value);
+}
 
 function fail(reason, details={}) {
   return { ok:false, mode:'trusted_rpc_transaction_observation_audit_only',
@@ -60,7 +70,7 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
   if (meta.preBalances.length!==resolved.totalAccountCount ||
       meta.postBalances.length!==resolved.totalAccountCount) return fail('rpc_lamport_account_coverage_mismatch');
   const semanticAudit=auditResolvedTransactionSemantics(resolved,{cpiMetadataComplete:true});
-  return {
+  const observation = {
     ok:true,
     mode:'trusted_rpc_transaction_observation_audit_only',
     executionAuthorized:false,
@@ -89,5 +99,8 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
     },
     warning:'Finalized RPC observation only. Provider-reported metadata can be incomplete or dishonest; this is not cryptographic proof, total wallet-effect reconciliation, or authorization to sign or submit.'
   };
+  deepFreeze(observation);
+  issuedObservations.add(observation);
+  return observation;
 }
-module.exports={observeFinalizedTransaction};
+module.exports={observeFinalizedTransaction,isIssuedFinalizedObservation};
