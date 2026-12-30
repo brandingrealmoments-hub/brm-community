@@ -6,6 +6,8 @@
  */
 'use strict';
 const PROGRAM_ID='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
+const IDL_SOURCE_COMMIT='2d040c47b2a5c8117c030102798c9ed9660b7f22';
+const IDL_BLOB_SHA='f0ad907ae611f3cbf181aa171ae574c85a67c4ad';
 const TOKEN_PROGRAM='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const SWAP_BASE_INPUT=Buffer.from([143,190,90,218,196,30,51,222]);
 const SWAP_BASE_OUTPUT=Buffer.from([55,217,98,86,163,74,180,173]);
@@ -42,6 +44,7 @@ function decodeRaydiumCpmmSwapInstruction(input){
   :{maximumAmountIn:first.toString(),amountOut:second.toString()};
  return {ok:true,mode:'raydium_cpmm_swap_instruction_structural_audit',programId:PROGRAM_ID,
   idlRelease:'2026-10-30',idlName:'raydium_cp_swap',idlVersion:'0.2.0',
+  idlSourceCommit:IDL_SOURCE_COMMIT,idlGitBlobSha:IDL_BLOB_SHA,
   discriminator:data.subarray(0,8).toString('hex'),kind,roles,amounts,
   accountRoleCount:ROLES.length,tokenProgram:'spl-token-legacy-only',
   semanticCoverageComplete:false,tokenAccountMintOwnershipVerified:false,
