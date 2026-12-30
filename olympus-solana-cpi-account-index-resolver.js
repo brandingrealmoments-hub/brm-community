@@ -63,8 +63,12 @@ function resolveTransactionInstructionAccounts(transaction, meta) {
       ? privileges[index] : { isSigner: null, isWritable: null };
     return { address, isSigner: p.isSigner, isWritable: p.isWritable };
   }
-  function resolveInstruction(ix, label) {
+  function resolveInstruction(ix, label, isInner=false) {
     if (!ix || typeof ix !== 'object') return { error: label + '_malformed_instruction' };
+    if (isInner && ix.stackHeight !== undefined && ix.stackHeight !== null &&
+        (!Number.isSafeInteger(ix.stackHeight) || ix.stackHeight < 2)) {
+      return { error: label + '_stack_height_malformed' };
+    }
     const program = typeof ix.programId === 'string' && ix.programId.length ? ix.programId :
       Number.isSafeInteger(ix.programIdIndex) && ix.programIdIndex >= 0 ? keys[ix.programIdIndex] : null;
     if (!program) return { error: label + '_program_id_unresolved' };
@@ -83,7 +87,8 @@ function resolveTransactionInstructionAccounts(transaction, meta) {
       return { error: label + '_account_index_unresolved' };
     }
     return { value: { programId: program, accounts, accountIndexes, accountDetails,
-      data: typeof ix.data === 'string' ? ix.data : null } };
+      data: typeof ix.data === 'string' ? ix.data : null,
+      stackHeight: isInner && Number.isSafeInteger(ix.stackHeight) ? ix.stackHeight : null } };
   }
   const outer = [];
   for (let i = 0; i < message.instructions.length; i++) {
@@ -99,7 +104,7 @@ function resolveTransactionInstructionAccounts(transaction, meta) {
           group.index >= outer.length || !Array.isArray(group.instructions)) return fail('inner_instruction_group_malformed');
       const instructions = [];
       for (let i = 0; i < group.instructions.length; i++) {
-        const resolved = resolveInstruction(group.instructions[i], 'inner_instruction_' + group.index + '_' + i);
+        const resolved = resolveInstruction(group.instructions[i], 'inner_instruction_' + group.index + '_' + i, true);
         if (resolved.error) return fail(resolved.error);
         instructions.push(resolved.value);
       }
