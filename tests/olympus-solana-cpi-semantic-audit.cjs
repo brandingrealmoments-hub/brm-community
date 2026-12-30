@@ -66,7 +66,7 @@ const raydiumMeta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[
 const raydiumPayer=raydiumAddresses[0];
 const raydiumKeys=[wallet,raydiumPayer,
  ...[3,4,5,6,7,12,1,2,8,10,11].map(i=>raydiumAddresses[i]),dest];
-const raydiumTx={message:{...tx.message,instructions:[{...tx.message.instructions[0],accounts:[1,2]}],accountKeys:raydiumKeys,header:{
+const raydiumTx={message:{...tx.message,instructions:[{...tx.message.instructions[0],accounts:[0,2]}],accountKeys:raydiumKeys,header:{
  numRequiredSignatures:2,numReadonlySignedAccounts:1,numReadonlyUnsignedAccounts:6
 }}};
 const raydiumResolved=resolveTransactionInstructionAccounts(raydiumTx,raydiumMeta);
