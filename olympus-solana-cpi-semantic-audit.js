@@ -59,7 +59,7 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
     audit.push({
       scope:item.scope,outerIndex:item.outerIndex,innerIndex:item.innerIndex??null,
       stackHeight:ix.stackHeight??null,
-      programId:ix.programId,decoded:decoded.ok,kind:decoded.kind||decoded.kind===null?decoded.kind:decoded.kind,
+      programId:ix.programId,decoded:decoded.ok,kind:decoded.kind||null,
       classification:ix.programId===RAYDIUM_CPMM_PROGRAM_ID?'structural_only':'narrow_transfer_semantics',
       reason:decoded.reason||null,policyAllowed:decoded.policyAllowed===true,
       amount:decoded.amountLamports||decoded.amountBaseUnits||null,
