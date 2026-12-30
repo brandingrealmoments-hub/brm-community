@@ -3,6 +3,7 @@
  * verify an ELF build, approve a program, or enable transaction execution.
  */
 'use strict';
+const crypto = require('node:crypto');
 const { PublicKey } = require('@solana/web3.js');
 
 const UPGRADEABLE_LOADER = 'BPFLoaderUpgradeab1e11111111111111111111111';
@@ -55,6 +56,60 @@ function readSnapshot(snapshot, label) {
   return { ok: true, snapshot, account, bytes };
 }
 
+function extractSolanaBpfElf(bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 64) return {ok:false,reason:'elf_header_truncated'};
+  if (bytes[0]!==0x7f || bytes[1]!==0x45 || bytes[2]!==0x4c || bytes[3]!==0x46) return {ok:false,reason:'elf_magic_invalid'};
+  if (bytes[4]!==2 || bytes[5]!==1 || bytes[6]!==1) return {ok:false,reason:'elf_class_endianness_or_version_unsupported'};
+  const type=bytes.readUInt16LE(16), machine=bytes.readUInt16LE(18), version=bytes.readUInt32LE(20);
+  if (type!==3 || machine!==247 || version!==1) return {ok:false,reason:'elf_not_expected_solana_bpf_shared_object'};
+  if (bytes.readUInt16LE(52)!==64) return {ok:false,reason:'elf_header_size_invalid'};
+  const phoffRaw=bytes.readBigUInt64LE(32), shoffRaw=bytes.readBigUInt64LE(40);
+  const phentsize=bytes.readUInt16LE(54), phnum=bytes.readUInt16LE(56);
+  const shentsize=bytes.readUInt16LE(58), shnum=bytes.readUInt16LE(60);
+  const shstrndx=bytes.readUInt16LE(62);
+  const safe=n=>n<=BigInt(Number.MAX_SAFE_INTEGER)?Number(n):null;
+  const phoff=safe(phoffRaw), shoff=safe(shoffRaw);
+  if(phoff===null || shoff===null || phnum===0xffff || shstrndx===0xffff ||
+     phnum>4096 || shnum>4096) return {ok:false,reason:'elf_extended_or_oversized_tables_unsupported'};
+  let fileEnd=64;
+  if(phnum>0) {
+    if(phoff===0 || phentsize<56) return {ok:false,reason:'elf_program_header_table_invalid'};
+    const tableEnd=phoff+phentsize*phnum;
+    if(!Number.isSafeInteger(tableEnd) || tableEnd>bytes.length) return {ok:false,reason:'elf_program_header_table_out_of_bounds'};
+    fileEnd=Math.max(fileEnd,tableEnd);
+    for(let i=0;i<phnum;i++) {
+      const at=phoff+i*phentsize;
+      const offset=safe(bytes.readBigUInt64LE(at+8));
+      const size=safe(bytes.readBigUInt64LE(at+32));
+      if(offset===null || size===null || !Number.isSafeInteger(offset+size) || offset+size>bytes.length) {
+        return {ok:false,reason:'elf_program_segment_out_of_bounds'};
+      }
+      if(size>0) fileEnd=Math.max(fileEnd,offset+size);
+    }
+  } else if(phoff!==0) return {ok:false,reason:'elf_program_header_table_invalid'};
+  if(shnum>0) {
+    if(shoff===0 || shentsize<64 || shstrndx>=shnum && shstrndx!==0) return {ok:false,reason:'elf_section_header_table_invalid'};
+    const tableEnd=shoff+shentsize*shnum;
+    if(!Number.isSafeInteger(tableEnd) || tableEnd>bytes.length) return {ok:false,reason:'elf_section_header_table_out_of_bounds'};
+    fileEnd=Math.max(fileEnd,tableEnd);
+    for(let i=0;i<shnum;i++) {
+      const at=shoff+i*shentsize;
+      const sectionType=bytes.readUInt32LE(at+4);
+      if(sectionType===8) continue;
+      const offset=safe(bytes.readBigUInt64LE(at+24));
+      const size=safe(bytes.readBigUInt64LE(at+32));
+      if(offset===null || size===null || !Number.isSafeInteger(offset+size) || offset+size>bytes.length) {
+        return {ok:false,reason:'elf_section_data_out_of_bounds'};
+      }
+      if(size>0) fileEnd=Math.max(fileEnd,offset+size);
+    }
+  } else if(shoff!==0 || shstrndx!==0) return {ok:false,reason:'elf_section_header_table_invalid'};
+  if(fileEnd>bytes.length || fileEnd<64) return {ok:false,reason:'elf_file_extent_invalid'};
+  for(let i=fileEnd;i<bytes.length;i++) if(bytes[i]!==0) return {ok:false,reason:'elf_nonzero_trailing_loader_padding'};
+  const payload=bytes.subarray(0,fileEnd);
+  return {ok:true,fileSize:fileEnd,sha256:crypto.createHash('sha256').update(payload).digest('hex')};
+}
+
 function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
   const program = readSnapshot(programSnapshot, 'program');
   if (!program.ok) return program;
@@ -94,6 +149,7 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
   }
   if (executableDataOffset >= data.bytes.length) return fail('programdata_executable_region_empty');
 
+  const elf=extractSolanaBpfElf(data.bytes.subarray(executableDataOffset));
   return {
     ok: true,
     loader: 'bpf-upgradeable-loader-v3',
@@ -106,7 +162,9 @@ function verifyUpgradeableProgram(programSnapshot, programDataSnapshot) {
     immutable: upgradeAuthority === null,
     executableRegionOffset: executableDataOffset,
     executableRegionAllocatedBytes: data.bytes.length - executableDataOffset,
-    binaryHashStatus: 'not_computed_elf_extent_requires_independent_loader_aware_extraction',
+    executableBinaryBytes: elf.ok ? elf.fileSize : null,
+    binarySha256: elf.ok ? elf.sha256 : null,
+    binaryHashStatus: elf.ok ? 'computed_from_validated_elf64_bpf_payload' : 'not_computed_' + elf.reason,
     sourceVerificationStatus: 'not_checked',
     registryApproval: 'not_approved'
   };
@@ -118,13 +176,16 @@ function verifyLegacyProgram(programSnapshot) {
   if (!LEGACY_LOADERS.has(program.account.owner)) return fail('unsupported_or_unrecognized_program_loader');
   if (program.account.executable !== true) return fail('program_not_executable');
   if (program.bytes.length === 0) return fail('empty_legacy_program_data');
+  const elf=extractSolanaBpfElf(program.bytes);
   return {
     ok: true,
     loader: program.account.owner === 'BPFLoader11111111111111111111111111111111' ? 'bpf-loader-v1' : 'bpf-loader-v2',
     programId: program.account.pubkey,
     programContextSlot: program.snapshot.contextSlot,
     executableRegionAllocatedBytes: program.bytes.length,
-    binaryHashStatus: 'not_computed_elf_extent_requires_independent_loader_aware_extraction',
+    executableBinaryBytes: elf.ok ? elf.fileSize : null,
+    binarySha256: elf.ok ? elf.sha256 : null,
+    binaryHashStatus: elf.ok ? 'computed_from_validated_elf64_bpf_payload' : 'not_computed_' + elf.reason,
     sourceVerificationStatus: 'not_checked',
     registryApproval: 'not_approved'
   };
@@ -143,6 +204,7 @@ function verifyProgramAccountEvidence(programSnapshot, programDataSnapshot = nul
 
 module.exports = {
   UPGRADEABLE_LOADER,
+  extractSolanaBpfElf,
   verifyProgramAccountEvidence,
   verifyUpgradeableProgram,
   verifyLegacyProgram
