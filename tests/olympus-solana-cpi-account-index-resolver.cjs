@@ -9,7 +9,7 @@ const tx = { message: {
 const meta = {
   loadedAddresses: { writable: ['loaded-w'], readonly: ['loaded-r'] },
   innerInstructions: [{ index: 0, instructions: [
-    { programIdIndex: 2, accounts: [0, 3], data: 'cpi' },
+    { programIdIndex: 2, accounts: [0, 3], data: 'cpi', stackHeight: 2 },
     { programId: 'custom-program', accounts: ['wallet', 4], data: 'more' }
   ] }]
 };
@@ -22,6 +22,8 @@ assert.equal(good.innerInstructionGroups[0].instructions[0].programId, 'token');
 assert.deepEqual(good.innerInstructionGroups[0].instructions[0].accounts, ['wallet', 'loaded-w']);
 assert.deepEqual(good.innerInstructionGroups[0].instructions[1].accounts, ['wallet', 'loaded-r']);
 assert.equal(good.innerInstructionsPresent, true);
+assert.equal(good.innerInstructionGroups[0].instructions[0].stackHeight, 2);
+assert.equal(good.innerInstructionGroups[0].instructions[1].stackHeight, null);
 assert.equal(good.accountPrivilegesComplete, true);
 assert.deepEqual(good.outerInstructions[0].accountDetails,[{address:'wallet',isSigner:true,isWritable:true}]);
 assert.deepEqual(good.innerInstructionGroups[0].instructions[0].accountDetails,[
@@ -33,6 +35,7 @@ assert.equal(resolveTransactionInstructionAccounts(tx, { loadedAddresses: { writ
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programIdIndex: 99, accounts: [], data: 'x' }] }] }).reason, 'inner_instruction_0_0_program_id_unresolved');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programId: 'p', accounts: [99], data: 'x' }] }] }).reason, 'inner_instruction_0_0_account_index_unresolved');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 3, instructions: [] }] }).reason, 'inner_instruction_group_malformed');
+assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programId: 'p', accounts: [], data: 'x', stackHeight: 1 }] }] }).reason, 'inner_instruction_0_0_stack_height_malformed');
 assert.equal(resolveTransactionInstructionAccounts({ message: { accountKeys: ['wallet'], instructions: [{ programIdIndex: 1, accounts: [] }] } }, {}).reason, 'outer_instruction_0_program_id_unresolved');
 assert.equal(resolveTransactionInstructionAccounts({message:{accountKeys:['wallet'],header:{numRequiredSignatures:2,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:0},instructions:[]}},{}).reason,'message_header_privileges_malformed');
 console.log('Solana CPI account-index and account-privilege resolver adversarial tests passed.');
