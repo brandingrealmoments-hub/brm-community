@@ -1,0 +1,52 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { PROGRAM_ID, decodeJupiterV6RouteArguments } = require('../olympus-jupiter-v6-route-args');
+
+function u64(value) { const b=Buffer.alloc(8); b.writeBigUInt64LE(BigInt(value)); return b; }
+function build(steps, amounts=[123n,456n], slippage=50, fee=2) {
+  const parts=[Buffer.from('e517cb977ae3ad2a','hex')];
+  const count=Buffer.alloc(4); count.writeUInt32LE(steps.length); parts.push(count);
+  for (const s of steps) parts.push(Buffer.from([s.variant,...(s.payload===undefined?[]:[s.payload]),s.percent??100,s.input??0,s.output??1]));
+  const slip=Buffer.alloc(2); slip.writeUInt16LE(slippage);
+  parts.push(u64(amounts[0]),u64(amounts[1]),slip,Buffer.from([fee]));
+  return Buffer.concat(parts).toString('base64');
+}
+function instr(dataBase64) { return {programId:PROGRAM_ID,dataBase64}; }
+
+let r=decodeJupiterV6RouteArguments(instr(build([{variant:7}])));
+assert.equal(r.ok,true);
+assert.equal(r.structuralDecoded,true);
+assert.equal(r.routePlan[0].swapVariant,'Raydium');
+assert.equal(r.routePlan[0].percent,100);
+assert.equal(r.inAmount,123n);
+assert.equal(r.quotedOutAmount,456n);
+assert.equal(r.slippageBps,50);
+assert.equal(r.platformFeeBps,2);
+assert.equal(r.semanticDecoded,false);
+assert.equal(r.walletEffectsVerified,false);
+assert.equal(r.registryEligible,false);
+assert.equal(r.executionAuthorized,false);
+
+r=decodeJupiterV6RouteArguments(instr(build([{variant:8,payload:1},{variant:12,payload:0,percent:25}])));
+assert.equal(r.ok,true);
+assert.deepEqual(r.routePlan.map(x=>x.swapPayload),[true,'Bid']);
+r=decodeJupiterV6RouteArguments(instr(build([{variant:24,payload:1}])));
+assert.equal(r.ok,true);
+assert.equal(r.routePlan[0].swapPayload,'Ask');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:26}])));
+assert.equal(r.reason,'unsupported_route_swap_enum_variant');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:8,payload:2}])));
+assert.equal(r.reason,'invalid_route_swap_boolean_payload');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:12,payload:2}])));
+assert.equal(r.reason,'invalid_route_swap_side_payload');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:0,percent:101}])));
+assert.equal(r.reason,'route_step_percent_out_of_bounds');
+r=decodeJupiterV6RouteArguments(instr(build([])));
+assert.equal(r.reason,'route_step_count_out_of_bounds');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:7}]).slice(0,-4)));
+assert.equal(r.reason,'truncated_route_arguments');
+r=decodeJupiterV6RouteArguments(instr(build([{variant:7}])+'AAAA'));
+assert.equal(r.reason,'malformed_instruction_data');
+r=decodeJupiterV6RouteArguments({...instr(build([{variant:7}])),programId:'11111111111111111111111111111111'});
+assert.equal(r.reason,'not_jupiter_v6_program');
+console.log('Jupiter v6 route argument structural decoder tests passed; semantic authorization remains disabled.');
