@@ -11,6 +11,14 @@ const PROGRAM_ID = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
 const IDL_SOURCE = 'jup-ag/instruction-parser/src/idl/jupiter.ts';
 const IDL_COMMIT = 'e6f77951377847c579112e6a16d8c17c5c092485';
 const ROUTE_DISCRIMINATOR = 'e517cb977ae3ad2a';
+const ROUTE_INSTRUCTIONS = {
+  e517cb977ae3ad2a: { name:'route', fields:['routePlan','inAmount','quotedOutAmount','slippageBps','platformFeeBps'] },
+  '96564774a75d0e68': { name:'routeWithTokenLedger', fields:['routePlan','quotedOutAmount','slippageBps','platformFeeBps'] },
+  d033ef977b2bed5c: { name:'exactOutRoute', fields:['routePlan','outAmount','quotedInAmount','slippageBps','platformFeeBps'] },
+  c1209b3341d69c81: { name:'sharedAccountsRoute', fields:['id','routePlan','inAmount','quotedOutAmount','slippageBps','platformFeeBps'] },
+  e6798f50779f6aaa: { name:'sharedAccountsRouteWithTokenLedger', fields:['id','routePlan','quotedOutAmount','slippageBps','platformFeeBps'] },
+  b0d169a89a7d453e: { name:'sharedAccountsExactOutRoute', fields:['id','routePlan','outAmount','quotedInAmount','slippageBps','platformFeeBps'] }
+};
 const MAX_DATA_BYTES = 4096;
 const MAX_ROUTE_STEPS = 64;
 const MAX_REMAINING_SLICES = 32;
@@ -65,7 +73,9 @@ function decodeJupiterV6RouteArguments(instruction) {
       !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(instruction.dataBase64)) return failure('malformed_instruction_data');
   const data = Buffer.from(instruction.dataBase64,'base64');
   if (data.toString('base64') !== instruction.dataBase64 || data.length < 8 || data.length > MAX_DATA_BYTES) return failure('malformed_instruction_data');
-  if (data.subarray(0,8).toString('hex') !== ROUTE_DISCRIMINATOR) return failure('unsupported_jupiter_v6_instruction');
+  const discriminator=data.subarray(0,8).toString('hex');
+  const instructionSchema=ROUTE_INSTRUCTIONS[discriminator];
+  if (!instructionSchema) return failure('unsupported_jupiter_v6_instruction');
 
   let offset=8;
   function take(n) {
@@ -100,6 +110,8 @@ function decodeJupiterV6RouteArguments(instruction) {
   }
 
   try {
+    const decoded={};
+    if(instructionSchema.name.startsWith('sharedAccounts')) decoded.id=u8();
     const count=u32();
     if(count===0 || count>MAX_ROUTE_STEPS) return failure('route_step_count_out_of_bounds');
     const routePlan=[];
@@ -112,12 +124,18 @@ function decodeJupiterV6RouteArguments(instruction) {
       const swapPayload=values.length===0?null:(values.length===1?values[0]:values);
       routePlan.push({swapVariant:variant.name,swapPayload,percent,inputIndex,outputIndex});
     }
-    const inAmount=u64(), quotedOutAmount=u64(), slippageBps=u16(), platformFeeBps=u8();
+    decoded.routePlan=routePlan;
+    for(const field of instructionSchema.fields) {
+      if(field==='routePlan') continue;
+      if(field==='inAmount'||field==='quotedOutAmount'||field==='outAmount'||field==='quotedInAmount') decoded[field]=u64();
+      else if(field==='slippageBps') decoded[field]=u16();
+      else if(field==='platformFeeBps') decoded[field]=u8();
+    }
     if(offset!==data.length) return failure('trailing_route_argument_bytes');
     return {
       ok:true, structuralDecoded:true, instruction:'route', programId:PROGRAM_ID,
-      discriminatorHex:ROUTE_DISCRIMINATOR, idlSource:IDL_SOURCE, idlCommit:IDL_COMMIT,
-      routePlan,inAmount,quotedOutAmount,slippageBps,platformFeeBps,
+      discriminatorHex:discriminator, idlSource:IDL_SOURCE, idlCommit:IDL_COMMIT,
+      instruction:instructionSchema.name,...decoded,
       semanticDecoded:false, independentlyReviewed:false, walletEffectsVerified:false,
       registryEligible:false, executionAuthorized:false,
       unresolvedFields:['deployed_program_binary_hash_and_upgrade_state',
@@ -133,4 +151,4 @@ function decodeJupiterV6RouteArguments(instruction) {
   }
 }
 
-module.exports={PROGRAM_ID,IDL_SOURCE,IDL_COMMIT,ROUTE_DISCRIMINATOR,SWAP_VARIANTS,decodeJupiterV6RouteArguments};
+module.exports={PROGRAM_ID,IDL_SOURCE,IDL_COMMIT,ROUTE_DISCRIMINATOR,ROUTE_INSTRUCTIONS,SWAP_VARIANTS,decodeJupiterV6RouteArguments};
