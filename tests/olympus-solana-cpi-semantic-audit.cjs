@@ -21,7 +21,7 @@ const tx={message:{
  instructions:[{programId:SystemProgram.programId.toBase58(),accounts:[0,1],data:toBase58(native)}]
 }};
 const meta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:0,instructions:[
- {programId:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',accounts:[0,1,0],data:toBase58(token)}
+ {programId:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',accounts:[0,1,0],data:toBase58(token),stackHeight:2}
 ]}]};
 const resolved=resolveTransactionInstructionAccounts(tx,meta);
 assert.equal(resolved.ok,true);
@@ -31,6 +31,7 @@ assert.equal(r.ok,true);
 assert.equal(r.observedInstructionCount,2);
 assert.equal(r.instructionAudit[0].kind,'systemTransfer');
 assert.equal(r.instructionAudit[1].kind,'transfer');
+assert.equal(r.instructionAudit[1].stackHeight,2);
 assert.equal(r.allTransfersPolicyAllowed,false);
 assert.equal(r.executionAuthorized,false);
 assert.equal(r.signingAuthorized,false);

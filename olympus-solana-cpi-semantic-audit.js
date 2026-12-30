@@ -55,6 +55,7 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
     const decoded=decodeKnownProgramInstruction({programId:ix.programId,dataBase64,accounts:ix.accountDetails});
     audit.push({
       scope:item.scope,outerIndex:item.outerIndex,innerIndex:item.innerIndex??null,
+      stackHeight:ix.stackHeight??null,
       programId:ix.programId,decoded:decoded.ok,kind:decoded.kind||null,
       reason:decoded.reason||null,policyAllowed:decoded.policyAllowed===true,
       amount:decoded.amountLamports||decoded.amountBaseUnits||null
