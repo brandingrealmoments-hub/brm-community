@@ -74,6 +74,12 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers, transacti
     }
     normalized.push(transfer);
   }
+  const evidenceSlots = new Set(normalized.flatMap(t => [t.sourceEvidence.slot, t.destinationEvidence.slot]));
+  const evidenceProviders = new Set(normalized.flatMap(t => [t.sourceEvidence.providerId, t.destinationEvidence.providerId]));
+  const evidencePrograms = new Set(normalized.flatMap(t => [t.sourceEvidence.tokenProgram, t.destinationEvidence.tokenProgram]));
+  if (evidenceSlots.size !== 1 || evidenceProviders.size !== 1 || evidencePrograms.size !== 1) {
+    return fail('transfer_snapshot_evidence_context_mismatch');
+  }
 
   const input = normalized.find(t =>
     t.source === roles.inputTokenAccount && t.destination === roles.inputVault);
