@@ -65,7 +65,9 @@ raydiumData.writeBigUInt64LE(1000n,8);raydiumData.writeBigUInt64LE(900n,16);
 const raydiumMeta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:0,instructions:[
  {programId:raydiumProgram,accounts:raydiumAddresses,data:toBase58(raydiumData),stackHeight:2}
 ]}]};
-const raydiumResolved=resolveTransactionInstructionAccounts(tx,raydiumMeta);
+const raydiumKeys=[...new Set([...tx.message.accountKeys,...raydiumAddresses])];
+const raydiumTx={message:{...tx.message,accountKeys:raydiumKeys,header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:raydiumKeys.length-8}}};
+const raydiumResolved=resolveTransactionInstructionAccounts(raydiumTx,raydiumMeta);
 assert.equal(raydiumResolved.ok,true);
 const raydiumAudit=auditResolvedTransactionSemantics(raydiumResolved,{cpiMetadataComplete:true});
 assert.equal(raydiumAudit.ok,true);
