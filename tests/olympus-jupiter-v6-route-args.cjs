@@ -59,7 +59,7 @@ assert.equal(r.routePlan[0].swapVariant,'SolFi');
 assert.equal(r.routePlan[0].swapPayload,true);
 r=decodeJupiterV6RouteArguments(instr(build([{variant:62}])));
 assert.equal(r.reason,'unsupported_route_swap_enum_variant');
-r=decodeJupiterV6RouteArguments(instr(build([{variant:47,payload:1,extra:[1,0,3]}])));
+r=decodeJupiterV6RouteArguments(instr(build([{variant:47,payload:1,extra:[1,1,1,0,0,1,3]}])));
 assert.equal(r.ok,true);
 assert.deepEqual(r.routePlan[0].swapPayload,[true,{slices:[{accountsType:'TransferHookB',length:3}]}]);
 console.log('Jupiter v6 route argument structural decoder tests passed; semantic authorization remains disabled.');
