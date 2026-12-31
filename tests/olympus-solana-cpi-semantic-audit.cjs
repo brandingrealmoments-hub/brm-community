@@ -43,10 +43,6 @@ r=auditResolvedTransactionSemantics(unknown,{cpiMetadataComplete:true});
 assert.equal(r.ok,false);assert.equal(r.unresolvedInstructionCount,1);
 assert.equal(r.unresolvedInstructions[0].scope,'inner');
 assert.equal(r.executionAuthorized,false);
-const missingHeight=resolveTransactionInstructionAccounts(tx,{...meta,innerInstructions:[{index:0,instructions:[
- {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token)}
-]}]});
-assert.equal(auditResolvedTransactionSemantics(missingHeight,{cpiMetadataComplete:true}).reason,'cpi_stack_height_missing_or_invalid');
 const impossibleMeta={...meta,innerInstructions:[{index:0,instructions:[
  {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:4}
 ]}]};
@@ -57,6 +53,10 @@ const duplicateGroups=resolveTransactionInstructionAccounts(tx,{...meta,innerIns
  {index:0,instructions:[{programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:2}]}
 ]});
 assert.equal(auditResolvedTransactionSemantics(duplicateGroups,{cpiMetadataComplete:true}).reason,'duplicate_inner_instruction_group');
+const missingHeight=resolveTransactionInstructionAccounts(tx,{...meta,innerInstructions:[{index:0,instructions:[
+ {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token)}
+]}]});
+assert.equal(auditResolvedTransactionSemantics(missingHeight,{cpiMetadataComplete:true}).reason,'cpi_stack_height_missing_or_invalid');
 const token2022Meta={...meta,innerInstructions:[{index:0,instructions:[
  {programId:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',accounts:[0,1,0],data:toBase58(token),stackHeight:2}
 ]}]};
