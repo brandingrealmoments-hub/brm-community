@@ -154,5 +154,40 @@ const args = {
   const badMintOption = await auditReadOnlyTokenState({ ...args, connection:makeConnection({mint:badOption}) });
   assert.equal(badMintOption.reason, 'malformed_mint_authority_option_tag');
 
+
+  // Token-2022 extension-bearing layouts remain categorically unsupported.
+  // These fixtures cover the extension families most likely to alter transfer,
+  // authority, account-state, or balance semantics; they are rejection tests,
+  // not a claim that extension payloads are decoded.
+  const token2022MintExtensionFamilies = [
+    'transfer-fee-config', 'transfer-hook', 'permanent-delegate',
+    'default-account-state', 'confidential-transfer', 'non-transferable',
+    'interest-bearing'
+  ];
+  for (const extensionFamily of token2022MintExtensionFamilies) {
+    const rejected = await auditReadOnlyTokenState({
+      ...args,
+      connection: makeConnection({
+        owner: TOKEN_2022_PROGRAM_ID,
+        mint: makeMint({ length: 82 + 4 + 8 })
+      })
+    });
+    assert.equal(rejected.reason, 'unsupported_token_2022_mint_extension_or_layout', extensionFamily);
+  }
+  const token2022AccountExtensionFamilies = [
+    'transfer-fee-amount', 'transfer-hook-account', 'immutable-owner',
+    'memo-transfer', 'cpi-guard', 'confidential-transfer-account'
+  ];
+  for (const extensionFamily of token2022AccountExtensionFamilies) {
+    const rejected = await auditReadOnlyTokenState({
+      ...args,
+      connection: makeConnection({
+        owner: TOKEN_2022_PROGRAM_ID,
+        account: makeTokenAccount({ length: 165 + 4 + 8 })
+      })
+    });
+    assert.equal(rejected.reason, 'unsupported_token_2022_account_extension_or_layout', extensionFamily);
+  }
+
   console.log('Olympus read-only token-state adversarial fixtures passed; no RPC write, signing, or broadcast performed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
