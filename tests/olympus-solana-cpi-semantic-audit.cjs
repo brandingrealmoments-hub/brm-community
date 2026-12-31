@@ -43,6 +43,12 @@ r=auditResolvedTransactionSemantics(unknown,{cpiMetadataComplete:true});
 assert.equal(r.ok,false);assert.equal(r.unresolvedInstructionCount,1);
 assert.equal(r.unresolvedInstructions[0].scope,'inner');
 assert.equal(r.executionAuthorized,false);
+const incomplete=resolveTransactionInstructionAccounts({message:{accountKeys:[wallet],instructions:[{programId:SystemProgram.programId.toBase58(),accounts:[0],data:toBase58(native)}]}},{innerInstructions:[]});
+assert.equal(incomplete.accountPrivilegesComplete,false);
+assert.equal(auditResolvedTransactionSemantics(incomplete,{cpiMetadataComplete:true}).reason,'complete_account_privileges_required');
+
+const raydiumProgram='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
+const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const impossibleMeta={...meta,innerInstructions:[{index:0,instructions:[
  {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:4}
 ]}]};
@@ -63,12 +69,7 @@ const token2022Meta={...meta,innerInstructions:[{index:0,instructions:[
 const token2022=resolveTransactionInstructionAccounts(tx,token2022Meta);
 r=auditResolvedTransactionSemantics(token2022,{cpiMetadataComplete:true});
 assert.equal(r.ok,false);assert.equal(r.unresolvedInstructions[0].reason,'token_2022_extension_semantics_not_supported');
-const incomplete=resolveTransactionInstructionAccounts({message:{accountKeys:[wallet],instructions:[{programId:SystemProgram.programId.toBase58(),accounts:[0],data:toBase58(native)}]}},{innerInstructions:[]});
-assert.equal(incomplete.accountPrivilegesComplete,false);
-assert.equal(auditResolvedTransactionSemantics(incomplete,{cpiMetadataComplete:true}).reason,'complete_account_privileges_required');
 
-const raydiumProgram='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
-const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const raydiumAddresses=Array.from({length:13},()=>Keypair.generate().publicKey.toBase58());
 raydiumAddresses[8]=tokenProgram;raydiumAddresses[9]=tokenProgram;
 const raydiumData=Buffer.alloc(24);
