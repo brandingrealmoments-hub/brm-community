@@ -37,11 +37,16 @@ assert.equal(r.executionAuthorized,false);
 assert.equal(r.signingAuthorized,false);
 
 assert.equal(auditResolvedTransactionSemantics(resolved,{}).reason,'complete_inner_instruction_metadata_required');
-const unknownMeta={...meta,innerInstructions:[{index:0,instructions:[{programId:'BPFLoaderUpgradeab1e11111111111111111111111',accounts:[0],data:toBase58(Buffer.from([1]))}]}]};
+const unknownMeta={...meta,innerInstructions:[{index:0,instructions:[{programId:'BPFLoaderUpgradeab1e11111111111111111111111',accounts:[0],data:toBase58(Buffer.from([1])),stackHeight:2}]}]};
 const unknown=resolveTransactionInstructionAccounts(tx,unknownMeta);
 r=auditResolvedTransactionSemantics(unknown,{cpiMetadataComplete:true});
-assert.equal(r.ok,false);assert.equal(r.reason,'cpi_stack_height_missing_or_invalid');
+assert.equal(r.ok,false);assert.equal(r.unresolvedInstructionCount,1);
+assert.equal(r.unresolvedInstructions[0].scope,'inner');
 assert.equal(r.executionAuthorized,false);
+const missingHeight=resolveTransactionInstructionAccounts(tx,{...meta,innerInstructions:[{index:0,instructions:[
+ {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token)}
+]}]});
+assert.equal(auditResolvedTransactionSemantics(missingHeight,{cpiMetadataComplete:true}).reason,'cpi_stack_height_missing_or_invalid');
 const impossibleMeta={...meta,innerInstructions:[{index:0,instructions:[
  {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:4}
 ]}]};
@@ -53,7 +58,7 @@ const duplicateGroups=resolveTransactionInstructionAccounts(tx,{...meta,innerIns
 ]});
 assert.equal(auditResolvedTransactionSemantics(duplicateGroups,{cpiMetadataComplete:true}).reason,'duplicate_inner_instruction_group');
 const token2022Meta={...meta,innerInstructions:[{index:0,instructions:[
- {programId:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',accounts:[0,1,0],data:toBase58(token)}
+ {programId:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',accounts:[0,1,0],data:toBase58(token),stackHeight:2}
 ]}]};
 const token2022=resolveTransactionInstructionAccounts(tx,token2022Meta);
 r=auditResolvedTransactionSemantics(token2022,{cpiMetadataComplete:true});
