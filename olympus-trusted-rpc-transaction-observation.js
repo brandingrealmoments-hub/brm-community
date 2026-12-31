@@ -30,6 +30,22 @@ function validSignature(value) {
 function validBalanceArray(value) {
   return Array.isArray(value) && value.every(n=>Number.isSafeInteger(n) && n>=0);
 }
+function validTokenBalanceSnapshot(rows,accountKeyCount) {
+  if (!Array.isArray(rows)) return false;
+  const seen=new Set();
+  for (const row of rows) {
+    if (!row || !Number.isSafeInteger(row.accountIndex) || row.accountIndex<0 ||
+        row.accountIndex>=accountKeyCount || seen.has(row.accountIndex) ||
+        typeof row.mint!=='string' || !row.mint || typeof row.owner!=='string' || !row.owner ||
+        !row.uiTokenAmount || typeof row.uiTokenAmount.amount!=='string' ||
+        !/^(?:0|[1-9][0-9]*)$/.test(row.uiTokenAmount.amount) ||
+        !Number.isSafeInteger(row.uiTokenAmount.decimals) || row.uiTokenAmount.decimals<0 ||
+        row.uiTokenAmount.decimals>255) return false;
+    if (row.programId!==undefined && (typeof row.programId!=='string' || !row.programId)) return false;
+    seen.add(row.accountIndex);
+  }
+  return true;
+}
 async function observeFinalizedTransaction(connection, signature, options={}) {
   if (!connection || typeof connection.getTransaction!=='function') return fail('rpc_connection_required');
   if (!validSignature(signature)) return fail('transaction_signature_malformed');
@@ -71,6 +87,10 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
   if (!resolved.ok) return fail('rpc_instruction_index_resolution_failed',{resolverReason:resolved.reason});
   if (meta.preBalances.length!==resolved.totalAccountCount ||
       meta.postBalances.length!==resolved.totalAccountCount) return fail('rpc_lamport_account_coverage_mismatch');
+  if (!validTokenBalanceSnapshot(meta.preTokenBalances,resolved.totalAccountCount) ||
+      !validTokenBalanceSnapshot(meta.postTokenBalances,resolved.totalAccountCount)) {
+    return fail('rpc_token_balance_snapshot_malformed_or_ambiguous');
+  }
   const semanticAudit=auditResolvedTransactionSemantics(resolved,{cpiMetadataComplete:true});
   const eventObservation=decodeJupiterV6Events(Array.isArray(meta.logMessages)?meta.logMessages:null);
   const observation = {
