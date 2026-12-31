@@ -39,6 +39,12 @@ function validateResolvedTransferEvidence({auditInstruction,resolvedInstruction,
       sourceEvidence.tokenAccount!==source.address ||
       destinationEvidence.tokenAccount!==destination.address ||
       sourceEvidence.mint!==destinationEvidence.mint) return {ok:false,reason:'resolved_transfer_token_account_evidence_mismatch'};
+  const authorityPosition=auditInstruction.kind==='transferChecked'?3:2;
+  const authorityRole=auditInstruction.decodedAccounts.find(a=>a.role==='authority');
+  if (!authorityRole || resolvedInstruction.accounts[authorityPosition]!==authorityRole.address ||
+      authorityRole.address!==sourceEvidence.authority) {
+    return {ok:false,reason:'transfer_authority_does_not_match_source_token_account_authority'};
+  }
   if (auditInstruction.kind==='transferChecked') {
     const mint=auditInstruction.decodedAccounts.find(a=>a.role==='mint');
     if (!mint || resolvedInstruction.accounts[1]!==mint.address ||
