@@ -56,6 +56,7 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
   if (!Array.isArray(meta.innerInstructions)) return fail('rpc_inner_instruction_metadata_missing_or_truncated');
   if (!meta.loadedAddresses || !Array.isArray(meta.loadedAddresses.writable) ||
       !Array.isArray(meta.loadedAddresses.readonly)) return fail('rpc_loaded_addresses_missing');
+  if (!Number.isSafeInteger(meta.fee) || meta.fee < 0) return fail('rpc_transaction_fee_missing_or_malformed');
   if (!validBalanceArray(meta.preBalances) || !validBalanceArray(meta.postBalances)) {
     return fail('rpc_lamport_balance_snapshot_malformed');
   }
@@ -84,6 +85,7 @@ async function observeFinalizedTransaction(connection, signature, options={}) {
     blockTime:Number.isSafeInteger(response.blockTime)?response.blockTime:null,
     transactionVersion:response.version??'legacy',
     accountKeyCount:resolved.totalAccountCount,
+    feeLamports:meta.fee,
     innerInstructionGroupCount:meta.innerInstructions.length,
     logMessageCount:Array.isArray(meta.logMessages)?meta.logMessages.length:0,
     jupiterEventObservation:eventObservation,
