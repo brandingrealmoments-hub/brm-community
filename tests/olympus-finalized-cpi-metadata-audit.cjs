@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {auditFinalizedCpiMetadata}=require('../olympus-finalized-cpi-metadata-audit');
+const signature='1'.repeat(88);
+const tx={slot:100,transaction:{signatures:[signature],message:{instructions:[{programIdIndex:1,accounts:[0,1],data:''}]}},
+ meta:{err:null,innerInstructions:[{index:0,instructions:[{programIdIndex:2,accounts:[0,1],data:'AQ=='}]}]}};
+const status={value:[{err:null,confirmationStatus:'finalized'}]};
+let r=auditFinalizedCpiMetadata({transactionResponse:tx,signatureStatusResponse:status,expectedSignature:signature,minimumSlot:99});
+assert.equal(r.ok,true);assert.equal(r.slot,100);assert.equal(r.finalizedStatusObserved,true);
+assert.equal(r.innerInstructionCount,1);assert.equal(r.metadataCompletenessEstablished,false);
+assert.equal(r.rpcAuthenticityVerified,false);assert.equal(r.executionAuthorized,false);
+r=auditFinalizedCpiMetadata({transactionResponse:tx,signatureStatusResponse:{value:[{err:null,confirmationStatus:'confirmed'}]},expectedSignature:signature});
+assert.equal(r.reason,'signature_not_finalized');
+r=auditFinalizedCpiMetadata({transactionResponse:{...tx,transaction:{...tx.transaction,signatures:['2'.repeat(88)]}},signatureStatusResponse:status,expectedSignature:signature});
+assert.equal(r.reason,'transaction_signature_binding_failed');
+r=auditFinalizedCpiMetadata({transactionResponse:{...tx,meta:{...tx.meta,innerInstructions:null}},signatureStatusResponse:status,expectedSignature:signature});
+assert.equal(r.reason,'inner_instruction_metadata_unavailable');
+r=auditFinalizedCpiMetadata({transactionResponse:{...tx,meta:{...tx.meta,err:{InstructionError:[0,'Custom']}}},signatureStatusResponse:status,expectedSignature:signature});
+assert.equal(r.reason,'transaction_not_successful');
+r=auditFinalizedCpiMetadata({transactionResponse:{...tx,slot:98},signatureStatusResponse:status,expectedSignature:signature,minimumSlot:99});
+assert.equal(r.reason,'transaction_slot_invalid_or_stale');
+r=auditFinalizedCpiMetadata({transactionResponse:{...tx,meta:{...tx.meta,innerInstructions:[{index:3,instructions:[]}]}},signatureStatusResponse:status,expectedSignature:signature});
+assert.equal(r.reason,'inner_instruction_group_malformed');
+r=auditFinalizedCpiMetadata({transactionResponse:tx,signatureStatusResponse:{value:[null]},expectedSignature:signature});
+assert.equal(r.reason,'signature_status_unavailable');
+console.log('Finalized CPI metadata gate tests passed; RPC completeness/authenticity remain unproven.');
