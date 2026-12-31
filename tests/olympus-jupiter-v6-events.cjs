@@ -18,6 +18,7 @@ assert.equal(r.events.length,2);
 assert.equal(r.events[0].type,'SwapEvent');
 assert.equal(r.events[0].inputAmount,5n);
 assert.equal(r.events[0].outputAmount,9n);
+assert.equal(r.jupiterInvocationCount,1);
 assert.equal(r.events[1].type,'FeeEvent');
 assert.equal(r.events[1].amount,2n);
 assert.equal(r.eventCollectionComplete,false);
