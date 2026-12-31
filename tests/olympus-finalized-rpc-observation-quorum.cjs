@@ -15,6 +15,8 @@ async function observe(providerId,value=fixture()){return observeFinalizedTransa
  assert.equal(verifyFinalizedObservationQuorum([a,a]).reason,'distinct_rpc_provider_ids_required');
  const padded=await observe('rpc-a ');
  assert.equal(verifyFinalizedObservationQuorum([a,padded]).reason,'canonical_rpc_provider_ids_required');
+ const controlCharacter=await observe('rpc-\n');
+ assert.equal(verifyFinalizedObservationQuorum([a,controlCharacter]).reason,'canonical_rpc_provider_ids_required');
  assert.equal(verifyFinalizedObservationQuorum([{...a},b]).reason,'issued_finalized_observations_required');
  const changed=await observe('rpc-c',fixture({payerPost:898}));
  assert.equal(verifyFinalizedObservationQuorum([a,changed]).reason,'independent_rpc_observations_disagree');
@@ -22,6 +24,8 @@ async function observe(providerId,value=fixture()){return observeFinalizedTransa
  assert.equal(verifyFinalizedObservationQuorum([a,changedSlot]).reason,'independent_rpc_observations_disagree');
  const changedBlockTime=await observe('rpc-e',{...fixture(),blockTime:1798500001});
  assert.equal(verifyFinalizedObservationQuorum([a,changedBlockTime]).reason,'independent_rpc_observations_disagree');
+ const changedLogCount=await observe('rpc-f',{...fixture(),meta:{...fixture().meta,logMessages:['Program log: different']}});
+ assert.equal(verifyFinalizedObservationQuorum([a,changedLogCount]).reason,'independent_rpc_observations_disagree');
  assert.equal(verifyFinalizedObservationQuorum([a]).reason,'insufficient_or_excessive_provider_observations');
  assert.equal(verifyFinalizedObservationQuorum([a,b],{minimumProviders:1}).reason,'minimum_provider_count_out_of_range');
  console.log('Finalized RPC quorum regression tests passed; provider agreement is corroboration only.');
