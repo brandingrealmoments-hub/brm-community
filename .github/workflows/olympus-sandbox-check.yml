@@ -150,6 +150,8 @@ jobs:
           node tests/olympus-observed-wallet-effect-reconciliation.cjs
           node tests/olympus-wallet-effect-reconciliation.cjs
           node tests/olympus-wallet-adapter-compat.cjs
+          node --check olympus-finalized-transaction-observation.js
+          node tests/olympus-finalized-transaction-observation.cjs
   reconstructed-migration-replay:
     runs-on: ubuntu-latest
     services:
