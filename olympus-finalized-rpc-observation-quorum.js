@@ -18,6 +18,7 @@ function projection(o){
   accountKeyCount:o.accountKeyCount,feeLamports:o.feeLamports,
   innerInstructionGroupCount:o.innerInstructionGroupCount,
   observedInnerInstructionCount:o.observedInnerInstructionCount,
+  logMessageCount:o.logMessageCount,
   preBalances:o.preBalances,postBalances:o.postBalances,
   preTokenBalances:o.preTokenBalances,postTokenBalances:o.postTokenBalances,
   resolvedInstructions:o.resolvedInstructions,semanticAudit:o.semanticAudit,
