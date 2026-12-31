@@ -135,6 +135,7 @@ jobs:
           node tests/olympus-solana-cpi-account-index-resolver.cjs
           node tests/olympus-solana-cpi-semantic-audit.cjs
           node tests/olympus-raydium-cpi-effect-correlation.cjs
+          node tests/olympus-raydium-trusted-token-snapshot-evidence.cjs
           node tests/olympus-jupiter-build-audit.cjs
           node tests/olympus-versioned-instruction-decoder.cjs
           node tests/olympus-jupiter-v6-route-decoder.cjs
