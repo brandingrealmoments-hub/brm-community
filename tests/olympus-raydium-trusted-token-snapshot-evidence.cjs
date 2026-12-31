@@ -115,6 +115,30 @@ const connection={
     transferAccounts:[keys.userIn.toBase58(),keys.vaultIn.toBase58(),keys.vaultOut.toBase58(),keys.userOut.toBase58()]
   });
   assert.equal(closeAuthority.reason,'token_account_delegate_or_authority_option_unsupported');
+  const malformedMintInfos=new Map(mintInfos);
+  const malformedMint=mintInfo();
+  malformedMint.data.writeUInt32LE(2,46);
+  malformedMintInfos.set(keys.mintIn.toBase58(),malformedMint);
+  const malformedMintConnection={...connection,async getMultipleAccountsInfoAndContext(pubkeys,opts) {
+    assert.equal(opts.commitment,'finalized');
+    assert.equal(opts.minContextSlot,slot);
+    const map=pubkeys.length===4?accountInfos:malformedMintInfos;
+    return {context:{slot},value:pubkeys.map(k=>map.get(k.toBase58())||null)};
+  }};
+  const malformedMintResult=await observeRaydiumTransferTokenAccounts({
+    connection:malformedMintConnection,transactionObservation:observation,providerId,
+    transferAccounts:[keys.userIn.toBase58(),keys.vaultIn.toBase58(),keys.vaultOut.toBase58(),keys.userOut.toBase58()]
+  });
+  assert.equal(malformedMintResult.reason,'unsupported_or_uninitialized_legacy_mint');
+
+  const checkedMismatch=auditRaydiumCpmmCpiEffects({
+    swapInstruction:swap,transactionSignature:signature,
+    tokenTransfers:[
+      {...transfer(keys.userIn.toBase58(),keys.vaultIn.toBase58(),'1000'),kind:'transferChecked',decimals:9},
+      {...transfer(keys.vaultOut.toBase58(),keys.userOut.toBase58(),'925'),kind:'transferChecked',decimals:0}
+    ]
+  });
+  assert.equal(checkedMismatch.reason,'transfer_checked_decimals_do_not_match_issued_mint_evidence');
 
   const staleConnection={...connection,async getMultipleAccountsInfoAndContext(pubkeys,opts) {
     const result=await connection.getMultipleAccountsInfoAndContext(pubkeys,opts);

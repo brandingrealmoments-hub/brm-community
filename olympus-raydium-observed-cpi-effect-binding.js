@@ -71,7 +71,7 @@ function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvide
     const destinationEvidence=evidenceByAddress.get(destination.address);
     if (!sourceEvidence || !destinationEvidence) return fail('direct_child_transfer_token_account_evidence_missing');
     transfers.push({decoded:true,kind:ix.kind,outerIndex:ix.outerIndex,stackHeight:ix.stackHeight,
-      source:source.address,destination:destination.address,amountBaseUnits:ix.amountBaseUnits,
+      source:source.address,destination:destination.address,amountBaseUnits:ix.amountBaseUnits,decimals:ix.decimals,
       sourceEvidence,destinationEvidence});
   }
   const result=auditRaydiumCpmmCpiEffects({
