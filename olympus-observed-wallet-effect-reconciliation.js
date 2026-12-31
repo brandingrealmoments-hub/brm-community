@@ -37,6 +37,16 @@ function reconcileObservedWalletEffects(observation,{raydiumCpiBinding}={}) {
   if (!isIssuedFinalizedObservation(observation)) return fail('finalized_rpc_observation_provenance_invalid');
   if (observation.ok!==true || observation.mode!=='trusted_rpc_transaction_observation_audit_only') return fail('finalized_rpc_observation_invalid');
   const semantic=observation.semanticAudit;
+  // Jupiter v6 route structure and event logs are not reviewed swap semantics.
+  // Make this launch blocker explicit before the generic unresolved-instruction gate.
+  if (Array.isArray(semantic?.instructionAudit) &&
+      semantic.instructionAudit.some(item=>item?.programId==='JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4')) {
+    return fail('jupiter_v6_semantics_not_reviewed',{
+      semanticDecoded:false,routeCpiEffectsVerified:false,
+      walletEffectsVerified:false,executionAuthorized:false,
+      reasonDetail:'Jupiter route argument structure and Anchor event observations do not prove nested AMM CPI semantics, account roles, realized token deltas, or fee effects.'
+    });
+  }
   if (semantic?.ok!==true || semantic?.unresolvedInstructionCount!==0 ||
       !Array.isArray(semantic.instructionAudit) ||
       semantic.instructionAudit.length!==semantic.observedInstructionCount) {
