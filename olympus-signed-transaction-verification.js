@@ -28,7 +28,7 @@ function verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64,
  if(!messageBytes.equals(Buffer.from(reviewed.message.serialize())))return fail('signed_message_differs_from_reviewed_message');
  if(signed.signatures.length!==1||reviewed.signatures.length!==1)return fail('unexpected_signature_count');
  const signature=signed.signatures[0];
- if(!Buffer.isBuffer(signature)||signature.length!==64||signature.every(b=>b===0))return fail('wallet_signature_missing');
+ if(!signature||signature.length!==64||Array.from(signature).every(b=>b===0))return fail('wallet_signature_missing');
  if(reviewed.signatures[0].some(b=>b!==0))return fail('reviewed_transaction_must_be_unsigned');
  const key=crypto.createPublicKey({key:Buffer.concat([ED25519_SPKI_PREFIX,wallet.toBuffer()]),format:'der',type:'spki'});
  if(!crypto.verify(null,messageBytes,key,Buffer.from(signature)))return fail('wallet_ed25519_signature_invalid');
