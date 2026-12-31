@@ -27,6 +27,7 @@ function resolveTransactionInstructionAccounts(transaction, meta) {
   const readonlyKeys = readonly.map(keyString);
   if (writableKeys.some(key => !key) || readonlyKeys.some(key => !key)) return fail('malformed_loaded_address');
   const keys = [...staticKeys, ...writableKeys, ...readonlyKeys];
+  if (new Set(keys).size!==keys.length) return fail('duplicate_resolved_message_account_key');
   if (keys.length !== staticKeys.length && !loaded) return fail('loaded_address_provenance_missing');
 
   const header = message.header;

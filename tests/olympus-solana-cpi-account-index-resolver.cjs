@@ -31,6 +31,7 @@ assert.deepEqual(good.innerInstructionGroups[0].instructions[0].accountDetails,[
 ]);
 assert.equal(good.semanticProgramDecoding, 'not_performed');
 assert.equal(resolveTransactionInstructionAccounts(tx, { loadedAddresses: { writable: 'bad', readonly: [] } }).reason, 'loaded_addresses_malformed');
+assert.equal(resolveTransactionInstructionAccounts(tx, { loadedAddresses: { writable: ['wallet'], readonly: [] } }).reason, 'duplicate_resolved_message_account_key');
 assert.equal(resolveTransactionInstructionAccounts(tx, { loadedAddresses: { writable: [''], readonly: [] } }).reason, 'malformed_loaded_address');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programIdIndex: 99, accounts: [], data: 'x' }] }] }).reason, 'inner_instruction_0_0_program_id_unresolved');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programId: 'p', accounts: [99], data: 'x' }] }] }).reason, 'inner_instruction_0_0_account_index_unresolved');
