@@ -30,7 +30,7 @@ function verifyFinalizedObservationQuorum(observations,{minimumProviders=2}={}){
  if(!Array.isArray(observations)||observations.length<minimumProviders||observations.length>5)return fail('insufficient_or_excessive_provider_observations');
  if(!observations.every(o=>isIssuedFinalizedObservation(o)&&o.ok===true&&o.mode==='trusted_rpc_transaction_observation_audit_only'&&o.provider?.commitment==='finalized'))return fail('issued_finalized_observations_required');
  const ids=observations.map(o=>o.provider?.id);
- if(ids.some(id=>typeof id!=='string'||!id.trim()||id!==id.trim()||/[\\u0000-\\u001f\\u007f]/.test(id)))return fail('canonical_rpc_provider_ids_required');
+ if(ids.some(id=>typeof id!=='string'||!id.trim()||id!==id.trim()||Array.from(id).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127)))return fail('canonical_rpc_provider_ids_required');
  if(new Set(ids).size!==ids.length)return fail('distinct_rpc_provider_ids_required');
  const first=JSON.stringify(stable(projection(observations[0])));
  for(let i=1;i<observations.length;i++){
