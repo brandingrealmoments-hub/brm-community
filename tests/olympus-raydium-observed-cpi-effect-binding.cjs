@@ -37,5 +37,29 @@ function base58(bytes){
   tokenAccountEvidence:{ok:true,mode:'raydium_trusted_same_slot_token_evidence_audit_only',
    slot:123,providerId:'fixture-rpc',evidence:[{}]}}).reason,
   'token_account_evidence_provenance_invalid');
+
+ const {validateResolvedTransferEvidence}=require('../olympus-raydium-observed-cpi-effect-binding');
+ const src='11111111111111111111111111111112';
+ const dst='11111111111111111111111111111113';
+ const mint='11111111111111111111111111111114';
+ const wrongMint='11111111111111111111111111111115';
+ const transferAudit={innerIndex:0,programId:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+  stackHeight:3,kind:'transferChecked',accountIndexes:[4,6,5,7],
+  decodedAccounts:[{role:'source',address:src},{role:'mint',address:mint},{role:'destination',address:dst}]};
+ const resolvedTransfer={programId:transferAudit.programId,stackHeight:3,accountIndexes:[4,6,5,7],
+  accounts:[src,mint,dst,'11111111111111111111111111111116']};
+ const sourceEvidence={tokenAccount:src,mint};
+ const destinationEvidence={tokenAccount:dst,mint};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:resolvedTransfer,
+  sourceEvidence,destinationEvidence}).ok,true);
+ const wrongMintTransfer={...resolvedTransfer,accounts:[src,wrongMint,dst,'11111111111111111111111111111116']};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongMintTransfer,
+  sourceEvidence,destinationEvidence}).reason,
+  'resolved_transfer_instruction_binding_invalid');
+ const wrongMintAudit={...transferAudit,decodedAccounts:[{role:'source',address:src},
+  {role:'mint',address:wrongMint},{role:'destination',address:dst}]};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:wrongMintAudit,resolvedInstruction:wrongMintTransfer,
+  sourceEvidence,destinationEvidence}).reason,
+  'transfer_checked_mint_account_does_not_match_issued_token_account_mints');
  console.log('Raydium observed-CPI binding rejects serialized observations and caller-forged token evidence.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
