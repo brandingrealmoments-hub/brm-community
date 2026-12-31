@@ -24,8 +24,8 @@ r=auditJupiterBuildIntentBinding({instruction:route({fee:6}),reviewIntent:intent
 assert.equal(r.reason,'route_platform_fee_exceeds_review_ceiling');
 r=auditJupiterBuildIntentBinding({instruction:route({disc:'d033ef977b2bed5c'}),reviewIntent:intent});
 assert.equal(r.reason,'route_exact_in_mode_mismatch');
-r=auditJupiterBuildIntentBinding({instruction:route({disc:'d033ef977b2bed5c'}),reviewIntent:{...intent,exactIn:false}});
-assert.equal(r.reason,'route_arguments_not_decoded');
+r=auditJupiterBuildIntentBinding({instruction:route({input:1000n,output:900n,disc:'d033ef977b2bed5c'}),reviewIntent:{...intent,exactIn:false,minimumOutputBaseUnits:'900'}});
+assert.equal(r.ok,true);assert.equal(r.instruction,'exactOutRoute');assert.equal(r.executionAuthorized,false);
 r=auditJupiterBuildIntentBinding({instruction:{programId:'11111111111111111111111111111111'},reviewIntent:intent});
 assert.equal(r.reason,'jupiter_v6_instruction_required');
 r=auditJupiterBuildIntentBinding({instruction:route(),reviewIntent:{...intent,maximumSlippageBps:999}});
