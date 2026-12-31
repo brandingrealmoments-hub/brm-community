@@ -48,8 +48,11 @@ function base58(bytes){
   decodedAccounts:[{role:'source',address:src},{role:'mint',address:mint},{role:'destination',address:dst}]};
  const resolvedTransfer={programId:transferAudit.programId,stackHeight:3,accountIndexes:[4,6,5,7],
   accounts:[src,mint,dst,'11111111111111111111111111111116']};
- const sourceEvidence={tokenAccount:src,mint};
- const destinationEvidence={tokenAccount:dst,mint};
+ const authority='11111111111111111111111111111117';
+ transferAudit.decodedAccounts.push({role:'authority',address:authority});
+ resolvedTransfer.accounts[3]=authority;
+ const sourceEvidence={tokenAccount:src,mint,authority};
+ const destinationEvidence={tokenAccount:dst,mint,authority:'11111111111111111111111111111118'};
  assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:resolvedTransfer,
   sourceEvidence,destinationEvidence}).ok,true);
  const wrongMintTransfer={...resolvedTransfer,accounts:[src,wrongMint,dst,'11111111111111111111111111111116']};
@@ -61,5 +64,9 @@ function base58(bytes){
  assert.equal(validateResolvedTransferEvidence({auditInstruction:wrongMintAudit,resolvedInstruction:wrongMintTransfer,
   sourceEvidence,destinationEvidence}).reason,
   'transfer_checked_mint_account_does_not_match_issued_token_account_mints');
+ const wrongAuthority={...resolvedTransfer,accounts:[src,mint,dst,'11111111111111111111111111111119']};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongAuthority,
+  sourceEvidence,destinationEvidence}).reason,
+  'transfer_authority_does_not_match_source_token_account_authority');
  console.log('Raydium observed-CPI binding rejects serialized observations and caller-forged token evidence.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
