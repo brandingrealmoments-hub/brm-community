@@ -24,12 +24,12 @@ mint[44]=9;
 mint[45]=1;
 mint.writeUInt32LE(0,46);
 
-function connection({slot=900, tokenOwner=SPL_TOKEN_PROGRAM_ID, mintOwner=SPL_TOKEN_PROGRAM_ID, tokenData=account}={}) {
+function connection({slot=900, tokenOwner=SPL_TOKEN_PROGRAM_ID, mintOwner=SPL_TOKEN_PROGRAM_ID, tokenData=account, mintData=mint}={}) {
   return { getMultipleAccountsInfoAndContext: async (keys, config) => ({
     context:{slot},
     value:[
       {owner:new PublicKey(tokenOwner),data:tokenData,lamports:0},
-      {owner:new PublicKey(mintOwner),data:mint}
+      {owner:new PublicKey(mintOwner),data:mintData}
     ]
   })};
 }
@@ -58,6 +58,31 @@ function connection({slot=900, tokenOwner=SPL_TOKEN_PROGRAM_ID, mintOwner=SPL_TO
   });
   assert.equal(wrongOwner.reason,'token_state_snapshot_rejected');
   assert.equal(wrongOwner.upstreamReason,'unsupported_token_program');
+
+
+  const token2022AccountExtension=await auditBoundReadOnlyAssociatedTokenAccount({
+    connection:connection({
+      tokenOwner:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+      mintOwner:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+      tokenData:Buffer.concat([account,Buffer.alloc(16)])
+    }),
+    tokenAccountAddress:ata,walletAddress:wallet.toBase58(),mintAddress:mintKey.toBase58()
+  });
+  assert.equal(token2022AccountExtension.reason,'token_state_snapshot_rejected');
+  assert.equal(token2022AccountExtension.upstreamReason,'unsupported_token_2022_account_extension_or_layout');
+  assert.equal(token2022AccountExtension.executionAuthorized,false);
+
+  const token2022MintExtension=await auditBoundReadOnlyAssociatedTokenAccount({
+    connection:connection({
+      tokenOwner:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+      mintOwner:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+      mintData:Buffer.concat([mint,Buffer.alloc(16)])
+    }),
+    tokenAccountAddress:ata,walletAddress:wallet.toBase58(),mintAddress:mintKey.toBase58()
+  });
+  assert.equal(token2022MintExtension.reason,'token_state_snapshot_rejected');
+  assert.equal(token2022MintExtension.upstreamReason,'unsupported_token_2022_mint_extension_or_layout');
+  assert.equal(token2022MintExtension.executionAuthorized,false);
 
   const missingWallet=await auditBoundReadOnlyAssociatedTokenAccount({
     connection:connection(),tokenAccountAddress:ata,mintAddress:mintKey.toBase58()
