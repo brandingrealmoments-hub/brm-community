@@ -83,7 +83,7 @@ function connection(response) { return {getTransaction:async(sig,config)=>{
   assert.equal(r.reason,'rpc_transaction_fetch_failed');
   r=await observeFinalizedTransaction(connection(fixture()),signature,{});
   assert.equal(r.reason,'rpc_provider_identity_required');
-  const cpi=fixture({meta:{...fixture().meta,innerInstructions:[{index:0,instructions:[{programId:'unknown-cpi',accounts:[0],data:''}]}]}});
+  const cpi=fixture({meta:{...fixture().meta,innerInstructions:[{index:0,instructions:[{programId:'unknown-cpi',accounts:[0],data:'',stackHeight:2}]}]}});
   r=await observeFinalizedTransaction(connection(cpi),signature,{providerId:'test-rpc'});
   assert.equal(r.ok,true);assert.equal(r.semanticAudit.ok,false);
   assert.equal(r.semanticAudit.unresolvedInstructionCount,2);
