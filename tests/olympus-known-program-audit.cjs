@@ -22,6 +22,14 @@ const checked=Buffer.alloc(10);checked[0]=12;checked.writeBigUInt64LE(99n,1);che
 r=decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(checked),accounts:[acct(key()),acct(key(),{isWritable:false}),acct(key()),acct(key(),{isSigner:true})]});
 assert.equal(r.ok,true);assert.equal(r.kind,'transferChecked');assert.equal(r.decimals,6);
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_2022_PROGRAM_ID,dataBase64:b64(transfer),accounts:[acct(key()),acct(key()),acct(key(),{isSigner:true})]}).reason,'token_2022_extension_semantics_not_supported');
+const createAccount=Buffer.alloc(52);createAccount.writeUInt32LE(0,0);
+r=decodeKnownProgramInstruction({programId:SYSTEM_PROGRAM_ID,dataBase64:b64(createAccount),accounts:[acct(key(),{isSigner:true}),acct(key(),{isSigner:true})]});
+assert.equal(r.reason,'system_account_lifecycle_effect_not_reconciled');assert.equal(r.rentEffectSupported,false);
+const closeAccount=Buffer.alloc(1);closeAccount[0]=9;
+r=decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(closeAccount),accounts:[acct(key()),acct(key()),acct(key(),{isSigner:true})]});
+assert.equal(r.reason,'token_account_close_lifecycle_not_reconciled');assert.equal(r.rentRefundSupported,false);
+r=decodeKnownProgramInstruction({programId:'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',dataBase64:b64(Buffer.from([1])),accounts:[acct(key()),acct(key()),acct(key()),acct(key())]});
+assert.equal(r.reason,'associated_token_account_lifecycle_not_reconciled');assert.equal(r.lifecycleEffectSupported,false);
 const jupiterRoute=Buffer.concat([Buffer.from('e517cb977ae3ad2a','hex'),Buffer.alloc(8)]);
 r=decodeKnownProgramInstruction({programId:'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4',dataBase64:b64(jupiterRoute),accounts:Array.from({length:9},()=>acct(key()))});
 assert.equal(r.ok,false);assert.equal(r.reason,'jupiter_v6_semantics_not_reviewed');
