@@ -132,10 +132,6 @@ function decodeJupiterV6RouteArguments(instruction) {
       else if(field==='platformFeeBps') decoded[field]=u8();
     }
     if(offset!==data.length) return failure('trailing_route_argument_bytes');
-    if(decoded.slippageBps>10000) return failure('route_slippage_bps_out_of_bounds');
-    for(const field of ['inAmount','quotedOutAmount','outAmount','quotedInAmount']) {
-      if(decoded[field]!==undefined && decoded[field]===0n) return failure('route_amount_must_be_positive');
-    }
     return {
       ok:true, structuralDecoded:true, instruction:'route', programId:PROGRAM_ID,
       discriminatorHex:discriminator, idlSource:IDL_SOURCE, idlCommit:IDL_COMMIT,

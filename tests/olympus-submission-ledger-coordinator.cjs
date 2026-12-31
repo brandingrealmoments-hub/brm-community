@@ -22,6 +22,8 @@ assert.equal(attempt.ok,true);assert.equal(attempt.args.p_transaction_signature,
 assert.equal(attempt.args.p_message_digest_sha256,verified.messageDigestSha256);
 assert.equal(attempt.args.p_signed_transaction_digest_sha256,crypto.createHash('sha256').update(Buffer.from(f.signed,'base64')).digest('hex'));
 assert.equal(attempt.broadcastAuthorized,false);
+const altered=Buffer.from(f.signed,'base64');altered[altered.length-1]^=1;
+assert.equal(buildSubmissionAttemptRpcArgs({verifiedTransaction:verified,signedTransactionBase64:altered.toString('base64'),orderId,attemptId,orderContextDigestSha256:context,lastValidBlockHeight:123}).reason,'signed_transaction_bytes_do_not_match_verified_transaction');
 assert.equal(buildSubmissionAttemptRpcArgs({verifiedTransaction:{...verified},signedTransactionBase64:f.signed,orderId,attemptId,orderContextDigestSha256:context,lastValidBlockHeight:123}).reason,'issued_cryptographic_verification_result_required');
 assert.equal(buildSubmissionAttemptRpcArgs({verifiedTransaction:verified,signedTransactionBase64:f.signed,orderId,attemptId,orderContextDigestSha256:context,lastValidBlockHeight:1.5}).reason,'last_valid_block_height_required');
 const observation=buildSubmissionObservationRpcArgs({attemptId:7,orderId,observationId:uuid(),transactionSignature:verified.signatureBase58,priorAttempt:{id:7,orderId,transactionSignature:verified.signatureBase58},status:'finalized',commitment:'finalized',rpcProviderId:'primary-rpc',slot:999,observedAt:'2026-12-30T12:00:00Z'});

@@ -21,6 +21,7 @@ function buildSubmissionAttemptRpcArgs({verifiedTransaction,signedTransactionBas
  if(!Number.isSafeInteger(lastValidBlockHeight)||lastValidBlockHeight<0)return fail('last_valid_block_height_required');
  const bytes=decodeCanonicalBase64(signedTransactionBase64);if(!bytes)return fail('canonical_signed_transaction_base64_required');
  const signedDigest=crypto.createHash('sha256').update(bytes).digest('hex');
+ if(verifiedTransaction.signedTransactionDigestSha256!==signedDigest)return fail('signed_transaction_bytes_do_not_match_verified_transaction');
  return Object.freeze({ok:true,rpc:'olympus_begin_submission_attempt',
   args:Object.freeze({p_order_id:orderId,p_attempt_id:attemptId,
    p_transaction_signature:verifiedTransaction.signatureBase58,

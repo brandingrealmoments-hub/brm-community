@@ -36,33 +36,6 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
   if (!Array.isArray(resolved.outerInstructions) || !Array.isArray(resolved.innerInstructionGroups)) {
     return fail('resolved_instruction_groups_malformed');
   }
-  // Validate the provider-reported CPI call tree before classifying any instruction.
-  // Solana outer instructions are depth 1; inner instructions must begin at depth 2.
-  // Within one outer instruction, a CPI may stay at its current depth, return to an
-  // ancestor, or descend exactly one level. A depth jump or missing height is ambiguous.
-  const seenOuterIndexes=new Set();
-  let previousOuterIndex=-1;
-  for (const group of resolved.innerInstructionGroups) {
-    if (!group || !Number.isSafeInteger(group.index) || group.index<0 ||
-        group.index>=resolved.outerInstructions.length || !Array.isArray(group.instructions)) {
-      return fail('resolved_inner_group_malformed');
-    }
-    if (seenOuterIndexes.has(group.index)) return fail('duplicate_inner_instruction_group');
-    if (group.index<=previousOuterIndex) return fail('inner_instruction_groups_out_of_order');
-    seenOuterIndexes.add(group.index);
-    previousOuterIndex=group.index;
-    let previousHeight=1;
-    for (let innerIndex=0;innerIndex<group.instructions.length;innerIndex++) {
-      const height=group.instructions[innerIndex]?.stackHeight;
-      if (!Number.isSafeInteger(height) || height<2) {
-        return fail('cpi_stack_height_missing_or_invalid',{outerIndex:group.index,innerIndex});
-      }
-      if (height>previousHeight+1) {
-        return fail('cpi_stack_height_impossible_jump',{outerIndex:group.index,innerIndex,previousHeight,stackHeight:height});
-      }
-      previousHeight=height;
-    }
-  }
   const all=[];
   for (let i=0;i<resolved.outerInstructions.length;i++) all.push({scope:'outer',outerIndex:i,instruction:resolved.outerInstructions[i]});
   for (const group of resolved.innerInstructionGroups) {

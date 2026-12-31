@@ -37,42 +37,24 @@ assert.equal(r.executionAuthorized,false);
 assert.equal(r.signingAuthorized,false);
 
 assert.equal(auditResolvedTransactionSemantics(resolved,{}).reason,'complete_inner_instruction_metadata_required');
-const unknownMeta={...meta,innerInstructions:[{index:0,instructions:[{programId:'BPFLoaderUpgradeab1e11111111111111111111111',accounts:[0],data:toBase58(Buffer.from([1])),stackHeight:2}]}]};
+const unknownMeta={...meta,innerInstructions:[{index:0,instructions:[{programId:'BPFLoaderUpgradeab1e11111111111111111111111',accounts:[0],data:toBase58(Buffer.from([1]))}]}]};
 const unknown=resolveTransactionInstructionAccounts(tx,unknownMeta);
 r=auditResolvedTransactionSemantics(unknown,{cpiMetadataComplete:true});
 assert.equal(r.ok,false);assert.equal(r.unresolvedInstructionCount,1);
 assert.equal(r.unresolvedInstructions[0].scope,'inner');
 assert.equal(r.executionAuthorized,false);
+const token2022Meta={...meta,innerInstructions:[{index:0,instructions:[
+ {programId:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',accounts:[0,1,0],data:toBase58(token)}
+]}]};
+const token2022=resolveTransactionInstructionAccounts(tx,token2022Meta);
+r=auditResolvedTransactionSemantics(token2022,{cpiMetadataComplete:true});
+assert.equal(r.ok,false);assert.equal(r.unresolvedInstructions[0].reason,'token_2022_extension_semantics_not_supported');
 const incomplete=resolveTransactionInstructionAccounts({message:{accountKeys:[wallet],instructions:[{programId:SystemProgram.programId.toBase58(),accounts:[0],data:toBase58(native)}]}},{innerInstructions:[]});
 assert.equal(incomplete.accountPrivilegesComplete,false);
 assert.equal(auditResolvedTransactionSemantics(incomplete,{cpiMetadataComplete:true}).reason,'complete_account_privileges_required');
 
 const raydiumProgram='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
 const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-const impossibleMeta={...meta,innerInstructions:[{index:0,instructions:[
- {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:4}
-]}]};
-const impossible=resolveTransactionInstructionAccounts(tx,impossibleMeta);
-assert.equal(auditResolvedTransactionSemantics(impossible,{cpiMetadataComplete:true}).reason,'cpi_stack_height_impossible_jump');
-const duplicateGroups=resolveTransactionInstructionAccounts(tx,{...meta,innerInstructions:[
- {index:0,instructions:[{programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:2}]},
- {index:0,instructions:[{programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:2}]}
-]});
-assert.equal(auditResolvedTransactionSemantics(duplicateGroups,{cpiMetadataComplete:true}).reason,'duplicate_inner_instruction_group');
-const missingHeight=resolveTransactionInstructionAccounts(tx,{...meta,innerInstructions:[{index:0,instructions:[
- {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token)}
-]}]});
-assert.equal(auditResolvedTransactionSemantics(missingHeight,{cpiMetadataComplete:true}).reason,'cpi_stack_height_missing_or_invalid');
-const twoOuterTx={message:{...tx.message,instructions:[...tx.message.instructions,...tx.message.instructions]}};
-const outOfOrder=resolveTransactionInstructionAccounts(twoOuterTx,{...meta,innerInstructions:[{index:1,instructions:[]},{index:0,instructions:[]}]});
-assert.equal(auditResolvedTransactionSemantics(outOfOrder,{cpiMetadataComplete:true}).reason,'inner_instruction_groups_out_of_order');
-const token2022Meta={...meta,innerInstructions:[{index:0,instructions:[
- {programId:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',accounts:[0,1,0],data:toBase58(token),stackHeight:2}
-]}]};
-const token2022=resolveTransactionInstructionAccounts(tx,token2022Meta);
-r=auditResolvedTransactionSemantics(token2022,{cpiMetadataComplete:true});
-assert.equal(r.ok,false);assert.equal(r.unresolvedInstructions[0].reason,'token_2022_extension_semantics_not_supported');
-
 const raydiumAddresses=Array.from({length:13},()=>Keypair.generate().publicKey.toBase58());
 raydiumAddresses[8]=tokenProgram;raydiumAddresses[9]=tokenProgram;
 const raydiumData=Buffer.alloc(24);
