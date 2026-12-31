@@ -5,6 +5,7 @@
  * This module never signs, submits, or authorizes a transaction.
  */
 'use strict';
+const {PublicKey}=require('@solana/web3.js');
 const { resolveTransactionInstructionAccounts } = require('./olympus-solana-cpi-account-index-resolver');
 const { auditResolvedTransactionSemantics } = require('./olympus-solana-cpi-semantic-audit');
 const { decodeJupiterV6Events } = require('./olympus-jupiter-v6-events');
@@ -30,18 +31,22 @@ function validSignature(value) {
 function validBalanceArray(value) {
   return Array.isArray(value) && value.every(n=>Number.isSafeInteger(n) && n>=0);
 }
+function validPublicKey(value) {
+  if (typeof value!=='string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) return false;
+  try { return new PublicKey(value).toBase58()===value; } catch { return false; }
+}
 function validTokenBalanceSnapshot(rows,accountKeyCount) {
   if (!Array.isArray(rows)) return false;
   const seen=new Set();
   for (const row of rows) {
     if (!row || !Number.isSafeInteger(row.accountIndex) || row.accountIndex<0 ||
         row.accountIndex>=accountKeyCount || seen.has(row.accountIndex) ||
-        typeof row.mint!=='string' || !row.mint || typeof row.owner!=='string' || !row.owner ||
+        !validPublicKey(row.mint) || !validPublicKey(row.owner) ||
+        !validPublicKey(row.programId) ||
         !row.uiTokenAmount || typeof row.uiTokenAmount.amount!=='string' ||
         !/^(?:0|[1-9][0-9]*)$/.test(row.uiTokenAmount.amount) ||
         !Number.isSafeInteger(row.uiTokenAmount.decimals) || row.uiTokenAmount.decimals<0 ||
         row.uiTokenAmount.decimals>255) return false;
-    if (row.programId!==undefined && (typeof row.programId!=='string' || !row.programId)) return false;
     seen.add(row.accountIndex);
   }
   return true;

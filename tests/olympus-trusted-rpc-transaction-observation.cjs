@@ -73,6 +73,19 @@ function connection(response) { return {getTransaction:async(sig,config)=>{
   assert.equal(r.reason,'rpc_lamport_account_coverage_mismatch');
   r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:null}})),signature,{providerId:'test-rpc'});
   assert.equal(r.reason,'rpc_token_balance_snapshot_missing');
+  const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+  const validTokenRow={accountIndex:0,mint:'11111111111111111111111111111112',
+    owner:'11111111111111111111111111111113',programId:tokenProgram,
+    uiTokenAmount:{amount:'1000',decimals:6}};
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,
+    preTokenBalances:[validTokenRow],postTokenBalances:[{...validTokenRow,uiTokenAmount:{amount:'900',decimals:6}}]}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.ok,true);
+  const invalidTokenProgram={...validTokenRow,programId:'not-a-program'};
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:[invalidTokenProgram]}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
+  const invalidMint={...validTokenRow,mint:'not-a-mint'};
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:[invalidMint]}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
   const malformedTokenRow={accountIndex:0,mint:'mint',owner:'owner',uiTokenAmount:{amount:'01',decimals:6}};
   r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:[malformedTokenRow]}})),signature,{providerId:'test-rpc'});
   assert.equal(r.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
