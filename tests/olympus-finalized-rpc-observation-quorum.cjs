@@ -18,6 +18,8 @@ async function observe(providerId,value=fixture()){return observeFinalizedTransa
  assert.equal(verifyFinalizedObservationQuorum([a,changed]).reason,'independent_rpc_observations_disagree');
  const changedSlot=await observe('rpc-d',fixture({slot:78}));
  assert.equal(verifyFinalizedObservationQuorum([a,changedSlot]).reason,'independent_rpc_observations_disagree');
+ const changedBlockTime=await observe('rpc-e',{...fixture(),blockTime:1798500001});
+ assert.equal(verifyFinalizedObservationQuorum([a,changedBlockTime]).reason,'independent_rpc_observations_disagree');
  assert.equal(verifyFinalizedObservationQuorum([a]).reason,'insufficient_or_excessive_provider_observations');
  assert.equal(verifyFinalizedObservationQuorum([a,b],{minimumProviders:1}).reason,'minimum_provider_count_out_of_range');
  console.log('Finalized RPC quorum regression tests passed; provider agreement is corroboration only.');

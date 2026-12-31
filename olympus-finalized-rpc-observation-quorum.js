@@ -14,7 +14,7 @@ function stable(value){
 }
 function projection(o){
  return {
-  signature:o.signature,slot:o.slot,transactionVersion:o.transactionVersion,
+  signature:o.signature,slot:o.slot,blockTime:o.blockTime,transactionVersion:o.transactionVersion,
   accountKeyCount:o.accountKeyCount,feeLamports:o.feeLamports,
   innerInstructionGroupCount:o.innerInstructionGroupCount,
   observedInnerInstructionCount:o.observedInnerInstructionCount,
