@@ -8,6 +8,7 @@
 'use strict';
 const { isIssuedFinalizedObservation } = require('./olympus-trusted-rpc-transaction-observation');
 const { reconcileWalletEffects } = require('./olympus-wallet-effect-reconciliation');
+const { isIssuedRaydiumObservedCpiBinding } = require('./olympus-raydium-observed-cpi-effect-binding');
 
 function fail(reason, details={}) {
   return {ok:false,mode:'provenance_bound_wallet_effect_reconciliation_audit_only',
@@ -32,7 +33,7 @@ function findTokenIdentity(observation, accountIndex) {
       canonicalAmount(b.uiTokenAmount?.amount)===null) return null;
   return {mint:a.mint,owner:a.owner,programId:a.programId};
 }
-function reconcileObservedWalletEffects(observation) {
+function reconcileObservedWalletEffects(observation,{raydiumCpiBinding}={}) {
   if (!isIssuedFinalizedObservation(observation)) return fail('finalized_rpc_observation_provenance_invalid');
   if (observation.ok!==true || observation.mode!=='trusted_rpc_transaction_observation_audit_only') return fail('finalized_rpc_observation_invalid');
   const semantic=observation.semanticAudit;
@@ -48,6 +49,36 @@ function reconcileObservedWalletEffects(observation) {
   if (!Number.isSafeInteger(observation.feeLamports) || observation.feeLamports<0 ||
       !Number.isSafeInteger(observation.accountKeyCount) || observation.accountKeyCount<1) {
     return fail('finalized_fee_or_account_coverage_invalid');
+  }
+  const raydiumSwaps=semantic.instructionAudit.filter(item=>item.kind==='swapBaseInput'||item.kind==='swapBaseOutput');
+  if (raydiumSwaps.length>1) return fail('multiple_raydium_swaps_not_supported');
+  if (raydiumSwaps.length===1) {
+    if (!isIssuedRaydiumObservedCpiBinding(raydiumCpiBinding) ||
+        raydiumCpiBinding.transactionSignature!==observation.signature ||
+        raydiumCpiBinding.transactionSlot!==observation.slot ||
+        raydiumCpiBinding.providerId!==observation.provider?.id ||
+        !Array.isArray(raydiumCpiBinding.transferEffects) || raydiumCpiBinding.transferEffects.length!==2) {
+      return fail('issued_matching_raydium_cpi_binding_required');
+    }
+    const swap=raydiumSwaps[0];
+    if (raydiumCpiBinding.outerIndex!==swap.outerIndex || raydiumCpiBinding.swapStackHeight!==swap.stackHeight ||
+        raydiumCpiBinding.swapKind!==swap.kind) return fail('raydium_cpi_binding_does_not_match_observed_swap');
+    const direct=semantic.instructionAudit.filter(item=>item.scope==='inner'&&item.outerIndex===swap.outerIndex&&
+      item.stackHeight===swap.stackHeight+1&&(item.kind==='transfer'||item.kind==='transferChecked'));
+    if (direct.length!==2) return fail('raydium_direct_child_transfer_set_changed');
+    for (const effect of raydiumCpiBinding.transferEffects) {
+      const match=direct.find(item=>item.kind===effect.kind&&item.outerIndex===effect.outerIndex&&
+        item.stackHeight===effect.stackHeight&&item.accountIndexes?.[0]===effect.sourceAccountIndex&&
+        item.accountIndexes?.[item.kind==='transferChecked'?2:1]===effect.destinationAccountIndex&&
+        item.amountBaseUnits===effect.amountBaseUnits);
+      if (!match || !Number.isSafeInteger(effect.sourceAccountIndex) || !Number.isSafeInteger(effect.destinationAccountIndex) ||
+          effect.sourceAccountIndex<0 || effect.destinationAccountIndex<0 ||
+          effect.sourceAccountIndex>=observation.accountKeyCount || effect.destinationAccountIndex>=observation.accountKeyCount) {
+        return fail('raydium_bound_transfer_account_or_amount_mismatch');
+      }
+    }
+  } else if (raydiumCpiBinding!==undefined) {
+    return fail('unexpected_raydium_cpi_binding_without_observed_swap');
   }
   const expectedEffects=[];
   for (const item of semantic.instructionAudit) {
@@ -94,9 +125,7 @@ function reconcileObservedWalletEffects(observation) {
       expectedEffects.push({assetType:'token',accountIndex:destinationIndex,mint:destinationIdentity.mint,owner:destinationIdentity.owner,delta:amount.toString()});
       continue;
     }
-    if (item.kind==='swapBaseInput' || item.kind==='swapBaseOutput') {
-      return fail('raydium_swap_requires_bound_cpi_effect_correlation_before_total_reconciliation');
-    }
+    if (item.kind==='swapBaseInput' || item.kind==='swapBaseOutput') continue;
     return fail('instruction_effect_decoder_not_supported',{kind:item.kind||null,programId:item.programId});
   }
   if (observation.feeLamports>0) {
@@ -126,13 +155,14 @@ function reconcileObservedWalletEffects(observation) {
     reconciledLamportAccounts:result.reconciledLamportAccounts,
     reconciledTokenAccounts:result.reconciledTokenAccounts,
     derivedExpectedEffectCount:expectedEffects.length,
-    expectedEffectsDerivedFrom:'issued finalized RPC observation and narrow decoded System/SPL transfer instruction subset',
+    expectedEffectsDerivedFrom:'issued finalized RPC observation and decoded System/SPL transfers; Raydium requires an issued matching CPI correlation record',
+    raydiumCpiEffectsBound:raydiumSwaps.length===1,
     callerSuppliedExpectedEffectsAccepted:false,
     callerSuppliedCompletenessFlagsAccepted:false,
     executionAuthorized:false,signingAuthorized:false,submissionAuthorized:false,
     limitations:{
       rpcProviderCompletenessCryptographicallyProven:false,
-      raydiumSwapTotalEffectsSupported:false,
+      raydiumSwapTotalEffectsSupported:raydiumSwaps.length===1,
       jupiterSemanticsSupported:false,
       token2022Supported:false,
       tokenAccountCreationOrCloseSupported:false,
