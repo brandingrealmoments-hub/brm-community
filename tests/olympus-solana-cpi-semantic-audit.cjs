@@ -63,6 +63,9 @@ const missingHeight=resolveTransactionInstructionAccounts(tx,{...meta,innerInstr
  {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token)}
 ]}]});
 assert.equal(auditResolvedTransactionSemantics(missingHeight,{cpiMetadataComplete:true}).reason,'cpi_stack_height_missing_or_invalid');
+const twoOuterTx={message:{...tx.message,instructions:[...tx.message.instructions,...tx.message.instructions]}};
+const outOfOrder=resolveTransactionInstructionAccounts(twoOuterTx,{...meta,innerInstructions:[{index:1,instructions:[]},{index:0,instructions:[]}]});
+assert.equal(auditResolvedTransactionSemantics(outOfOrder,{cpiMetadataComplete:true}).reason,'inner_instruction_groups_out_of_order');
 const token2022Meta={...meta,innerInstructions:[{index:0,instructions:[
  {programId:'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',accounts:[0,1,0],data:toBase58(token),stackHeight:2}
 ]}]};
