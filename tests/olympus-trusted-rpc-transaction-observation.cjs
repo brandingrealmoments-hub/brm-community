@@ -73,6 +73,11 @@ function connection(response) { return {getTransaction:async(sig,config)=>{
   assert.equal(r.reason,'rpc_lamport_account_coverage_mismatch');
   r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:null}})),signature,{providerId:'test-rpc'});
   assert.equal(r.reason,'rpc_token_balance_snapshot_missing');
+  const malformedTokenRow={accountIndex:0,mint:'mint',owner:'owner',uiTokenAmount:{amount:'01',decimals:6}};
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:[malformedTokenRow]}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
+  r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,preTokenBalances:[{...malformedTokenRow,uiTokenAmount:{amount:'1',decimals:6}},{...malformedTokenRow,uiTokenAmount:{amount:'2',decimals:6}}]}})),signature,{providerId:'test-rpc'});
+  assert.equal(r.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
   r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,loadedAddresses:{writable:'bad',readonly:[]}}})),signature,{providerId:'test-rpc'});
   assert.equal(r.reason,'rpc_loaded_addresses_missing');
   r=await observeFinalizedTransaction(connection(fixture({meta:{...fixture().meta,err:{InstructionError:[0,'Custom']}}})),signature,{providerId:'test-rpc'});
