@@ -55,7 +55,7 @@ create or replace function public.olympus_begin_submission_attempt(
 ) returns jsonb
 language plpgsql security definer set search_path = ''
 as $$
-declare v_user uuid; v_order public.olympus_orders%rowtype; v_attempt public.olympus_submission_attempts%rowtype;
+declare v_user uuid; v_order public.olympus_orders%rowtype; v_attempt public.olympus_submission_attempts%rowtype; v_inserted integer;
 begin
  v_user:=auth.uid();
  if v_user is null then raise exception 'authenticated user required' using errcode='28000'; end if;
@@ -77,6 +77,7 @@ begin
  values(p_order_id,v_user,p_attempt_id,p_transaction_signature,p_message_digest_sha256,
   p_signed_transaction_digest_sha256,p_recent_blockhash,p_last_valid_block_height,p_context_digest_sha256)
  on conflict(user_id,attempt_id) do nothing;
+ get diagnostics v_inserted = row_count;
  select * into v_attempt from public.olympus_submission_attempts
   where user_id=v_user and attempt_id=p_attempt_id for update;
  if v_attempt.order_id<>p_order_id or v_attempt.transaction_signature<>p_transaction_signature
@@ -87,7 +88,7 @@ begin
     or v_attempt.context_digest_sha256<>p_context_digest_sha256 then
    raise exception 'attempt id reused with different immutable payload' using errcode='23505';
  end if;
- return jsonb_build_object('ok',true,'duplicate',(v_attempt.transaction_signature<>p_transaction_signature),
+ return jsonb_build_object('ok',true,'duplicate',(v_inserted=0),
   'attempt_id',v_attempt.id,'order_id',p_order_id,'status','prepared',
   'broadcast_authorized',false,'rpc_submission_verified',false);
 end;
@@ -101,13 +102,13 @@ create or replace function public.olympus_record_submission_observation(
 language plpgsql security definer set search_path = ''
 as $$
 declare v_user uuid; v_attempt public.olympus_submission_attempts%rowtype;
- v_existing public.olympus_submission_observations%rowtype; v_inserted bigint;
+ v_existing public.olympus_submission_observations%rowtype; v_inserted integer;
 begin
  v_user:=auth.uid();
  if v_user is null then raise exception 'authenticated user required' using errcode='28000'; end if;
  if p_order_id is null or p_attempt_id is null or p_observation_id is null
-    or p_observed_status not in ('processed','confirmed','finalized','not_found','rpc_error','chain_error')
-    or p_commitment not in ('processed','confirmed','finalized')
+    or p_observed_status is null or p_observed_status not in ('processed','confirmed','finalized','not_found','rpc_error','chain_error')
+    or p_commitment is null or p_commitment not in ('processed','confirmed','finalized')
     or p_rpc_provider_id is null or length(p_rpc_provider_id) not between 1 and 128
     or (p_observed_slot is not null and p_observed_slot<0)
     or (p_error_digest_sha256 is not null and p_error_digest_sha256 !~ '^[a-f0-9]{64}$')
@@ -128,14 +129,18 @@ begin
  values(p_attempt_id,p_order_id,v_user,p_observation_id,p_observed_status,p_commitment,
   p_rpc_provider_id,p_observed_slot,p_error_digest_sha256,p_observation_digest_sha256,p_observed_at)
  on conflict(user_id,observation_id) do nothing;
+ get diagnostics v_inserted = row_count;
  select * into v_existing from public.olympus_submission_observations
   where user_id=v_user and observation_id=p_observation_id;
  if v_existing.attempt_id<>p_attempt_id or v_existing.observed_status<>p_observed_status
+    or v_existing.commitment<>p_commitment or v_existing.rpc_provider_id<>p_rpc_provider_id
+    or v_existing.observed_slot is distinct from p_observed_slot
+    or v_existing.error_digest_sha256 is distinct from p_error_digest_sha256
     or v_existing.observation_digest_sha256<>p_observation_digest_sha256
-    or v_existing.rpc_provider_id<>p_rpc_provider_id then
+    or v_existing.observed_at<>p_observed_at then
    raise exception 'observation id reused with different payload' using errcode='23505';
  end if;
- return jsonb_build_object('ok',true,'duplicate',false,'attempt_id',p_attempt_id,
+ return jsonb_build_object('ok',true,'duplicate',(v_inserted=0),'attempt_id',p_attempt_id,
   'observed_status',p_observed_status,'observation_persisted',true,
   'provider_authenticity_verified',false,'settlement_verified',false);
 end;
