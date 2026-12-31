@@ -152,6 +152,8 @@ jobs:
           node tests/olympus-wallet-adapter-compat.cjs
           node --check olympus-finalized-transaction-observation.js
           node tests/olympus-finalized-transaction-observation.cjs
+          node --check olympus-finalized-rpc-observation-quorum.js
+          node tests/olympus-finalized-rpc-observation-quorum.cjs
   reconstructed-migration-replay:
     runs-on: ubuntu-latest
     services:
