@@ -29,8 +29,8 @@ function fixture(meta={}) {
  const missing=await observeFinalizedTransaction({getTransaction:async()=>fixture({postTokenBalances:[]})},signature,{providerId:'fixture-rpc'});
  assert.equal(deriveFinalizedBalanceDeltas(missing).reason,'token_account_set_changed_or_snapshot_incomplete');
  const malformed=await observeFinalizedTransaction({getTransaction:async()=>fixture({preTokenBalances:[{accountIndex:1,mint:key(2),owner:key(1),programId:key(3),uiTokenAmount:{amount:'01',decimals:6}}]})},signature,{providerId:'fixture-rpc'});
- assert.equal(deriveFinalizedBalanceDeltas(malformed).reason,'token_snapshot_malformed_or_duplicate');
+ assert.equal(malformed.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
  const dup=await observeFinalizedTransaction({getTransaction:async()=>fixture({preTokenBalances:[...fixture().meta.preTokenBalances,...fixture().meta.preTokenBalances]})},signature,{providerId:'fixture-rpc'});
- assert.equal(deriveFinalizedBalanceDeltas(dup).reason,'token_snapshot_malformed_or_duplicate');
+ assert.equal(dup.reason,'rpc_token_balance_snapshot_malformed_or_ambiguous');
  console.log('Finalized balance-delta observation adversarial tests passed; no transaction execution authorized.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
