@@ -15,7 +15,7 @@ async function observe(providerId,value=fixture()){return observeFinalizedTransa
  assert.equal(verifyFinalizedObservationQuorum([a,a]).reason,'distinct_rpc_provider_ids_required');
  const padded=await observe('rpc-a ');
  assert.equal(verifyFinalizedObservationQuorum([a,padded]).reason,'canonical_rpc_provider_ids_required');
- const controlCharacter=await observe('rpc-\\n');
+ const controlCharacter=await observe('rpc-\n');
  assert.equal(verifyFinalizedObservationQuorum([a,controlCharacter]).reason,'canonical_rpc_provider_ids_required');
  assert.equal(verifyFinalizedObservationQuorum([{...a},b]).reason,'issued_finalized_observations_required');
  const changed=await observe('rpc-c',fixture({payerPost:898}));
