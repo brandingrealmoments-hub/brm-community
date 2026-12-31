@@ -33,10 +33,11 @@ function buildSubmissionAttemptRpcArgs({verifiedTransaction,signedTransactionBas
   broadcastAuthorized:false,settlementAuthorized:false,
   warning:'Prepared arguments for the authenticated durable-ledger RPC only. Persisting an attempt is not permission to broadcast.'});
 }
-function buildSubmissionObservationRpcArgs({attemptId,orderId,observationId,transactionSignature,
+function buildSubmissionObservationRpcArgs({attemptId,orderId,observationId,transactionSignature,priorAttempt,
  status,commitment,rpcProviderId,slot=null,error=null,observedAt}={}){
  if(!isUuid(orderId)||!isUuid(observationId)||!Number.isSafeInteger(attemptId)||attemptId<=0)return fail('valid_persisted_attempt_and_observation_ids_required');
  if(typeof transactionSignature!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{86,90}$/.test(transactionSignature))return fail('base58_transaction_signature_required');
+ if(!priorAttempt||priorAttempt.transactionSignature!==transactionSignature||priorAttempt.id!==attemptId||priorAttempt.orderId!==orderId)return fail('observation_must_match_persisted_attempt_signature_and_order');
  if(!STATUSES.has(status)||!COMMITMENTS.has(commitment))return fail('supported_rpc_status_and_commitment_required');
  if(typeof rpcProviderId!=='string'||rpcProviderId.trim().length<1||rpcProviderId.length>128)return fail('rpc_provider_identity_required');
  if(slot!==null&&(!Number.isSafeInteger(slot)||slot<0))return fail('valid_observed_slot_required');
