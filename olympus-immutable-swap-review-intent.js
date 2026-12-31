@@ -79,9 +79,9 @@ function createSwapReviewIntent(input, { now = Date.now() } = {}) {
   if (!['mainnet-beta', 'devnet'].includes(payload.cluster)) return fail('unsupported_cluster');
   if (!validAddressText(payload.walletAddress) || !validAddressText(payload.inputMint) ||
       !validAddressText(payload.outputMint) || payload.inputMint === payload.outputMint) return fail('wallet_or_mint_address_malformed');
-  if (typeof payload.inputAmountBaseUnits !== 'string' || !/^\\d{1,20}$/.test(payload.inputAmountBaseUnits) ||
+  if (typeof payload.inputAmountBaseUnits !== 'string' || !/^\d{1,20}$/.test(payload.inputAmountBaseUnits) ||
       BigInt(payload.inputAmountBaseUnits) <= 0n ||
-      typeof payload.minimumOutputBaseUnits !== 'string' || !/^\\d{1,20}$/.test(payload.minimumOutputBaseUnits) ||
+      typeof payload.minimumOutputBaseUnits !== 'string' || !/^\d{1,20}$/.test(payload.minimumOutputBaseUnits) ||
       BigInt(payload.minimumOutputBaseUnits) <= 0n) return fail('base_unit_amount_invalid');
   if (!Number.isInteger(payload.maximumSlippageBps) || payload.maximumSlippageBps < 1 || payload.maximumSlippageBps > 300 ||
       !Number.isInteger(payload.maximumPlatformFeeBps) || payload.maximumPlatformFeeBps < 0 || payload.maximumPlatformFeeBps > 100 ||
