@@ -50,7 +50,8 @@ function validateResolvedTransferEvidence({auditInstruction,resolvedInstruction,
   return {ok:true,sourceAccountIndex:resolvedInstruction.accountIndexes[sourcePosition],
     destinationAccountIndex:resolvedInstruction.accountIndexes[destinationPosition]};
 }
-\nconst issuedRaydiumBindings=new WeakSet();
+
+const issuedRaydiumBindings=new WeakSet();
 function isIssuedRaydiumObservedCpiBinding(value) {
   return !!value && typeof value==='object' && issuedRaydiumBindings.has(value) && Object.isFrozen(value);
 }
