@@ -39,6 +39,11 @@ function decodeKnownProgramInstruction(instruction) {
       warning:'Transfer decoded exactly but remains disallowed by the current Olympus audit policy.'};
   }
   if (programId===TOKEN_2022_PROGRAM_ID) return fail('token_2022_extension_semantics_not_supported');
+  if (programId==='JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4') {
+    return fail('jupiter_v6_semantics_not_reviewed',{recognizedProgram:'jupiter_v6',semanticDecoded:false,
+      walletEffectsVerified:false,registryEligible:false,executionAuthorized:false,
+      reasonDetail:'Route recognition and Anchor event parsing are not reviewed semantic decoding; nested AMM effects, token roles, realized amounts, fees, and deployed program attestation remain unresolved.'});
+  }
   if (programId===TOKEN_PROGRAM_ID) {
     const decoded=auditSplTokenTransferAccounts(instruction);
     if (!decoded.ok) return decoded;
