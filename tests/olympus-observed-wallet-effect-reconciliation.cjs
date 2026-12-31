@@ -50,6 +50,14 @@ async function observe(value){return observeFinalizedTransaction({getTransaction
  assert.equal(reconcileObservedWalletEffects(closeAccount).reason,'observed_instruction_semantics_incomplete');
  const ata=await observe(fixture({programId:'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',instructionData:Buffer.from([1]),accountIndexes:[0,1],accountKeys:[payer,destination,'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL']}));
  assert.equal(reconcileObservedWalletEffects(ata).reason,'observed_instruction_semantics_incomplete');
+ const jupiterProgram='JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
+ const jupiter=await observe(fixture({
+  programId:jupiterProgram,instructionData:Buffer.from('e517cb977ae3ad2a','hex'),
+  accountIndexes:[0,1],accountKeys:[payer,destination,jupiterProgram]
+ }));
+ assert.equal(jupiter.ok,true);
+ assert.equal(reconcileObservedWalletEffects(jupiter).reason,'jupiter_v6_semantics_not_reviewed');
+ assert.equal(reconcileObservedWalletEffects(jupiter).executionAuthorized,false);
  const badFee=await observe(fixture({fee:-1}));
  assert.equal(badFee.reason,'rpc_transaction_fee_missing_or_malformed');
  console.log('Provenance-bound wallet effect reconciliation tests passed; System transfer plus network fee matched finalized deltas; no signing or broadcast performed.');
