@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
+const {PublicKey,TransactionMessage,VersionedTransaction,SystemProgram}=require('@solana/web3.js');
+const {verifySignedTransactionAgainstReviewedMessage,isIssuedVerifiedSignedTransaction}=require('../olympus-signed-transaction-verification');
+const {planSubmissionRecovery}=require('../olympus-submission-recovery-policy');
+const SPKI=Buffer.from('302a300506032b6570032100','hex');
+const PKCS8=Buffer.from('302e020100300506032b657004220420','hex');
+function fixture(amount=1234){
+ const pair=crypto.generateKeyPairSync('ed25519');
+ const pub=pair.publicKey.export({format:'der',type:'spki'}).subarray(-32);
+ const wallet=new PublicKey(pub);
+ const recipient=KeypairPublicKey(crypto.randomBytes(32));
+ const message=new TransactionMessage({payerKey:wallet,recentBlockhash:PublicKey.default.toBase58(),instructions:[SystemProgram.transfer({fromPubkey:wallet,toPubkey:recipient,lamports:amount})]}).compileToV0Message();
+ const unsigned=new VersionedTransaction(message);
+ const signed=new VersionedTransaction(message);
+ const privateDer=pair.privateKey.export({format:'der',type:'pkcs8'});
+ signed.signatures[0]=crypto.sign(null,Buffer.from(message.serialize()),crypto.createPrivateKey({key:privateDer,format:'der',type:'pkcs8'}));
+ return {wallet:wallet.toBase58(),unsigned:Buffer.from(unsigned.serialize()).toString('base64'),signed:Buffer.from(signed.serialize()).toString('base64'),signature:Buffer.from(signed.signatures[0]).toString('base64'),signedTx:signed};
+}
+function KeypairPublicKey(bytes){return new PublicKey(bytes);}
+const f=fixture();
+let verified=verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:f.signed,reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet});
+assert.equal(verified.ok,true);assert.equal(verified.walletSignatureCryptographicallyValid,true);
+assert.equal(verified.customerApprovalVerified,false);assert.equal(verified.submissionAuthorized,false);
+assert.equal(isIssuedVerifiedSignedTransaction(verified),true);
+let plan=planSubmissionRecovery({verifiedTransaction:verified});
+assert.equal(plan.reason,'independent_customer_approval_integration_required');
+plan=planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true});
+assert.equal(plan.decision,'ready_for_single_explicit_broadcast_integration');assert.equal(plan.broadcastAuthorized,false);
+const wrong=fixture(4321);
+assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:wrong.signed,reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'signed_message_differs_from_reviewed_message');
+const tampered=Buffer.from(f.signed,'base64');tampered[tampered.length-1]^=1;
+assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:tampered.toString('base64'),reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'wallet_ed25519_signature_invalid');
+const prior={signature:verified.signatureBase64};
+const poll=(status,extra={})=>planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true,priorAttempt:prior,statusObservation:{signature:prior.signature,status,err:null,...extra},currentBlockHeight:90,lastValidBlockHeight:100});
+assert.equal(poll('processed').decision,'wait_for_confirmation');
+assert.equal(poll('confirmed').decision,'wait_for_finalization');
+assert.equal(poll('finalized',{slot:777}).decision,'finalized_success_observed');
+assert.equal(poll('not_found').decision,'retry_status_poll_only');
+plan=planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true,priorAttempt:prior,statusObservation:{signature:prior.signature,status:'not_found'},currentBlockHeight:101,lastValidBlockHeight:100});
+assert.equal(plan.decision,'manual_reconciliation_after_blockhash_expiry');assert.equal(plan.broadcastAuthorized,false);
+assert.equal(planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true,priorAttempt:prior}).reason,'signature_status_reconciliation_required');
+assert.equal(planSubmissionRecovery({verifiedTransaction:{...verified},customerApprovalVerified:true}).reason,'cryptographically_verified_signed_transaction_required');
+console.log('Olympus signed transaction verification and recovery policy tests passed');
