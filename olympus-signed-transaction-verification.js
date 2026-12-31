@@ -35,7 +35,7 @@ function verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64,
  const key=crypto.createPublicKey({key:Buffer.concat([ED25519_SPKI_PREFIX,wallet.toBuffer()]),format:'der',type:'spki'});
  if(!crypto.verify(null,messageBytes,key,Buffer.from(signature)))return fail('wallet_ed25519_signature_invalid');
  const result=Object.freeze({ok:true,mode:'signed_transaction_cryptographic_verification_only',
-  walletAddress:wallet.toBase58(),signatureBase58:encodeBase58(signature),
+  walletAddress:wallet.toBase58(),signatureBase58:encodeBase58(signature),recentBlockhash:signed.message.recentBlockhash,
   messageDigestSha256:crypto.createHash('sha256').update(messageBytes).digest('hex'),
   signedMessageMatchesReviewedMessage:true,walletSignatureCryptographicallyValid:true,
   customerApprovalVerified:false,transactionSemanticsVerified:false,rpcSubmissionVerified:false,settlementVerified:false,
