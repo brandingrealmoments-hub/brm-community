@@ -100,6 +100,22 @@ const connection={
   assert.equal(correlated.completeWalletEffectsReconciled,false);
   assert.equal(correlated.executionAuthorized,false);
 
+  const closeAuthorityAccountInfos=new Map(accountInfos);
+  const closeAuthorityInfo=tokenAccount(keys.mintIn,Keypair.generate().publicKey.toBase58());
+  closeAuthorityInfo.data.writeUInt32LE(1,129);
+  closeAuthorityAccountInfos.set(keys.userIn.toBase58(),closeAuthorityInfo);
+  const closeAuthorityConnection={...connection,async getMultipleAccountsInfoAndContext(pubkeys,opts) {
+    assert.equal(opts.commitment,'finalized');
+    assert.equal(opts.minContextSlot,slot);
+    const map=pubkeys.length===4?closeAuthorityAccountInfos:mintInfos;
+    return {context:{slot},value:pubkeys.map(k=>map.get(k.toBase58())||null)};
+  }};
+  const closeAuthority=await observeRaydiumTransferTokenAccounts({
+    connection:closeAuthorityConnection,transactionObservation:observation,providerId,
+    transferAccounts:[keys.userIn.toBase58(),keys.vaultIn.toBase58(),keys.vaultOut.toBase58(),keys.userOut.toBase58()]
+  });
+  assert.equal(closeAuthority.reason,'token_account_delegate_or_authority_option_unsupported');
+
   const staleConnection={...connection,async getMultipleAccountsInfoAndContext(pubkeys,opts) {
     const result=await connection.getMultipleAccountsInfoAndContext(pubkeys,opts);
     return {...result,context:{slot:slot+1}};

@@ -64,7 +64,7 @@ async function observeRaydiumTransferTokenAccounts({ connection, transactionObse
     if (state !== 1) return fail('token_account_not_initialized_and_unfrozen', { tokenAccount:addresses[i] });
     const delegateTag = data.readUInt32LE(72);
     const closeAuthorityTag = data.readUInt32LE(129);
-    if (delegateTag !== 0 || closeAuthorityTag > 1) {
+    if (delegateTag !== 0 || closeAuthorityTag !== 0) {
       return fail('token_account_delegate_or_authority_option_unsupported', { tokenAccount:addresses[i] });
     }
     let mint;
