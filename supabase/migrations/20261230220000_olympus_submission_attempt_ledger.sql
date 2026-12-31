@@ -24,7 +24,8 @@ create table if not exists public.olympus_submission_observations (
   observation_id uuid not null,
   observed_status text not null check (observed_status in ('processed','confirmed','finalized','not_found','rpc_error','chain_error')),
   commitment text not null check (commitment in ('processed','confirmed','finalized')),
-  rpc_provider_id text not null check (length(rpc_provider_id) between 1 and 128),
+  rpc_provider_id text not null check (length(rpc_provider_id) between 1 and 128
+    and rpc_provider_id=btrim(rpc_provider_id) and rpc_provider_id !~ '[[:cntrl:]]'),
   observed_slot bigint check (observed_slot is null or observed_slot >= 0),
   error_digest_sha256 text check (error_digest_sha256 is null or error_digest_sha256 ~ '^[a-f0-9]{64}$'),
   observation_digest_sha256 text not null check (observation_digest_sha256 ~ '^[a-f0-9]{64}$'),
@@ -34,7 +35,9 @@ create table if not exists public.olympus_submission_observations (
     references public.olympus_submission_attempts(id,order_id,user_id) on delete cascade,
   unique (user_id,observation_id),
   check ((observed_status='finalized' and commitment='finalized' and observed_slot is not null)
-      or observed_status<>'finalized'),
+      or (observed_status='confirmed' and commitment in ('confirmed','finalized') and observed_slot is not null)
+      or (observed_status='processed' and commitment='processed' and observed_slot is not null)
+      or observed_status not in ('processed','confirmed','finalized')),
   check ((observed_status in ('processed','confirmed') and observed_slot is not null)
       or observed_status not in ('processed','confirmed'))
 );
@@ -110,6 +113,7 @@ begin
     or p_observed_status is null or p_observed_status not in ('processed','confirmed','finalized','not_found','rpc_error','chain_error')
     or p_commitment is null or p_commitment not in ('processed','confirmed','finalized')
     or p_rpc_provider_id is null or length(p_rpc_provider_id) not between 1 and 128
+    or p_rpc_provider_id<>btrim(p_rpc_provider_id) or p_rpc_provider_id ~ '[[:cntrl:]]'
     or (p_observed_slot is not null and p_observed_slot<0)
     or (p_error_digest_sha256 is not null and p_error_digest_sha256 !~ '^[a-f0-9]{64}$')
     or p_observation_digest_sha256 is null or p_observation_digest_sha256 !~ '^[a-f0-9]{64}$'
@@ -119,8 +123,10 @@ begin
  select * into v_attempt from public.olympus_submission_attempts
   where id=p_attempt_id and order_id=p_order_id and user_id=v_user;
  if not found then raise exception 'submission attempt not found' using errcode='P0002'; end if;
- if p_observed_status='finalized' and (p_commitment<>'finalized' or p_observed_slot is null) then
-   raise exception 'finalized observation requires finalized commitment and slot' using errcode='22023'; end if;
+ if (p_observed_status='finalized' and (p_commitment<>'finalized' or p_observed_slot is null))
+    or (p_observed_status='confirmed' and (p_commitment not in ('confirmed','finalized') or p_observed_slot is null))
+    or (p_observed_status='processed' and (p_commitment<>'processed' or p_observed_slot is null)) then
+   raise exception 'chain observation status and commitment are inconsistent' using errcode='22023'; end if;
  if p_observed_status in ('processed','confirmed') and p_observed_slot is null then
    raise exception 'observed transaction status requires slot' using errcode='22023'; end if;
  insert into public.olympus_submission_observations(attempt_id,order_id,user_id,observation_id,
