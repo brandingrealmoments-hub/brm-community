@@ -4,6 +4,7 @@ const crypto=require('node:crypto');
 const {verifyRootAttestedProgramReviewer}=require('./olympus-solana-root-attested-program-review');
 const {bindProgramEvidenceToRegistry}=require('./olympus-solana-program-evidence-binding');
 const {PublicKey,AddressLookupTableAccount,VersionedTransaction}=require('@solana/web3.js');
+const {verifySwapReviewIntent}=require('./olympus-immutable-swap-review-intent');
 const U64_MAX=(1n<<64n)-1n;
 function fail(reason){return Object.freeze({ok:false,reason,signingAuthorized:false,submissionAuthorized:false,executionAuthorized:false});}
 function loadPinnedReviewerRoot({publicKeyPem,expectedSha256}={}){
@@ -58,6 +59,8 @@ function sha(bytes){return crypto.createHash('sha256').update(bytes).digest('hex
 function createApprovalEnvelope({reviewIntent,reviewIntentDigestSha256,messageBytesBase64,walletAddress,cluster,feeCapLamports,createdAt,expiresAt,now=Date.now()}={}){
  if(!reviewIntent||!/^[a-f0-9]{64}$/.test(reviewIntentDigestSha256||''))return fail('verified_review_intent_digest_required');
  if(!['mainnet-beta','devnet'].includes(cluster)||walletAddress!==reviewIntent.walletAddress)return fail('wallet_or_cluster_context_invalid');
+ const reviewed=verifySwapReviewIntent(reviewIntent,{now,expectedWalletAddress:walletAddress,expectedCluster:cluster});
+ if(!reviewed.ok||reviewed.digestSha256!==reviewIntentDigestSha256)return fail('immutable_review_intent_verification_failed');
  if(typeof messageBytesBase64!=='string')return fail('serialized_message_bytes_required');
  let bytes;try{bytes=Buffer.from(messageBytesBase64,'base64');}catch{return fail('serialized_message_bytes_invalid');}
  if(!bytes.length||bytes.length>1232||bytes.toString('base64')!==messageBytesBase64)return fail('serialized_message_size_or_encoding_invalid');
@@ -70,7 +73,7 @@ function createApprovalEnvelope({reviewIntent,reviewIntentDigestSha256,messageBy
 function verifyApprovalEnvelope(envelope,{messageBytesBase64,reviewIntentDigestSha256,walletAddress,cluster,now=Date.now()}={}){
  if(!envelope||envelope.schemaVersion!==1||!/^[a-f0-9]{64}$/.test(envelope.envelopeDigestSha256||''))return fail('complete_approval_envelope_required');
  const {envelopeDigestSha256,...payload}=envelope;let digest;try{digest=sha(Buffer.from(canonical(payload)));}catch{return fail('approval_envelope_invalid');}
- if(digest!==envelopeDigestSha256)return fail('approval_envelope_digest_mismatch');if(Date.parse(envelope.expiresAt)<=now)return fail('approval_envelope_expired');
+ if(digest!==envelopeDigestSha256)return fail('approval_envelope_digest_mismatch');const expiry=Date.parse(envelope.expiresAt);if(!Number.isFinite(expiry)||!Number.isFinite(now)||expiry<=now)return fail('approval_envelope_expired');
  if(envelope.reviewIntentDigestSha256!==reviewIntentDigestSha256||envelope.walletAddress!==walletAddress||envelope.cluster!==cluster)return fail('approval_envelope_context_mismatch');
  let bytes;try{bytes=Buffer.from(messageBytesBase64,'base64');}catch{return fail('message_bytes_invalid');}
  if(bytes.toString('base64')!==messageBytesBase64||sha(bytes)!==envelope.messageDigestSha256)return fail('transaction_message_digest_mismatch');
