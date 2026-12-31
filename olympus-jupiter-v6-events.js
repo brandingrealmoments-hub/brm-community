@@ -21,13 +21,13 @@ function decodeJupiterV6Events(logMessages) {
   if(!Array.isArray(logMessages)) return fail('transaction_logs_required');
   if(logMessages.length>100000 || logMessages.some(x=>typeof x!=='string' || x.length>1000000)) return fail('malformed_transaction_logs');
   const stack=[],events=[];
-  let unrecognizedJupiterData=0, jupiterInvocationSeen=false, stackMalformed=false;
+  let unrecognizedJupiterData=0, jupiterInvocationSeen=false, jupiterInvocationCount=0, stackMalformed=false;
   for(const line of logMessages) {
     let m=line.match(/^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) invoke \[(\d+)\]$/);
     if(m) {
       const depth=Number(m[2]);
       if(!Number.isSafeInteger(depth)||depth<1||depth>64||depth!==stack.length+1){stackMalformed=true;break;}
-      stack.push(m[1]); if(m[1]===PROGRAM_ID) jupiterInvocationSeen=true;
+      stack.push(m[1]); if(m[1]===PROGRAM_ID) { jupiterInvocationSeen=true; jupiterInvocationCount++; }
       continue;
     }
     m=line.match(/^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) (?:success|failed:.*)$/);
@@ -49,8 +49,8 @@ function decodeJupiterV6Events(logMessages) {
       events.push({type:'FeeEvent',account:base58(data.subarray(8,40)),mint:base58(data.subarray(40,72)),amount:data.readBigUInt64LE(72)});
     } else unrecognizedJupiterData++;
   }
-  if(stackMalformed) return fail('unbalanced_program_log_stack');
-  return {ok:true,programId:PROGRAM_ID,jupiterInvocationSeen,events,unrecognizedJupiterData,
+  if(stackMalformed || stack.length!==0) return fail('unbalanced_program_log_stack');
+  return {ok:true,programId:PROGRAM_ID,jupiterInvocationSeen,jupiterInvocationCount,events,unrecognizedJupiterData,
     eventCollectionComplete:false,semanticDecoded:false,walletEffectsVerified:false,
     registryEligible:false,executionAuthorized:false,
     reason:'events_are_untrusted_log_observations_not_wallet_effect_proof',
