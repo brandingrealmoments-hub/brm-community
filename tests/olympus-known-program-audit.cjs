@@ -22,6 +22,10 @@ const checked=Buffer.alloc(10);checked[0]=12;checked.writeBigUInt64LE(99n,1);che
 r=decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(checked),accounts:[acct(key()),acct(key(),{isWritable:false}),acct(key()),acct(key(),{isSigner:true})]});
 assert.equal(r.ok,true);assert.equal(r.kind,'transferChecked');assert.equal(r.decimals,6);
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_2022_PROGRAM_ID,dataBase64:b64(transfer),accounts:[acct(key()),acct(key()),acct(key(),{isSigner:true})]}).reason,'token_2022_extension_semantics_not_supported');
+const jupiterRoute=Buffer.concat([Buffer.from('e517cb977ae3ad2a','hex'),Buffer.alloc(8)]);
+r=decodeKnownProgramInstruction({programId:'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4',dataBase64:b64(jupiterRoute),accounts:Array.from({length:9},()=>acct(key()))});
+assert.equal(r.ok,false);assert.equal(r.reason,'jupiter_v6_semantics_not_reviewed');
+assert.equal(r.semanticDecoded,false);assert.equal(r.walletEffectsVerified,false);assert.equal(r.registryEligible,false);assert.equal(r.executionAuthorized,false);
 const approval=Buffer.alloc(9);approval[0]=4;
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(approval),accounts:[acct(key()),acct(key()),acct(key(),{isSigner:true})]}).reason,'unsupported_token_instruction_variant');
 assert.equal(decodeKnownProgramInstruction({programId:TOKEN_PROGRAM_ID,dataBase64:b64(Buffer.from([3,0])),accounts:[]}).reason,'malformed_transfer_instruction_data');
