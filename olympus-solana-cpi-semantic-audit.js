@@ -41,13 +41,16 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
   // Within one outer instruction, a CPI may stay at its current depth, return to an
   // ancestor, or descend exactly one level. A depth jump or missing height is ambiguous.
   const seenOuterIndexes=new Set();
+  let previousOuterIndex=-1;
   for (const group of resolved.innerInstructionGroups) {
     if (!group || !Number.isSafeInteger(group.index) || group.index<0 ||
         group.index>=resolved.outerInstructions.length || !Array.isArray(group.instructions)) {
       return fail('resolved_inner_group_malformed');
     }
     if (seenOuterIndexes.has(group.index)) return fail('duplicate_inner_instruction_group');
+    if (group.index<=previousOuterIndex) return fail('inner_instruction_groups_out_of_order');
     seenOuterIndexes.add(group.index);
+    previousOuterIndex=group.index;
     let previousHeight=1;
     for (let innerIndex=0;innerIndex<group.instructions.length;innerIndex++) {
       const height=group.instructions[innerIndex]?.stackHeight;
