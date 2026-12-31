@@ -52,7 +52,7 @@ const connection={
       slot,blockTime:1,version:0,
       transaction:{signatures:[signature],message:{accountKeys:[],instructions:[]}},
       meta:{
-        err:null,innerInstructions:[],loadedAddresses:{writable:[],readonly:[]},
+        err:null,fee:0,innerInstructions:[],loadedAddresses:{writable:[],readonly:[]},
         preBalances:[],postBalances:[],preTokenBalances:[],postTokenBalances:[],logMessages:[]
       }
     };
