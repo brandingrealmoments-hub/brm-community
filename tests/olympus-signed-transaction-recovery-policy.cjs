@@ -22,7 +22,7 @@ function KeypairPublicKey(bytes){return new PublicKey(bytes);}
 const f=fixture();
 let verified=verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:f.signed,reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet});
 assert.equal(verified.ok,true);assert.equal(verified.walletSignatureCryptographicallyValid,true);
-assert.equal(verified.customerApprovalVerified,false);assert.equal(verified.submissionAuthorized,false);
+assert.equal(verified.customerApprovalVerified,false);assert.match(verified.signatureBase58,/^[1-9A-HJ-NP-Za-km-z]{86,90}$/);assert.equal(verified.submissionAuthorized,false);
 assert.equal(isIssuedVerifiedSignedTransaction(verified),true);
 let plan=planSubmissionRecovery({verifiedTransaction:verified});
 assert.equal(plan.reason,'independent_customer_approval_integration_required');
@@ -32,7 +32,7 @@ const wrong=fixture(4321);
 assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:wrong.signed,reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'signed_message_differs_from_reviewed_message');
 const tampered=Buffer.from(f.signed,'base64');tampered[tampered.length-1]^=1;
 assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:tampered.toString('base64'),reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'wallet_ed25519_signature_invalid');
-const prior={signature:verified.signatureBase64};
+const prior={signature:verified.signatureBase58};
 const poll=(status,extra={})=>planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true,priorAttempt:prior,statusObservation:{signature:prior.signature,status,err:null,...extra},currentBlockHeight:90,lastValidBlockHeight:100});
 assert.equal(poll('processed').decision,'wait_for_confirmation');
 assert.equal(poll('confirmed').decision,'wait_for_finalization');
