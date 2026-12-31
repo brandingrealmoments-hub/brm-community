@@ -82,6 +82,7 @@ function resolveTransactionInstructionAccounts(transaction, meta) {
       }
       if (typeof account === 'string' && account.length) {
         const index = keys.indexOf(account);
+        if (index<0) return { error: label + '_account_address_not_in_message_keys' };
         accounts.push(account); accountIndexes.push(index);
         accountDetails.push(detail(account, index)); continue;
       }

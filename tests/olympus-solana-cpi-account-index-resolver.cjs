@@ -35,6 +35,7 @@ assert.equal(resolveTransactionInstructionAccounts(tx, { loadedAddresses: { writ
 assert.equal(resolveTransactionInstructionAccounts(tx, { loadedAddresses: { writable: [''], readonly: [] } }).reason, 'malformed_loaded_address');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programIdIndex: 99, accounts: [], data: 'x' }] }] }).reason, 'inner_instruction_0_0_program_id_unresolved');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programId: 'p', accounts: [99], data: 'x' }] }] }).reason, 'inner_instruction_0_0_account_index_unresolved');
+assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programId: 'p', accounts: ['not-in-message'], data: 'x' }] }] }).reason, 'inner_instruction_0_0_account_address_not_in_message_keys');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 3, instructions: [] }] }).reason, 'inner_instruction_group_malformed');
 assert.equal(resolveTransactionInstructionAccounts(tx, { innerInstructions: [{ index: 0, instructions: [{ programId: 'p', accounts: [], data: 'x', stackHeight: 1 }] }] }).reason, 'inner_instruction_0_0_stack_height_malformed');
 assert.equal(resolveTransactionInstructionAccounts({ message: { accountKeys: ['wallet'], instructions: [{ programIdIndex: 1, accounts: [] }] } }, {}).reason, 'outer_instruction_0_program_id_unresolved');
