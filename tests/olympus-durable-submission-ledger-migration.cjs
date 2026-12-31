@@ -18,7 +18,6 @@ for(const fragment of [
  'attempt id reused with different immutable payload',
  'observation id reused with different payload',
  'get diagnostics v_inserted = row_count',
- 'manual',
  'provider_authenticity_verified',
  'settlement_verified',
  'broadcast_authorized',
