@@ -14,14 +14,15 @@ function base58(bytes) {
  for(let i=0;i<bytes.length&&bytes[i]===0;i++)out='1'+out;
  return out||'1';
 }
-function fixture({payerPost=899,amount=100,fee=1,variant=2}={}) {
- const data=Buffer.alloc(variant===2?12:4);data.writeUInt32LE(variant,0);
- if(variant===2)data.writeBigUInt64LE(BigInt(amount),4);
+function fixture({payerPost=899,amount=100,fee=1,variant=2,programId=SystemProgram.programId.toBase58(),instructionData=null,accountIndexes=[0,1],accountKeys=null}={}) {
+ const data=instructionData||(()=>{const bytes=Buffer.alloc(variant===2?12:4);bytes.writeUInt32LE(variant,0);if(variant===2)bytes.writeBigUInt64LE(BigInt(amount),4);return bytes;})();
+ const keys=accountKeys||[payer,destination,programId];
+ const programIndex=keys.indexOf(programId);
  return {slot:77,blockTime:1798500000,version:0,
   transaction:{signatures:[signature],message:{
-   accountKeys:[payer,destination,SystemProgram.programId.toBase58()],
+   accountKeys:keys,
    header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:1},
-   instructions:[{programIdIndex:2,accounts:[0,1],data:base58(data)}]}},
+   instructions:[{programIdIndex:programIndex,accounts:accountIndexes,data:base58(data)}]}},
   meta:{err:null,fee,loadedAddresses:{writable:[],readonly:[]},innerInstructions:[],
    preBalances:[1000,500,1],postBalances:[payerPost,600,1],preTokenBalances:[],postTokenBalances:[]}};
 }
@@ -42,6 +43,13 @@ async function observe(value){return observeFinalizedTransaction({getTransaction
  assert.equal(reconcileObservedWalletEffects(JSON.parse(JSON.stringify(observation))).reason,'finalized_rpc_observation_provenance_invalid');
  assert.equal(reconcileObservedWalletEffects(observation,[],{snapshotComplete:true,semanticCoverageComplete:true}).ok,true);
  assert.equal(reconcileObservedWalletEffects(observation,{raydiumCpiBinding:{ok:true,transactionSignature:signature}}).reason,'unexpected_raydium_cpi_binding_without_observed_swap');
+ const createAccount=await observe(fixture({variant:0,instructionData:Buffer.alloc(52),accountIndexes:[0,1]}));
+ assert.equal(reconcileObservedWalletEffects(createAccount).reason,'observed_instruction_semantics_incomplete');
+ const closeData=Buffer.from([9]);
+ const closeAccount=await observe(fixture({programId:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',instructionData:closeData,accountIndexes:[0,1,0],accountKeys:[payer,destination,'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA']}));
+ assert.equal(reconcileObservedWalletEffects(closeAccount).reason,'observed_instruction_semantics_incomplete');
+ const ata=await observe(fixture({programId:'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',instructionData:Buffer.from([1]),accountIndexes:[0,1],accountKeys:[payer,destination,'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL']}));
+ assert.equal(reconcileObservedWalletEffects(ata).reason,'observed_instruction_semantics_incomplete');
  const badFee=await observe(fixture({fee:-1}));
  assert.equal(badFee.reason,'rpc_transaction_fee_missing_or_malformed');
  console.log('Provenance-bound wallet effect reconciliation tests passed; System transfer plus network fee matched finalized deltas; no signing or broadcast performed.');
