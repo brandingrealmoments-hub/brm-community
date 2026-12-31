@@ -1,6 +1,8 @@
 'use strict';
 /* Five fail-closed Solana release-gate foundations. Audit only; never broadcasts. */
 const crypto=require('node:crypto');
+const {verifyRootAttestedProgramReviewer}=require('./olympus-solana-root-attested-program-review');
+const {bindProgramEvidenceToRegistry}=require('./olympus-solana-program-evidence-binding');
 const {PublicKey,AddressLookupTableAccount,VersionedTransaction}=require('@solana/web3.js');
 const U64_MAX=(1n<<64n)-1n;
 function fail(reason){return Object.freeze({ok:false,reason,signingAuthorized:false,submissionAuthorized:false,executionAuthorized:false});}
@@ -13,7 +15,7 @@ function loadPinnedReviewerRoot({publicKeyPem,expectedSha256}={}){
  if(fingerprint!==expected)return fail('reviewer_root_pin_fingerprint_mismatch');
  return Object.freeze({ok:true,publicKeyPem:pem,fingerprintSha256:fingerprint,algorithm:'Ed25519'});}catch{return fail('reviewer_root_public_key_malformed');}
 }
-function verifyJupiterProgramGate({rootPin,cluster,programRegistry,programEvidence,reviewerKeysetVerified,reviewerAttestationVerified}={}){
+function verifyJupiterProgramGate({rootPin,cluster,programRegistry,programEvidence,keyset,rootSignature,reviewerSignature,now=Date.now()}={}){
  const pin=loadPinnedReviewerRoot(rootPin||{});if(!pin.ok)return fail(pin.reason);
  if(!['mainnet-beta','devnet'].includes(cluster))return fail('supported_cluster_required');
  if(!Array.isArray(programRegistry?.entries))return fail('program_registry_required');
@@ -21,11 +23,15 @@ function verifyJupiterProgramGate({rootPin,cluster,programRegistry,programEviden
  const entry=programRegistry.entries.find(x=>x.programId===id&&x.cluster===cluster);
  if(!entry)return fail('jupiter_program_registry_entry_missing');
  if(entry.decoderId!=='olympus.jupiter-v6.route-args'||entry.decoderVersion!=='1.0.0')return fail('jupiter_decoder_identity_not_approved');
- if(reviewerKeysetVerified!==true||reviewerAttestationVerified!==true)return fail('root_attested_reviewer_approval_required');
- if(programEvidence?.ok!==true||programEvidence.programId!==id||programEvidence.binarySha256!==entry.binarySha256||
-    programEvidence.binaryHashStatus!=='computed_from_validated_elf64_bpf_payload')return fail('finalized_loader_hash_binding_required');
+ const reviewer=verifyRootAttestedProgramReviewer({entry,reviewerSignature,keyset,rootSignature,pinnedRootPublicKeyPem:pin.publicKeyPem,now});
+ if(!reviewer.ok)return fail('root_attested_program_review_failed:'+reviewer.reason);
+ const binding=bindProgramEvidenceToRegistry({programEvidence,programRegistry,programId:id,cluster});
+ if(!binding.ok)return fail('finalized_loader_hash_binding_failed:'+binding.reason);
  return Object.freeze({ok:true,programId:id,cluster,decoderId:entry.decoderId,decoderVersion:entry.decoderVersion,
-  programIdentityBound:true,semanticDecoderProductionApproved:false,signingAuthorized:false,submissionAuthorized:false,executionAuthorized:false});
+  binarySha256:binding.binarySha256,reviewerKeysetVerified:true,reviewerAttestationVerified:true,
+  programIdentityBound:true,semanticDecoderProductionApproved:false,signingAuthorized:false,
+  submissionAuthorized:false,executionAuthorized:false,
+  warning:'Cryptographic attestations and loader hash binding do not establish source reproducibility, RPC authenticity, semantic correctness, or release authorization.'});
 }
 function validateLookupTableSnapshots({message,snapshots,minimumContextSlot}={}){
  if(!message||!Array.isArray(message.addressTableLookups))return fail('versioned_message_lookup_metadata_required');
