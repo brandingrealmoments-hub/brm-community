@@ -15,6 +15,10 @@ function fail(reason, details={}) {
 function validAccountIndex(value,count) {
   return Number.isSafeInteger(value) && value>=0 && value<count;
 }
+const issuedRaydiumBindings=new WeakSet();
+function isIssuedRaydiumObservedCpiBinding(value) {
+  return !!value && typeof value==='object' && issuedRaydiumBindings.has(value) && Object.isFrozen(value);
+}
 function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvidence}={}) {
   if (!isIssuedFinalizedObservation(transactionObservation)) return fail('issued_finalized_transaction_observation_required');
   if (transactionObservation.ok!==true || transactionObservation.semanticAudit?.ok!==true) {
@@ -77,17 +81,26 @@ function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvide
     tokenTransfers:transfers,transactionSignature:transactionObservation.signature
   });
   if (!result.ok) return fail('raydium_cpi_effect_correlation_rejected',{upstreamReason:result.reason});
-  return Object.freeze({...result,
+  const issued=Object.freeze({...result,
     mode:'raydium_observed_cpi_effect_binding_audit_only',
     status:'raydium_direct_child_transfer_effects_bound_to_issued_finalized_observation',
     transactionSignature:transactionObservation.signature,
     transactionSlot:transactionObservation.slot,
     providerId:transactionObservation.provider?.id,
+    transferEffects:Object.freeze(transfers.map(t=>Object.freeze({
+      kind:t.kind,outerIndex:t.outerIndex,stackHeight:t.stackHeight,
+      source:t.source,destination:t.destination,amountBaseUnits:t.amountBaseUnits,
+      sourceAccountIndex:audit.find(ix=>ix.scope==='inner'&&ix.outerIndex===t.outerIndex&&ix.stackHeight===t.stackHeight&&ix.decodedAccounts?.some(a=>a.role==='source'&&a.address===t.source))?.accountIndexes?.[0],
+      destinationAccountIndex:audit.find(ix=>ix.scope==='inner'&&ix.outerIndex===t.outerIndex&&ix.stackHeight===t.stackHeight&&ix.decodedAccounts?.some(a=>a.role==='source'&&a.address===t.source))?.accountIndexes?.[t.kind==='transferChecked'?2:1],
+      mint:t.sourceEvidence.mint,tokenProgram:t.sourceEvidence.tokenProgram
+    }))),
     accountIndexesBoundToResolvedMessageKeys:true,
     tokenEvidenceBoundToExactFinalizedSlot:true,
     completeWalletEffectsReconciled:false,
     executionAuthorized:false,signingAuthorized:false,submissionAuthorized:false,
-    warning:'Raydium CPMM input/output direct-child transfers are correlated to one issued finalized RPC observation and issued exact-slot legacy SPL token-account/mint snapshots. This does not reconcile every wallet effect, verify pool/vault state or deployed program identity, prove RPC completeness cryptographically, or authorize signing/submission.'
+    warning:'Raydium CPMM direct-child transfers are correlated to one issued finalized RPC observation and issued exact-slot legacy SPL token-account/mint snapshots. Full wallet reconciliation is separate; no signing/submission is authorized.'
   });
+  issuedRaydiumBindings.add(issued);
+  return issued;
 }
-module.exports={bindRaydiumObservedCpiEffects};
+module.exports={bindRaydiumObservedCpiEffects,isIssuedRaydiumObservedCpiBinding};

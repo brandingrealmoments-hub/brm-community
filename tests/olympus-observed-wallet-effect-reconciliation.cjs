@@ -41,6 +41,7 @@ async function observe(value){return observeFinalizedTransaction({getTransaction
  assert.equal(reconcileObservedWalletEffects({...observation}).reason,'finalized_rpc_observation_provenance_invalid');
  assert.equal(reconcileObservedWalletEffects(JSON.parse(JSON.stringify(observation))).reason,'finalized_rpc_observation_provenance_invalid');
  assert.equal(reconcileObservedWalletEffects(observation,[],{snapshotComplete:true,semanticCoverageComplete:true}).ok,true);
+ assert.equal(reconcileObservedWalletEffects(observation,{raydiumCpiBinding:{ok:true,transactionSignature:signature}}).reason,'unexpected_raydium_cpi_binding_without_observed_swap');
  const badFee=await observe(fixture({fee:-1}));
  assert.equal(badFee.reason,'rpc_transaction_fee_missing_or_malformed');
  console.log('Provenance-bound wallet effect reconciliation tests passed; System transfer plus network fee matched finalized deltas; no signing or broadcast performed.');
