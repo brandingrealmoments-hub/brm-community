@@ -99,7 +99,8 @@ async function observeRaydiumTransferTokenAccounts({ connection, transactionObse
   for (let i=0;i<uniqueMints.length;i++) {
     const info = mintResponse.value[i];
     if (!info || !info.owner || info.owner.toBase58() !== SPL_TOKEN_PROGRAM_ID ||
-        !Buffer.isBuffer(info.data) || info.data.length !== 82 || info.data[45] !== 1) {
+        !Buffer.isBuffer(info.data) || info.data.length !== 82 || info.data[45] !== 1 ||
+        info.data.readUInt32LE(0) > 1 || info.data.readUInt32LE(46) > 1) {
       return fail('unsupported_or_uninitialized_legacy_mint', { mint:uniqueMints[i] });
     }
   }
@@ -117,6 +118,7 @@ async function observeRaydiumTransferTokenAccounts({ connection, transactionObse
       commitment:'finalized',
       tokenAccountState:'initialized_unfrozen',
       mintState:'initialized_legacy_spl',
+      mintDecimals:mintResponse.value[uniqueMints.indexOf(item.mint)].data[44],
       token2022Supported:false,
       rpcProvenanceAuthenticated:false,
       executionAuthorized:false,

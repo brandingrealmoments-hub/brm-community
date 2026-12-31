@@ -72,6 +72,10 @@ function auditRaydiumCpmmCpiEffects({ swapInstruction, tokenTransfers, transacti
         transfer.sourceEvidence.mint !== transfer.destinationEvidence.mint) {
       return fail('direct_child_transfer_or_same_slot_mint_evidence_invalid');
     }
+    if (transfer.kind==='transferChecked' &&
+        (!Number.isInteger(transfer.decimals) || transfer.decimals!==transfer.sourceEvidence.mintDecimals)) {
+      return fail('transfer_checked_decimals_do_not_match_issued_mint_evidence');
+    }
     normalized.push(transfer);
   }
   const evidenceSlots = new Set(normalized.flatMap(t => [t.sourceEvidence.slot, t.destinationEvidence.slot]));
