@@ -59,10 +59,13 @@ function auditResolvedTransactionSemantics(resolved, options={}) {
     audit.push({
       scope:item.scope,outerIndex:item.outerIndex,innerIndex:item.innerIndex??null,
       stackHeight:ix.stackHeight??null,
-      programId:ix.programId,decoded:decoded.ok,kind:decoded.kind||null,
+      programId:ix.programId,accountIndexes:ix.accountIndexes,decodedAccounts:decoded.accounts||null,
+      decoded:decoded.ok,kind:decoded.kind||null,
       classification:ix.programId===RAYDIUM_CPMM_PROGRAM_ID?'structural_only':'narrow_transfer_semantics',
       reason:decoded.reason||null,policyAllowed:decoded.policyAllowed===true,
       amount:decoded.amountLamports||decoded.amountBaseUnits||null,
+      amountLamports:decoded.amountLamports||null,amountBaseUnits:decoded.amountBaseUnits||null,
+      decimals:decoded.decimals??null,
       swapAmounts:decoded.amounts||null,swapRoles:decoded.roles||null
     });
   }
