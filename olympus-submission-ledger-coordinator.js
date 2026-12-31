@@ -44,6 +44,8 @@ function buildSubmissionObservationRpcArgs({attemptId,orderId,observationId,tran
  if(slot!==null&&(!Number.isSafeInteger(slot)||slot<0))return fail('valid_observed_slot_required');
  if(['processed','confirmed','finalized'].includes(status)&&slot===null)return fail('chain_status_requires_observed_slot');
  if(status==='finalized'&&commitment!=='finalized')return fail('finalized_status_requires_finalized_commitment');
+ if(status==='confirmed'&&!['confirmed','finalized'].includes(commitment))return fail('confirmed_status_requires_confirmed_or_finalized_commitment');
+ if(status==='processed'&&commitment!=='processed')return fail('processed_status_requires_processed_commitment');
  if(!['processed','confirmed','finalized'].includes(status)&&error==null&&status!=='not_found')return fail('rpc_or_chain_error_details_required');
  const timestamp=Date.parse(observedAt);if(!Number.isFinite(timestamp))return fail('observation_timestamp_required');
  const errorDigest=error==null?null:crypto.createHash('sha256').update(JSON.stringify(error)).digest('hex');
