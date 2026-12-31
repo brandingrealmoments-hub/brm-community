@@ -17,6 +17,7 @@ function fixture(overrides={}) {
     },
     meta:{
       err:null,
+      fee:1,
       loadedAddresses:{writable:[],readonly:[]},
       innerInstructions:[],
       preBalances:[1000,500],

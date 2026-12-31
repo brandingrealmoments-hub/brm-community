@@ -10,7 +10,7 @@ function fixture(meta={}) {
   transaction:{signatures:[signature],message:{accountKeys:[key(1),'11111111111111111111111111111111'],
    header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:1},
    instructions:[{programId:'11111111111111111111111111111111',accounts:[0,1],data:''}]}},
-  meta:{err:null,loadedAddresses:{writable:[],readonly:[]},innerInstructions:[],
+  meta:{err:null,fee:0,loadedAddresses:{writable:[],readonly:[]},innerInstructions:[],
    preBalances:[1000,500],postBalances:[900,600],
    preTokenBalances:[{accountIndex:1,mint:key(2),owner:key(1),programId:key(3),uiTokenAmount:{amount:'1000',decimals:6}}],
    postTokenBalances:[{accountIndex:1,mint:key(2),owner:key(1),programId:key(3),uiTokenAmount:{amount:'875',decimals:6}}],...meta}};
