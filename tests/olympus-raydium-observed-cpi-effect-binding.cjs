@@ -55,12 +55,12 @@ function base58(bytes){
  const destinationEvidence={tokenAccount:dst,mint,authority:'11111111111111111111111111111118'};
  assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:resolvedTransfer,
   sourceEvidence,destinationEvidence}).ok,true);
- const wrongMintTransfer={...resolvedTransfer,accounts:[src,wrongMint,dst,'11111111111111111111111111111116']};
+ const wrongMintTransfer={...resolvedTransfer,accounts:[src,wrongMint,dst,authority]};
  assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongMintTransfer,
   sourceEvidence,destinationEvidence}).reason,
-  'transfer_authority_does_not_match_source_token_account_authority');
+  'transfer_checked_mint_account_does_not_match_issued_token_account_mints');
  const wrongMintAudit={...transferAudit,decodedAccounts:[{role:'source',address:src},
-  {role:'mint',address:wrongMint},{role:'destination',address:dst}]};
+  {role:'mint',address:wrongMint},{role:'destination',address:dst},{role:'authority',address:authority}]};
  assert.equal(validateResolvedTransferEvidence({auditInstruction:wrongMintAudit,resolvedInstruction:wrongMintTransfer,
   sourceEvidence,destinationEvidence}).reason,
   'transfer_checked_mint_account_does_not_match_issued_token_account_mints');
