@@ -58,7 +58,7 @@ function base58(bytes){
  const wrongMintTransfer={...resolvedTransfer,accounts:[src,wrongMint,dst,'11111111111111111111111111111116']};
  assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongMintTransfer,
   sourceEvidence,destinationEvidence}).reason,
-  'resolved_transfer_instruction_binding_invalid');
+  'transfer_authority_does_not_match_source_token_account_authority');
  const wrongMintAudit={...transferAudit,decodedAccounts:[{role:'source',address:src},
   {role:'mint',address:wrongMint},{role:'destination',address:dst}]};
  assert.equal(validateResolvedTransferEvidence({auditInstruction:wrongMintAudit,resolvedInstruction:wrongMintTransfer,
