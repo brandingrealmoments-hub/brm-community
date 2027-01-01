@@ -15,6 +15,48 @@ function fail(reason, details={}) {
 function validAccountIndex(value,count) {
   return Number.isSafeInteger(value) && value>=0 && value<count;
 }
+
+function validateResolvedTransferEvidence({auditInstruction,resolvedInstruction,sourceEvidence,destinationEvidence}={}) {
+  if (!auditInstruction || !resolvedInstruction ||
+      !Number.isSafeInteger(auditInstruction.innerIndex) || auditInstruction.innerIndex<0 ||
+      auditInstruction.programId!=='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' ||
+      resolvedInstruction.programId!==auditInstruction.programId ||
+      resolvedInstruction.stackHeight!==auditInstruction.stackHeight ||
+      !Array.isArray(auditInstruction.accountIndexes) ||
+      !Array.isArray(resolvedInstruction.accountIndexes) ||
+      !Array.isArray(resolvedInstruction.accounts) ||
+      auditInstruction.accountIndexes.length!==resolvedInstruction.accountIndexes.length ||
+      auditInstruction.accountIndexes.some((index,i)=>index!==resolvedInstruction.accountIndexes[i]) ||
+      !Array.isArray(auditInstruction.decodedAccounts)) return {ok:false,reason:'resolved_transfer_instruction_binding_invalid'};
+  const source=auditInstruction.decodedAccounts.find(a=>a.role==='source');
+  const destination=auditInstruction.decodedAccounts.find(a=>a.role==='destination');
+  const sourcePosition=0;
+  const destinationPosition=auditInstruction.kind==='transferChecked'?2:1;
+  if (!source || !destination ||
+      resolvedInstruction.accounts[sourcePosition]!==source.address ||
+      resolvedInstruction.accounts[destinationPosition]!==destination.address ||
+      !sourceEvidence || !destinationEvidence ||
+      sourceEvidence.tokenAccount!==source.address ||
+      destinationEvidence.tokenAccount!==destination.address ||
+      sourceEvidence.mint!==destinationEvidence.mint) return {ok:false,reason:'resolved_transfer_token_account_evidence_mismatch'};
+  const authorityPosition=auditInstruction.kind==='transferChecked'?3:2;
+  const authorityRole=auditInstruction.decodedAccounts.find(a=>a.role==='authority');
+  if (!authorityRole || resolvedInstruction.accounts[authorityPosition]!==authorityRole.address ||
+      authorityRole.address!==sourceEvidence.authority) {
+    return {ok:false,reason:'transfer_authority_does_not_match_source_token_account_authority'};
+  }
+  if (auditInstruction.kind==='transferChecked') {
+    const mint=auditInstruction.decodedAccounts.find(a=>a.role==='mint');
+    if (!mint || resolvedInstruction.accounts[1]!==mint.address ||
+        resolvedInstruction.accountIndexes[1]!==auditInstruction.accountIndexes[1] ||
+        mint.address!==sourceEvidence.mint || mint.address!==destinationEvidence.mint) {
+      return {ok:false,reason:'transfer_checked_mint_account_does_not_match_issued_token_account_mints'};
+    }
+  }
+  return {ok:true,sourceAccountIndex:resolvedInstruction.accountIndexes[sourcePosition],
+    destinationAccountIndex:resolvedInstruction.accountIndexes[destinationPosition]};
+}
+
 const issuedRaydiumBindings=new WeakSet();
 function isIssuedRaydiumObservedCpiBinding(value) {
   return !!value && typeof value==='object' && issuedRaydiumBindings.has(value) && Object.isFrozen(value);
@@ -103,4 +145,4 @@ function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvide
   issuedRaydiumBindings.add(issued);
   return issued;
 }
-module.exports={bindRaydiumObservedCpiEffects,isIssuedRaydiumObservedCpiBinding};
+module.exports={bindRaydiumObservedCpiEffects,isIssuedRaydiumObservedCpiBinding,validateResolvedTransferEvidence};
