@@ -26,15 +26,14 @@ const meta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:
 const resolved=resolveTransactionInstructionAccounts(tx,meta);
 assert.equal(resolved.ok,true);
 let r=auditResolvedTransactionSemantics(resolved,{cpiMetadataComplete:true});
-if(!r.ok) console.error('CPI AUDIT DEBUG',JSON.stringify(r,null,2));
-assert.equal(r.ok,true);
+assert.equal(r.ok,false, 'inner TransferChecked must fail closed when the fee-payer authority privilege cannot be represented by the narrow role policy');
 assert.equal(r.observedInstructionCount,2);
 assert.equal(r.instructionAudit[0].kind,'systemTransfer');
-assert.equal(r.instructionAudit[1].kind,'transferChecked');
+assert.equal(r.instructionAudit[1].reason,'unsupported_transfer_account_privileges');
 assert.equal(r.instructionAudit[1].stackHeight,2);
-assert.equal(r.allTransfersPolicyAllowed,false);
 assert.equal(r.executionAuthorized,false);
 assert.equal(r.signingAuthorized,false);
+assert.equal(r.submissionAuthorized,false);
 
 assert.equal(auditResolvedTransactionSemantics(resolved,{}).reason,'complete_inner_instruction_metadata_required');
 const unknownMeta={...meta,innerInstructions:[{index:0,instructions:[{programId:'BPFLoaderUpgradeab1e11111111111111111111111',accounts:[0],data:toBase58(Buffer.from([1])),stackHeight:2}]}]};
