@@ -14,27 +14,26 @@ function toBase58(buffer){
 const wallet=Keypair.generate().publicKey.toBase58();
 const dest=Keypair.generate().publicKey.toBase58();
 const native=Buffer.alloc(12);native.writeUInt32LE(2,0);native.writeBigUInt64LE(9000n,4);
-const token=Buffer.alloc(9);token[0]=3;token.writeBigUInt64LE(500n,1);
+const token=Buffer.alloc(10);token[0]=12;token.writeBigUInt64LE(500n,1);token[9]=6;
 const tx={message:{
- accountKeys:[wallet,dest],
- header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:0},
+ accountKeys:[wallet,dest,Keypair.generate().publicKey.toBase58(),Keypair.generate().publicKey.toBase58()],
+ header:{numRequiredSignatures:1,numReadonlySignedAccounts:0,numReadonlyUnsignedAccounts:1},
  instructions:[{programId:SystemProgram.programId.toBase58(),accounts:[0,1],data:toBase58(native)}]
 }};
 const meta={loadedAddresses:{writable:[],readonly:[]},innerInstructions:[{index:0,instructions:[
- {programId:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',accounts:[0,1,0],data:toBase58(token),stackHeight:2}
+ {programId:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',accounts:[2,3,1,0],data:toBase58(token),stackHeight:2}
 ]}]};
 const resolved=resolveTransactionInstructionAccounts(tx,meta);
 assert.equal(resolved.ok,true);
 let r=auditResolvedTransactionSemantics(resolved,{cpiMetadataComplete:true});
-if(!r.ok) console.error('CPI AUDIT DEBUG',JSON.stringify(r,null,2));
-assert.equal(r.ok,true);
+assert.equal(r.ok,false, 'inner TransferChecked must fail closed when the fee-payer authority privilege cannot be represented by the narrow role policy');
 assert.equal(r.observedInstructionCount,2);
 assert.equal(r.instructionAudit[0].kind,'systemTransfer');
-assert.equal(r.instructionAudit[1].kind,'transfer');
+assert.equal(r.instructionAudit[1].reason,'unsupported_transfer_account_privileges');
 assert.equal(r.instructionAudit[1].stackHeight,2);
-assert.equal(r.allTransfersPolicyAllowed,false);
 assert.equal(r.executionAuthorized,false);
 assert.equal(r.signingAuthorized,false);
+assert.equal(r.submissionAuthorized,false);
 
 assert.equal(auditResolvedTransactionSemantics(resolved,{}).reason,'complete_inner_instruction_metadata_required');
 const unknownMeta={...meta,innerInstructions:[{index:0,instructions:[{programId:'BPFLoaderUpgradeab1e11111111111111111111111',accounts:[0],data:toBase58(Buffer.from([1])),stackHeight:2}]}]};
@@ -50,7 +49,7 @@ assert.equal(auditResolvedTransactionSemantics(incomplete,{cpiMetadataComplete:t
 const raydiumProgram='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
 const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const impossibleMeta={...meta,innerInstructions:[{index:0,instructions:[
- {programId:tokenProgram,accounts:[0,1,0],data:toBase58(token),stackHeight:4}
+ {programId:tokenProgram,accounts:[2,3,1,0],data:toBase58(token),stackHeight:4}
 ]}]};
 const impossible=resolveTransactionInstructionAccounts(tx,impossibleMeta);
 assert.equal(auditResolvedTransactionSemantics(impossible,{cpiMetadataComplete:true}).reason,'cpi_stack_height_impossible_jump');
