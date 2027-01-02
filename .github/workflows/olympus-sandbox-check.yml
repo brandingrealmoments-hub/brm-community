@@ -98,6 +98,9 @@ jobs:
           if (!swap.includes('provider.connect()') || !swap.includes('walletProvider.disconnect()')) {
             throw new Error('Explicit user-initiated wallet connect/disconnect controls are required');
           }
+          for (const lifecycleGuard of ['new WeakSet()', 'readPublicAddress', 'handleWalletAccountChanged(provider, key)', 'handleWalletDisconnected(provider)', "provider.on('accountChanged'", "provider.on('disconnect'"]) {
+            if (!swap.includes(lifecycleGuard)) throw new Error('Missing wallet lifecycle safety guard: ' + lifecycleGuard);
+          }
           const live = fs.readFileSync('olympus-live-tokens.js', 'utf8');
           if (!live.includes('escapeHTML') || !live.includes('rel="noopener noreferrer"')) {
             throw new Error('Live token discovery must escape remote data and protect external links');
