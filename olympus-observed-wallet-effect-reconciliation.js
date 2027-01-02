@@ -14,6 +14,17 @@ function fail(reason, details={}) {
   return {ok:false,mode:'provenance_bound_wallet_effect_reconciliation_audit_only',
     executionAuthorized:false,signingAuthorized:false,submissionAuthorized:false,reason,...details};
 }
+function matchesRaydiumTransferEffect(item,effect) {
+  if (!item || !effect || !Number.isSafeInteger(effect.innerIndex) || effect.innerIndex<0) return false;
+  const destinationPosition=item.kind==='transferChecked'?2:1;
+  return item.innerIndex===effect.innerIndex &&
+    item.kind===effect.kind &&
+    item.outerIndex===effect.outerIndex &&
+    item.stackHeight===effect.stackHeight &&
+    item.accountIndexes?.[0]===effect.sourceAccountIndex &&
+    item.accountIndexes?.[destinationPosition]===effect.destinationAccountIndex &&
+    item.amountBaseUnits===effect.amountBaseUnits;
+}
 function canonicalAmount(value) {
   if (typeof value!=='string' || !/^(?:0|[1-9][0-9]*)$/.test(value)) return null;
   try { return BigInt(value); } catch { return null; }
@@ -77,10 +88,7 @@ function reconcileObservedWalletEffects(observation,{raydiumCpiBinding}={}) {
       item.stackHeight===swap.stackHeight+1&&(item.kind==='transfer'||item.kind==='transferChecked'));
     if (direct.length!==2) return fail('raydium_direct_child_transfer_set_changed');
     for (const effect of raydiumCpiBinding.transferEffects) {
-      const match=direct.find(item=>item.kind===effect.kind&&item.outerIndex===effect.outerIndex&&
-        item.stackHeight===effect.stackHeight&&item.accountIndexes?.[0]===effect.sourceAccountIndex&&
-        item.accountIndexes?.[item.kind==='transferChecked'?2:1]===effect.destinationAccountIndex&&
-        item.amountBaseUnits===effect.amountBaseUnits);
+      const match=direct.find(item=>matchesRaydiumTransferEffect(item,effect));
       if (!match || !Number.isSafeInteger(effect.sourceAccountIndex) || !Number.isSafeInteger(effect.destinationAccountIndex) ||
           effect.sourceAccountIndex<0 || effect.destinationAccountIndex<0 ||
           effect.sourceAccountIndex>=observation.accountKeyCount || effect.destinationAccountIndex>=observation.accountKeyCount) {
@@ -182,4 +190,4 @@ function reconcileObservedWalletEffects(observation,{raydiumCpiBinding}={}) {
     warning:'This reconciles only supported observed System Program transfers, legacy SPL Token transfers, and the network fee against finalized balance deltas. RPC metadata remains provider-attested, not cryptographic proof. Unsupported swaps, CPI variants, rent/ATA lifecycle, Token-2022, and any unknown instruction fail closed. No signing or submission is authorized.'
   });
 }
-module.exports={reconcileObservedWalletEffects};
+module.exports={reconcileObservedWalletEffects,matchesRaydiumTransferEffect};

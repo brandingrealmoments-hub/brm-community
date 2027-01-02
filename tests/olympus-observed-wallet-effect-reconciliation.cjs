@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {SystemProgram}=require('@solana/web3.js');
 const {observeFinalizedTransaction}=require('../olympus-trusted-rpc-transaction-observation');
-const {reconcileObservedWalletEffects}=require('../olympus-observed-wallet-effect-reconciliation');
+const {reconcileObservedWalletEffects,matchesRaydiumTransferEffect}=require('../olympus-observed-wallet-effect-reconciliation');
 const signature='1'.repeat(88);
 const payer='11111111111111111111111111111112';
 const destination='11111111111111111111111111111113';
@@ -27,6 +27,16 @@ function fixture({payerPost=899,amount=100,fee=1,variant=2,programId=SystemProgr
    preBalances:[1000,500,1],postBalances:[payerPost,600,1],preTokenBalances:[],postTokenBalances:[]}};
 }
 async function observe(value){return observeFinalizedTransaction({getTransaction:async()=>value},signature,{providerId:'fixture-rpc'});}
+const raydiumItem={innerIndex:4,kind:'transferChecked',outerIndex:2,stackHeight:5,
+ accountIndexes:[7,8,9,10],amountBaseUnits:'250'};
+const raydiumEffect={innerIndex:4,kind:'transferChecked',outerIndex:2,stackHeight:5,
+ sourceAccountIndex:7,destinationAccountIndex:9,amountBaseUnits:'250'};
+assert.equal(matchesRaydiumTransferEffect(raydiumItem,raydiumEffect),true);
+assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,innerIndex:3}),false);
+assert.equal(matchesRaydiumTransferEffect({...raydiumItem,innerIndex:3},raydiumEffect),false);
+assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,sourceAccountIndex:6}),false);
+assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,amountBaseUnits:'251'}),false);
+assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,innerIndex:-1}),false);
 (async()=>{
  const observation=await observe(fixture());
  assert.equal(observation.ok,true);assert.equal(observation.semanticAudit.ok,true);
