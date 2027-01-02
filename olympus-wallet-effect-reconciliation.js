@@ -66,7 +66,9 @@ function reconcileWalletEffects(input) {
   for (let index=0;index<input.accountKeyCount;index++) {
     if (!preLamports.has(String(index)) || !postLamports.has(String(index))) return fail('lamport_snapshot_account_coverage_incomplete');
   }
-  if (preTokens.size!==postTokens.size || [...preTokens.keys()].some(k=>!postTokens.has(k))) return fail('token_snapshot_account_set_mismatch');
+  if (preTokens.size!==postTokens.size || [...preTokens.keys()].some(k=>!postTokens.has(k))) {
+    return fail('token_account_lifecycle_effect_not_reconciled');
+  }
   const expected=aggregateExpected(input.expectedEffects,input.accountKeyCount-1);
   if (!expected) return fail('malformed_expected_effects');
   const observed=new Map();
