@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {SystemProgram}=require('@solana/web3.js');
 const {observeFinalizedTransaction}=require('../olympus-trusted-rpc-transaction-observation');
-const {reconcileObservedWalletEffects,matchesRaydiumTransferEffect}=require('../olympus-observed-wallet-effect-reconciliation');
+const {reconcileObservedWalletEffects,matchesRaydiumTransferEffect,hasUniqueRaydiumTransferMatches}=require('../olympus-observed-wallet-effect-reconciliation');
 const signature='1'.repeat(88);
 const payer='11111111111111111111111111111112';
 const destination='11111111111111111111111111111113';
@@ -37,6 +37,12 @@ assert.equal(matchesRaydiumTransferEffect({...raydiumItem,innerIndex:3},raydiumE
 assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,sourceAccountIndex:6}),false);
 assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,amountBaseUnits:'251'}),false);
 assert.equal(matchesRaydiumTransferEffect(raydiumItem,{...raydiumEffect,innerIndex:-1}),false);
+const secondRaydiumItem={...raydiumItem,innerIndex:5,accountIndexes:[11,8,12,10]};
+const secondRaydiumEffect={...raydiumEffect,innerIndex:5,sourceAccountIndex:11,destinationAccountIndex:12};
+assert.equal(hasUniqueRaydiumTransferMatches([raydiumItem,secondRaydiumItem],[raydiumEffect,secondRaydiumEffect],20),true);
+assert.equal(hasUniqueRaydiumTransferMatches([raydiumItem,secondRaydiumItem],[raydiumEffect,raydiumEffect],20),false);
+assert.equal(hasUniqueRaydiumTransferMatches([raydiumItem,secondRaydiumItem],[raydiumEffect,{...secondRaydiumEffect,innerIndex:4}],20),false);
+assert.equal(hasUniqueRaydiumTransferMatches([raydiumItem,secondRaydiumItem],[raydiumEffect,secondRaydiumEffect],12),false);
 (async()=>{
  const observation=await observe(fixture());
  assert.equal(observation.ok,true);assert.equal(observation.semanticAudit.ok,true);
