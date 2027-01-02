@@ -54,17 +54,48 @@ function renderWallet() {
   $('solanaWalletDisconnect').disabled = !walletAddress;
   updateReviewControls();
 }
-function handleWalletAccountChanged(key) {
-  if (!key) {
-    handleWalletDisconnect();
-    return;
+const lifecycleProviders = new WeakSet();
+function readPublicAddress(key) {
+  let address;
+  try {
+    address = typeof key?.toBase58 === 'function' ? key.toBase58() : String(key ?? '');
+  } catch {
+    return null;
   }
-  walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address) ? address : null;
+}
+function handleWalletAccountChanged(provider, key) {
+  if (provider !== walletProvider) return;
+  const nextAddress = readPublicAddress(key);
+  walletAddress = nextAddress;
   latestReview = null;
   renderWallet();
+  if (!nextAddress) {
+    walletProvider = null;
+    $('solanaWalletBalance').textContent = 'Wallet account unavailable · reconnect to continue.';
+    $('solanaSwapReview').textContent = 'Wallet account unavailable. The previous review was invalidated.';
+    $('solanaWalletStatus').textContent = 'Wallet account disconnected or unavailable. Reconnect to continue.';
+    return;
+  }
   $('solanaWalletBalance').textContent = 'Wallet changed · refreshing read-only balance…';
   void refreshWalletBalance();
   $('solanaSwapReview').textContent = 'Wallet account changed. The previous review was invalidated; review the swap again before confirming.';
+}
+function handleWalletDisconnected(provider) {
+  if (provider !== walletProvider) return;
+  walletProvider = null;
+  walletAddress = null;
+  latestReview = null;
+  renderWallet();
+  $('solanaWalletBalance').textContent = 'Wallet disconnected · no balance request active.';
+  $('solanaSwapReview').textContent = 'Wallet disconnected. The previous review was invalidated.';
+  $('solanaWalletStatus').textContent = 'Wallet disconnected. No transaction was submitted.';
+}
+function attachWalletLifecycle(provider) {
+  if (typeof provider.on !== 'function' || lifecycleProviders.has(provider)) return;
+  lifecycleProviders.add(provider);
+  provider.on('accountChanged', key => handleWalletAccountChanged(provider, key));
+  provider.on('disconnect', () => handleWalletDisconnected(provider));
 }
 async function refreshWalletBalance() {
   const address = walletAddress;
@@ -114,12 +145,11 @@ async function connectWallet() {
     const response = await provider.connect();
     const key = response?.publicKey || provider.publicKey;
     if (!key) throw new Error('Wallet did not return a public address.');
+    const address = readPublicAddress(key);
+    if (!address) throw new Error('Wallet did not return a valid public address.');
     walletProvider = provider;
-    walletAddress = typeof key.toBase58 === 'function' ? key.toBase58() : String(key);
-    if (typeof provider.on === 'function') {
-      provider.on('accountChanged', handleWalletAccountChanged);
-      provider.on('disconnect', handleWalletDisconnect);
-    }
+    walletAddress = address;
+    attachWalletLifecycle(provider);
     renderWallet();
     void refreshWalletBalance();
     $('solanaWalletStatus').textContent = 'Connected · ' + walletAddress + ' · public address only';
@@ -132,22 +162,15 @@ async function connectWallet() {
 }
 async function disconnectWallet() {
   const provider = walletProvider;
-  try {
-    if (provider && typeof provider.off === 'function') {
-      provider.off('accountChanged', handleWalletAccountChanged);
-      provider.off('disconnect', handleWalletDisconnect);
-    } else if (provider && typeof provider.removeListener === 'function') {
-      provider.removeListener('accountChanged', handleWalletAccountChanged);
-      provider.removeListener('disconnect', handleWalletDisconnect);
-    }
-    if (walletProvider && typeof walletProvider.disconnect === 'function') await walletProvider.disconnect();
-  } catch {}
   walletProvider = null;
   walletAddress = null;
   latestReview = null;
   renderWallet();
   $('solanaWalletBalance').textContent = 'Wallet disconnected · no balance request active.';
   $('solanaSwapReview').textContent = 'Wallet disconnected. The previous review was invalidated; reconnect and review a fresh quote before continuing.';
+  try {
+    if (provider && typeof provider.disconnect === 'function') await provider.disconnect();
+  } catch {}
 }
 
 function clearQuoteExpiryTimer() {
