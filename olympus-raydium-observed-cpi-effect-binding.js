@@ -96,6 +96,11 @@ function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvide
   if (directChildren.length!==2) return fail('exactly_two_direct_child_legacy_token_transfers_required',
     {observedDirectChildTransferCount:directChildren.length});
   const transfers=[];
+  const resolvedGroup=transactionObservation.resolvedInstructions?.innerInstructionGroups?.find(
+    group=>group.index===swap.outerIndex);
+  if (!resolvedGroup || !Array.isArray(resolvedGroup.instructions)) {
+    return fail('resolved_raydium_inner_instruction_group_missing');
+  }
   for (const ix of directChildren) {
     if (ix.decoded!==true || !Array.isArray(ix.accountIndexes) || !Array.isArray(ix.decodedAccounts)) {
       return fail('direct_child_transfer_account_index_evidence_missing');
@@ -112,9 +117,22 @@ function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvide
     const sourceEvidence=evidenceByAddress.get(source.address);
     const destinationEvidence=evidenceByAddress.get(destination.address);
     if (!sourceEvidence || !destinationEvidence) return fail('direct_child_transfer_token_account_evidence_missing');
-    transfers.push({decoded:true,kind:ix.kind,outerIndex:ix.outerIndex,stackHeight:ix.stackHeight,
-      source:source.address,destination:destination.address,amountBaseUnits:ix.amountBaseUnits,decimals:ix.decimals,
-      sourceEvidence,destinationEvidence});
+    const resolvedInstruction=resolvedGroup.instructions[ix.innerIndex];
+    const resolvedEvidence=validateResolvedTransferEvidence({
+      auditInstruction:ix,resolvedInstruction,sourceEvidence,destinationEvidence
+    });
+    if (!resolvedEvidence.ok ||
+        !validAccountIndex(resolvedEvidence.sourceAccountIndex,transactionObservation.accountKeyCount) ||
+        !validAccountIndex(resolvedEvidence.destinationAccountIndex,transactionObservation.accountKeyCount)) {
+      return fail('resolved_transfer_evidence_validation_failed',{
+        innerIndex:ix.innerIndex,upstreamReason:resolvedEvidence.reason||'resolved_transfer_account_index_invalid'
+      });
+    }
+    transfers.push({decoded:true,kind:ix.kind,outerIndex:ix.outerIndex,innerIndex:ix.innerIndex,
+      stackHeight:ix.stackHeight,source:source.address,destination:destination.address,
+      sourceAccountIndex:resolvedEvidence.sourceAccountIndex,
+      destinationAccountIndex:resolvedEvidence.destinationAccountIndex,
+      amountBaseUnits:ix.amountBaseUnits,decimals:ix.decimals,sourceEvidence,destinationEvidence});
   }
   const result=auditRaydiumCpmmCpiEffects({
     swapInstruction:{ok:true,mode:'raydium_cpmm_swap_instruction_structural_audit',
@@ -132,8 +150,9 @@ function bindRaydiumObservedCpiEffects({transactionObservation,tokenAccountEvide
     transferEffects:Object.freeze(transfers.map(t=>Object.freeze({
       kind:t.kind,outerIndex:t.outerIndex,stackHeight:t.stackHeight,
       source:t.source,destination:t.destination,amountBaseUnits:t.amountBaseUnits,
-      sourceAccountIndex:audit.find(ix=>ix.scope==='inner'&&ix.outerIndex===t.outerIndex&&ix.stackHeight===t.stackHeight&&ix.decodedAccounts?.some(a=>a.role==='source'&&a.address===t.source))?.accountIndexes?.[0],
-      destinationAccountIndex:audit.find(ix=>ix.scope==='inner'&&ix.outerIndex===t.outerIndex&&ix.stackHeight===t.stackHeight&&ix.decodedAccounts?.some(a=>a.role==='source'&&a.address===t.source))?.accountIndexes?.[t.kind==='transferChecked'?2:1],
+      innerIndex:t.innerIndex,
+      sourceAccountIndex:t.sourceAccountIndex,
+      destinationAccountIndex:t.destinationAccountIndex,
       mint:t.sourceEvidence.mint,tokenProgram:t.sourceEvidence.tokenProgram
     }))),
     accountIndexesBoundToResolvedMessageKeys:true,

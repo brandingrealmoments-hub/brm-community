@@ -68,5 +68,14 @@ function base58(bytes){
  assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongAuthority,
   sourceEvidence,destinationEvidence}).reason,
   'transfer_authority_does_not_match_source_token_account_authority');
+ const wrongIndex={...resolvedTransfer,accountIndexes:[4,8,5,7]};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongIndex,
+  sourceEvidence,destinationEvidence}).reason,'resolved_transfer_instruction_binding_invalid');
+ const wrongStack={...resolvedTransfer,stackHeight:4};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongStack,
+  sourceEvidence,destinationEvidence}).reason,'resolved_transfer_instruction_binding_invalid');
+ const wrongSource={...resolvedTransfer,accounts:['11111111111111111111111111111120',mint,dst,authority]};
+ assert.equal(validateResolvedTransferEvidence({auditInstruction:transferAudit,resolvedInstruction:wrongSource,
+  sourceEvidence,destinationEvidence}).reason,'resolved_transfer_token_account_evidence_mismatch');
  console.log('Raydium observed-CPI binding rejects serialized observations and caller-forged token evidence.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
