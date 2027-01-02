@@ -115,6 +115,8 @@ const { chromium } = require('playwright');
     await page.evaluate(() => window.__walletEvents.disconnect());
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet disconnected'));
     assert.equal(await page.locator('#solanaWalletDisconnect').isDisabled(), true, 'disconnect event must clear wallet state');
+    await page.evaluate(() => window.__walletEvents.accountChanged({toBase58:()=>'33333333333333333333333333333333'}));
+    assert.match(await page.locator('#solanaWalletStatus').innerText(), /Wallet disconnected/, 'stale provider event must not restore a disconnected wallet');
 
     await page.getByRole('button', { name: 'Connect wallet' }).click();
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
