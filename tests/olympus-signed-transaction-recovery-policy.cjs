@@ -29,7 +29,7 @@ plan=planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerifi
 assert.equal(plan.decision,'ready_for_single_explicit_broadcast_integration');assert.equal(plan.broadcastAuthorized,false);
 const wrong=fixture(4321,f.pair);
 assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:wrong.signed,reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'signed_message_differs_from_reviewed_message');
-const tampered=Buffer.from(f.signed,'base64');tampered[tampered.length-1]^=1;
+const tampered=Buffer.from(f.signed,'base64');tampered[1]^=1;
 assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:tampered.toString('base64'),reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'wallet_ed25519_signature_invalid');
 const prior={signature:verified.signatureBase58};
 const poll=(status,extra={})=>planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true,priorAttempt:prior,statusObservation:{signature:prior.signature,status,err:null,...extra},currentBlockHeight:90,lastValidBlockHeight:100});
