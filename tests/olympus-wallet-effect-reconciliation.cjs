@@ -21,7 +21,14 @@ assert.equal(reconcileWalletEffects({...base,postBalances:base.postBalances.map(
 assert.equal(reconcileWalletEffects({...base,postTokenBalances:[{...base.postTokenBalances[0],amount:'876'}]}).reason,'wallet_effect_delta_mismatch');
 assert.equal(reconcileWalletEffects({...base,preBalances:base.preBalances.slice(0,2),postBalances:base.postBalances.slice(0,2)}).reason,'lamport_snapshot_account_coverage_incomplete');
 assert.equal(reconcileWalletEffects({...base,preBalances:[base.preBalances[0],base.preBalances[2],{accountIndex:3,lamports:'0'}],postBalances:[base.postBalances[0],base.postBalances[2],{accountIndex:3,lamports:'0'}]}).reason,'lamport_account_index_out_of_range');
-assert.equal(reconcileWalletEffects({...base,preTokenBalances:[]}).reason,'token_snapshot_account_set_mismatch');
+assert.equal(reconcileWalletEffects({...base,preTokenBalances:[]}).reason,'token_account_lifecycle_effect_not_reconciled');
+// Token-account creation and closure change the observed token-account set. They
+// remain blocked until initialization/close authority, rent, and lamport effects
+// have dedicated provenance-bound decoders.
+assert.equal(reconcileWalletEffects({...base,preTokenBalances:[],postTokenBalances:base.postTokenBalances}).reason,'token_account_lifecycle_effect_not_reconciled');
+assert.equal(reconcileWalletEffects({...base,preTokenBalances:base.preTokenBalances,postTokenBalances:[]}).reason,'token_account_lifecycle_effect_not_reconciled');
+assert.equal(reconcileWalletEffects({...base,postTokenBalances:[{...base.postTokenBalances[0],mint:'MINT_B'}]}).reason,'token_account_lifecycle_effect_not_reconciled');
+assert.equal(reconcileWalletEffects({...base,postTokenBalances:[{...base.postTokenBalances[0],owner:'WALLET_B'}]}).reason,'token_account_lifecycle_effect_not_reconciled');
 assert.equal(reconcileWalletEffects({...base,postBalances:[...base.postBalances,{accountIndex:3,lamports:'0'}]}).reason,'lamport_account_index_out_of_range');
 assert.equal(reconcileWalletEffects({...base,preBalances:[...base.preBalances,{accountIndex:0,lamports:'1000'}]}).reason,'malformed_or_duplicate_balance_snapshot');
 assert.equal(reconcileWalletEffects({...base,expectedEffects:[{assetType:'token',accountIndex:2,mint:'MINT_A',owner:'WALLET_A',delta:'1.2'}]}).reason,'malformed_expected_effects');
