@@ -6,8 +6,7 @@ const {verifySignedTransactionAgainstReviewedMessage,isIssuedVerifiedSignedTrans
 const {planSubmissionRecovery}=require('../olympus-submission-recovery-policy');
 const SPKI=Buffer.from('302a300506032b6570032100','hex');
 const PKCS8=Buffer.from('302e020100300506032b657004220420','hex');
-function fixture(amount=1234){
- const pair=crypto.generateKeyPairSync('ed25519');
+function fixture(amount=1234,pair=crypto.generateKeyPairSync('ed25519')){
  const pub=pair.publicKey.export({format:'der',type:'spki'}).subarray(-32);
  const wallet=new PublicKey(pub);
  const recipient=KeypairPublicKey(crypto.randomBytes(32));
@@ -16,7 +15,7 @@ function fixture(amount=1234){
  const signed=new VersionedTransaction(message);
  const privateDer=pair.privateKey.export({format:'der',type:'pkcs8'});
  signed.signatures[0]=crypto.sign(null,Buffer.from(message.serialize()),crypto.createPrivateKey({key:privateDer,format:'der',type:'pkcs8'}));
- return {wallet:wallet.toBase58(),unsigned:Buffer.from(unsigned.serialize()).toString('base64'),signed:Buffer.from(signed.serialize()).toString('base64'),signature:Buffer.from(signed.signatures[0]).toString('base64'),signedTx:signed};
+ return {pair,wallet:wallet.toBase58(),unsigned:Buffer.from(unsigned.serialize()).toString('base64'),signed:Buffer.from(signed.serialize()).toString('base64'),signature:Buffer.from(signed.signatures[0]).toString('base64'),signedTx:signed};
 }
 function KeypairPublicKey(bytes){return new PublicKey(bytes);}
 const f=fixture();
@@ -28,9 +27,9 @@ let plan=planSubmissionRecovery({verifiedTransaction:verified});
 assert.equal(plan.reason,'independent_customer_approval_integration_required');
 plan=planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true});
 assert.equal(plan.decision,'ready_for_single_explicit_broadcast_integration');assert.equal(plan.broadcastAuthorized,false);
-const wrong=fixture(4321);
+const wrong=fixture(4321,f.pair);
 assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:wrong.signed,reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'signed_message_differs_from_reviewed_message');
-const tampered=Buffer.from(f.signed,'base64');tampered[tampered.length-1]^=1;
+const tampered=Buffer.from(f.signed,'base64');tampered[1]^=1;
 assert.equal(verifySignedTransactionAgainstReviewedMessage({signedTransactionBase64:tampered.toString('base64'),reviewedUnsignedTransactionBase64:f.unsigned,expectedWalletAddress:f.wallet}).reason,'wallet_ed25519_signature_invalid');
 const prior={signature:verified.signatureBase58};
 const poll=(status,extra={})=>planSubmissionRecovery({verifiedTransaction:verified,customerApprovalVerified:true,priorAttempt:prior,statusObservation:{signature:prior.signature,status,err:null,...extra},currentBlockHeight:90,lastValidBlockHeight:100});
