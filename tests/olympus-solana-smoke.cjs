@@ -15,6 +15,8 @@ const { chromium } = require('playwright');
     await page.evaluate(() => {
       window.__walletConnects = 0;
       window.__walletDisconnects = 0;
+      window.__walletEvents = {};
+      window.__walletListenerAdds = {};
       window.__invokes = [];
       window.solana = {
         isPhantom: true,
@@ -22,7 +24,11 @@ const { chromium } = require('playwright');
           window.__walletConnects++;
           return { publicKey: { toBase58: () => '11111111111111111111111111111111' } };
         },
-        disconnect: async () => { window.__walletDisconnects++; }
+        disconnect: async () => { window.__walletDisconnects++; },
+        on: (name, callback) => {
+          window.__walletListenerAdds[name] = (window.__walletListenerAdds[name] || 0) + 1;
+          window.__walletEvents[name] = callback;
+        }
       };
       window.olympusSession = null;
       window.olympusSupabase = {
@@ -90,6 +96,28 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: 'Connect wallet' }).click();
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
     assert.equal(await page.evaluate(() => window.__walletConnects), 1);
+    assert.equal(await page.evaluate(() => typeof window.__walletEvents.accountChanged), 'function');
+    assert.equal(await page.evaluate(() => typeof window.__walletEvents.disconnect), 'function');
+
+    await page.evaluate(() => window.__walletEvents.accountChanged({toBase58:()=>'22222222222222222222222222222222'}));
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('2222…2222'));
+    assert.match(await page.locator('#solanaWalletStatus').innerText(), /public address only/);
+
+    await page.evaluate(() => window.__walletEvents.accountChanged('invalid-address'));
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Reconnect to continue'));
+    assert.equal(await page.locator('#solanaWalletDisconnect').isDisabled(), true, 'invalid account must clear the connected wallet');
+
+    await page.getByRole('button', { name: 'Connect wallet' }).click();
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
+    assert.equal(await page.evaluate(() => window.__walletListenerAdds.accountChanged), 1, 'lifecycle listeners must not be duplicated on reconnect');
+    assert.equal(await page.evaluate(() => window.__walletListenerAdds.disconnect), 1, 'disconnect listener must not be duplicated on reconnect');
+
+    await page.evaluate(() => window.__walletEvents.disconnect());
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet disconnected'));
+    assert.equal(await page.locator('#solanaWalletDisconnect').isDisabled(), true, 'disconnect event must clear wallet state');
+
+    await page.getByRole('button', { name: 'Connect wallet' }).click();
+    await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('11111111111111111111111111111111'));
 
     await page.getByRole('button', { name: 'Disconnect' }).click();
     await page.waitForFunction(() => document.querySelector('#solanaWalletStatus')?.textContent.includes('Wallet not connected'));
