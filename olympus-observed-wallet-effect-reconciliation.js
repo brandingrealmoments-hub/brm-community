@@ -87,14 +87,18 @@ function reconcileObservedWalletEffects(observation,{raydiumCpiBinding}={}) {
     const direct=semantic.instructionAudit.filter(item=>item.scope==='inner'&&item.outerIndex===swap.outerIndex&&
       item.stackHeight===swap.stackHeight+1&&(item.kind==='transfer'||item.kind==='transferChecked'));
     if (direct.length!==2) return fail('raydium_direct_child_transfer_set_changed');
+    const matchedInnerIndexes=new Set();
     for (const effect of raydiumCpiBinding.transferEffects) {
       const match=direct.find(item=>matchesRaydiumTransferEffect(item,effect));
-      if (!match || !Number.isSafeInteger(effect.sourceAccountIndex) || !Number.isSafeInteger(effect.destinationAccountIndex) ||
+      if (!match || matchedInnerIndexes.has(match.innerIndex) ||
+          !Number.isSafeInteger(effect.sourceAccountIndex) || !Number.isSafeInteger(effect.destinationAccountIndex) ||
           effect.sourceAccountIndex<0 || effect.destinationAccountIndex<0 ||
           effect.sourceAccountIndex>=observation.accountKeyCount || effect.destinationAccountIndex>=observation.accountKeyCount) {
         return fail('raydium_bound_transfer_account_or_amount_mismatch');
       }
+      matchedInnerIndexes.add(match.innerIndex);
     }
+    if (matchedInnerIndexes.size!==direct.length) return fail('raydium_direct_child_transfer_set_changed');
   } else if (raydiumCpiBinding!==undefined) {
     return fail('unexpected_raydium_cpi_binding_without_observed_swap');
   }
